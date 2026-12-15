@@ -110,6 +110,12 @@ def main() -> int:
             )
         if "'required'" not in expression and '"required"' not in expression:
             fail(f"SIGNING_MODE has no 'required' default (got: {expression})")
+        if 'release-unsigned' in expression:
+            note(
+                "SIGNING_MODE also honours the release-unsigned preview branch; "
+                "a tag push cannot reach it because the expression falls through "
+                "to 'required' for any other ref"
+            )
 
     # 7. the release notes must not interpolate secrets
     if "body: |" in workflow:
