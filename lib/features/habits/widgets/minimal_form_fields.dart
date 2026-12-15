@@ -7,7 +7,9 @@ import 'package:flow_tracker/core/utils/amount_format.dart';
 import 'package:flow_tracker/core/icons/habit_glyph.dart';
 import 'package:flow_tracker/core/widgets/hold_repeat_button.dart';
 import 'package:flow_tracker/core/widgets/number_keypad_dialog.dart';
+import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/data/reminder.dart';
+import 'package:flow_tracker/features/habits/widgets/habit_form_kind.dart';
 import 'package:flow_tracker/features/habits/widgets/reminder_tile.dart';
 
 Color minimalOutline(BuildContext context) =>
@@ -119,9 +121,7 @@ class CompactPill extends StatelessWidget {
                   : context.colors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
-                color: selected
-                    ? accent.withValues(alpha: 0.75)
-                    : Colors.transparent,
+                color: selected ? accent.withValues(alpha: 0.75) : Colors.transparent,
                 width: 1.2,
               ),
             ),
@@ -188,9 +188,8 @@ class CompactTabs extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: i == index
-                              ? FontWeight.w700
-                              : FontWeight.w600,
+                          fontWeight:
+                              i == index ? FontWeight.w700 : FontWeight.w600,
                           color: i == index ? accent : context.tokens.muted,
                         ),
                       ),
@@ -256,8 +255,8 @@ class CompactStepperRow extends StatelessWidget {
     final text = clock
         ? formatMinutes(value)
         : unit.isEmpty
-        ? formatAmount(value)
-        : '${formatAmount(value)} $unit';
+            ? formatAmount(value)
+            : '${formatAmount(value)} $unit';
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
@@ -281,7 +280,7 @@ class CompactStepperRow extends StatelessWidget {
           ),
           HoldRepeatButton(
             icon: LucideIcons.minus,
-            label: context.l10n.a11y_decrease,
+label: context.l10n.a11y_decrease,
             size: 36,
             iconSize: 17,
             onTap: value - step >= min ? () => onChanged(value - step) : null,
@@ -307,7 +306,7 @@ class CompactStepperRow extends StatelessWidget {
           ),
           HoldRepeatButton(
             icon: LucideIcons.plus,
-            label: context.l10n.a11y_increase,
+label: context.l10n.a11y_increase,
             size: 36,
             iconSize: 17,
             onTap: max != null && value + step > max!
@@ -335,13 +334,14 @@ class CompactWeekdays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = this.accent ?? context.colors.primary;
-    final labels = WeekdayLabels.shortMonFirst(
+    final labels = WeekdayLabels.shortFrom(
       Localizations.localeOf(context).languageCode,
+      Habit.weekStart,
     );
 
     return Row(
       children: List.generate(7, (i) {
-        final day = i + 1;
+        final day = (Habit.weekStart - 1 + i) % 7 + 1;
         final active = selected.contains(day);
         return Expanded(
           child: Padding(
@@ -376,9 +376,8 @@ class CompactWeekdays extends StatelessWidget {
                     labels[i],
                     maxLines: 1,
                     softWrap: false,
-                    textScaler: MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: 1.3),
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
                     style: TextStyle(
                       color: active ? accent : context.tokens.muted,
                       fontWeight: FontWeight.w700,
@@ -411,6 +410,9 @@ class CompactReminderRow extends StatelessWidget {
 
   String _daysLabel(BuildContext context) {
     final days = _dayNames(context);
+    if (reminder.afterMiss) {
+      return '$days · ${context.l10n.reminder_after_miss_short}';
+    }
     if (!reminder.isHourly) return days;
     return '$days · ${reminderEveryLabel(context, reminder.everyMinutes)}';
   }
@@ -476,11 +478,8 @@ class CompactReminderRow extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      LucideIcons.x,
-                      size: 16,
-                      color: context.tokens.muted,
-                    ),
+                    child:
+                        Icon(LucideIcons.x, size: 16, color: context.tokens.muted),
                   ),
                 ),
               ),
@@ -546,30 +545,6 @@ class CompactNote extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(LucideIcons.info, size: 15, color: color.withValues(alpha: 0.8)),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 12.5,
-                height: 1.4,
-                color: context.tokens.muted,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      FormInfoRow(icon: LucideIcons.info, color: color, text: text);
 }

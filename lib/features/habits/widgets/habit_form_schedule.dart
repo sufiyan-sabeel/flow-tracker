@@ -41,12 +41,12 @@ class IntervalSelector extends StatelessWidget {
   int get _max => interval == HabitInterval.weekly ? 6 : 25;
 
   String _label(BuildContext context, HabitInterval option) => switch (option) {
-    HabitInterval.daily => context.l10n.daily,
-    HabitInterval.weekly => context.l10n.weekly,
-    HabitInterval.monthly => context.l10n.monthly,
-    HabitInterval.weekdays => context.l10n.sched_days,
-    HabitInterval.everyXDays => context.l10n.sched_interval,
-  };
+        HabitInterval.daily => context.l10n.daily,
+        HabitInterval.weekly => context.l10n.weekly,
+        HabitInterval.monthly => context.l10n.monthly,
+        HabitInterval.weekdays => context.l10n.sched_days,
+        HabitInterval.everyXDays => context.l10n.sched_interval,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +66,8 @@ class IntervalSelector extends StatelessWidget {
                   onTap: () => onIntervalChanged(option),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: option == interval
                           ? scheme.primary
@@ -123,7 +121,7 @@ class IntervalSelector extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: List.generate(7, (i) {
-              final day = i + 1;
+              final day = (Habit.weekStart - 1 + i) % 7 + 1;
               final active = weekdays.contains(day);
               return Expanded(
                 child: Padding(
@@ -149,8 +147,9 @@ class IntervalSelector extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            WeekdayLabels.shortMonFirst(
+                            WeekdayLabels.shortFrom(
                               Localizations.localeOf(context).languageCode,
+                              Habit.weekStart,
                             )[i],
                             style: TextStyle(
                               color: active
@@ -201,7 +200,7 @@ class IntervalSelector extends StatelessWidget {
           ),
           HoldRepeatButton(
             icon: LucideIcons.minus,
-            label: context.l10n.a11y_decrease,
+label: context.l10n.a11y_decrease,
             onTap: value > min ? () => onChanged(value - 1) : null,
           ),
           SizedBox(
@@ -218,7 +217,7 @@ class IntervalSelector extends StatelessWidget {
           ),
           HoldRepeatButton(
             icon: LucideIcons.plus,
-            label: context.l10n.a11y_increase,
+label: context.l10n.a11y_increase,
             onTap: value < max ? () => onChanged(value + 1) : null,
           ),
         ],
@@ -232,18 +231,20 @@ class ScheduleStartRow extends StatelessWidget {
     super.key,
     required this.start,
     required this.onChanged,
+    this.since = false,
   });
 
   final DateTime start;
   final ValueChanged<DateTime> onChanged;
+  final bool since;
 
   Future<void> _pick(BuildContext context) async {
     final today = AppClock.today();
     final picked = await showDatePicker(
       context: context,
       initialDate: start,
-      firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 1, 12, 31),
+      firstDate: DateTime(today.year - (since ? 30 : 1)),
+      lastDate: since ? today : DateTime(today.year + 1, 12, 31),
     );
     if (picked != null) onChanged(picked);
   }
@@ -266,7 +267,7 @@ class ScheduleStartRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.l10n.sched_start,
+                  since ? context.l10n.avoid_since : context.l10n.sched_start,
                   style: TextStyle(
                     color: scheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -290,13 +291,14 @@ class ScheduleStartRow extends StatelessWidget {
   }
 }
 
-int scheduleEveryMin(ScheduleUnit unit) => unit == ScheduleUnit.days ? 2 : 1;
+int scheduleEveryMin(ScheduleUnit unit) =>
+    unit == ScheduleUnit.days ? 2 : 1;
 
 int scheduleEveryMax(ScheduleUnit unit) => switch (unit) {
-  ScheduleUnit.days => 90,
-  ScheduleUnit.weeks => 26,
-  ScheduleUnit.months => 24,
-};
+      ScheduleUnit.days => 90,
+      ScheduleUnit.weeks => 26,
+      ScheduleUnit.months => 24,
+    };
 
 String scheduleEveryLabel(BuildContext context, int every, ScheduleUnit unit) =>
     switch (unit) {
@@ -381,7 +383,8 @@ class ScheduleUnitRow extends StatelessWidget {
 }
 
 class AddReminderButton extends StatelessWidget {
-  const AddReminderButton({super.key, required this.onTap});
+  const AddReminderButton({
+    super.key,required this.onTap});
 
   final VoidCallback onTap;
 

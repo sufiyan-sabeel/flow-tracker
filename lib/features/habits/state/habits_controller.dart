@@ -9,8 +9,12 @@ import 'package:flow_tracker/features/habits/data/completion_ops.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/data/habit_links.dart';
 import 'package:flow_tracker/features/habits/data/reminder.dart';
+import 'package:flow_tracker/features/habits/data/streak_milestones.dart';
 import 'package:flow_tracker/features/habits/data/substep.dart';
+import 'package:flow_tracker/features/habits/data/todo_credit.dart';
 import 'package:flow_tracker/features/habits/data/vacation.dart';
+import 'package:flow_tracker/features/room/state/room_controller.dart';
+import 'package:flow_tracker/features/todos/data/todo.dart';
 import 'package:flow_tracker/services/backup_archive.dart';
 import 'package:flow_tracker/services/backup_service.dart';
 import 'package:flow_tracker/services/check_sound.dart';
@@ -48,8 +52,8 @@ class HabitsController extends ChangeNotifier {
     super.notifyListeners();
   }
 
-  List<Habit> get habits =>
-      _active ??= _habits.values.where((h) => !h.isArchived).toList()
+  List<Habit> get habits => _active ??=
+      _habits.values.where((h) => !h.isArchived).toList()
         ..sort((a, b) => a.order.compareTo(b.order));
 
   List<Habit> get withArchived => _every ??= _habits.values.toList();
@@ -63,9 +67,9 @@ class HabitsController extends ChangeNotifier {
   bool get isEmpty => habits.isEmpty;
 
   Map<String, Habit> get asMap => {
-    for (final entry in _habits.entries)
-      if (!entry.value.isArchived) entry.key: entry.value,
-  };
+        for (final entry in _habits.entries)
+          if (!entry.value.isArchived) entry.key: entry.value,
+      };
 
   Habit? byId(String id) => _habits[id];
 
@@ -93,15 +97,20 @@ class HabitsController extends ChangeNotifier {
     _habits = LocalStore.readHabits();
     _countedOn = AppClock.today().epochDay;
     notifyListeners();
+    tellMilestones();
     await _rescheduleChanged(before);
   }
 
+  void tellMilestones() {
+    for (final (habit, days) in StreakMilestones.check(_habits.values)) {
+      _notifications.showMilestone(habit, days);
+    }
+  }
+
   Future<void> _rescheduleChanged(Map<String, Habit> before) async {
-    String plan(Habit habit) => jsonEncode(
-      habit.toMap()
-        ..remove('completions')
-        ..remove('missReasons'),
-    );
+    String plan(Habit habit) => jsonEncode(habit.toMap()
+      ..remove('completions')
+      ..remove('missReasons'));
     try {
       for (final id in before.keys) {
         if (!_habits.containsKey(id)) await _notifications.cancelFor(id);
@@ -119,9 +128,7 @@ class HabitsController extends ChangeNotifier {
   }
 
   void recount() {
-    _habits = {
-      for (final entry in _habits.entries) entry.key: entry.value.copyWith(),
-    };
+    _habits = {for (final entry in _habits.entries) entry.key: entry.value.copyWith()};
     _countedOn = AppClock.today().epochDay;
     notifyListeners();
   }
@@ -129,6 +136,7 @@ class HabitsController extends ChangeNotifier {
   Future<void> refresh() async {
     if (LocalStore.habitsChangedElsewhere) return reload();
     if (_countedOn != AppClock.today().epochDay) recount();
+    tellMilestones();
   }
 
   Future<void> clearProgress() async {
@@ -176,6 +184,8 @@ class HabitsController extends ChangeNotifier {
     bool focusOnly = false,
     bool tracking = false,
     bool healthSteps = false,
+    String todoLink = '',
+    bool keepReminding = false,
     bool anyAmount = false,
     bool atMost = false,
     bool anySteps = false,
@@ -188,6 +198,7 @@ class HabitsController extends ChangeNotifier {
     List<(int, int)> moreTimes = const [],
     List<Substep> substeps = const [],
     List<int> restDays = const [],
+    DateTime? createdAt,
   }) async {
     final id = _uuid.v4();
     final habit = Habit(
@@ -225,6 +236,8 @@ class HabitsController extends ChangeNotifier {
       focusOnly: focusOnly,
       tracking: tracking,
       healthSteps: healthSteps,
+      todoLink: todoLink,
+      keepReminding: keepReminding,
       anyAmount: anyAmount,
       atMost: atMost,
       anySteps: anySteps,
@@ -237,6 +250,7 @@ class HabitsController extends ChangeNotifier {
       moreTimes: moreTimes,
       substeps: substeps,
       restDays: restDays,
+      createdAt: createdAt,
     );
     _habits[id] = habit;
     await LocalStore.writeHabit(habit);
@@ -267,15 +281,23 @@ class HabitsController extends ChangeNotifier {
     HomeWidgetService.syncSoon(() => asMap);
   }
 
-  Future<void> toggle(
-    String id,
-    DateTime date, {
-    bool fromFocus = false,
-  }) async {
+  Future<void> toggle(String id, DateTime date, {bool fromFocus = false}) async {
     final habit = _habits[id];
     if (habit == null) return;
     if (habit.blocksManualCheck(date, fromFocus: fromFocus)) return;
     await _apply(habit, CompletionOps.toggle(habit, date), chime: !fromFocus);
+  }
+
+  Future<void> creditTodo(Todo? before, Todo? after, List<Todo> todos) async {
+    final linked = {
+      for (final habit in _habits.values)
+        if (habit.todoLink.isNotEmpty) habit.id: habit,
+    };
+    if (linked.isEmpty) return;
+    final touched = TodoCredit.apply(linked, todos, before: before, after: after);
+    for (final id in touched) {
+      await _apply(_habits[id]!, linked[id]!.completions, chime: false);
+    }
   }
 
   Future<void> logRelapse(String id, DateTime date, {double? spent}) async {
@@ -341,11 +363,7 @@ class HabitsController extends ChangeNotifier {
   }) async {
     final habit = _habits[id];
     if (habit == null) return;
-    await _apply(
-      habit,
-      CompletionOps.addProgress(habit, date, delta),
-      chime: chime,
-    );
+    await _apply(habit, CompletionOps.addProgress(habit, date, delta), chime: chime);
   }
 
   Future<void> setProgress(String id, DateTime date, double value) async {
@@ -382,22 +400,31 @@ class HabitsController extends ChangeNotifier {
     );
   }
 
-  Future<void> setVacation(String id, bool on, {bool bulk = false}) async {
+  Future<void> setVacation(
+    String id,
+    bool on, {
+    bool bulk = false,
+    int? days,
+  }) async {
     final habit = _habits[id];
     if (habit == null) return;
     final periods = [...habit.vacations];
-    if (on) {
+    if (on && days != null) {
+      final today = AppClock.today();
+      periods.add(VacationPeriod(start: today, end: today.addDays(days - 1)));
+    } else if (on) {
       if (!periods.any((p) => p.isOngoing)) {
         periods.add(VacationPeriod(start: AppClock.now(), bulk: bulk));
       }
     } else {
-      final yesterday = AppClock.today().addDays(-1);
+      final today = AppClock.today();
+      final yesterday = today.addDays(-1);
       final next = <VacationPeriod>[];
       for (final p in periods) {
-        if (!p.isOngoing) {
+        if (!p.isOngoing && !p.contains(today)) {
           next.add(p);
         } else if (!yesterday.isBefore(p.start)) {
-          next.add(p.copyWith(end: yesterday));
+          next.add(VacationPeriod(start: p.start, end: yesterday, bulk: p.bulk));
         }
       }
       periods
@@ -429,7 +456,7 @@ class HabitsController extends ChangeNotifier {
   Future<void> setRestDays(String id, List<int> days) async {
     final habit = _habits[id];
     if (habit == null) return;
-    await update(habit.copyWith(restDays: days));
+    await update(habit.copyWith(restDays: days).rememberRestDays(habit));
   }
 
   Future<void> toggleVacationDay(String id, DateTime date) async {
@@ -442,10 +469,7 @@ class HabitsController extends ChangeNotifier {
     if (!habit.isPausedOn(day)) {
       await update(
         habit.copyWith(
-          vacations: [
-            ...habit.vacations,
-            VacationPeriod(start: day, end: day),
-          ],
+          vacations: [...habit.vacations, VacationPeriod(start: day, end: day)],
         ),
       );
       return;
@@ -461,9 +485,7 @@ class HabitsController extends ChangeNotifier {
         periods.add(VacationPeriod(start: period.start, end: previous));
       }
       if (period.end == null) {
-        if (!next.isAfter(AppClock.today())) {
-          periods.add(VacationPeriod(start: next));
-        }
+        if (!next.isAfter(AppClock.today())) periods.add(VacationPeriod(start: next));
       } else if (period.end!.isAfter(day)) {
         periods.add(VacationPeriod(start: next, end: period.end));
       }
@@ -487,9 +509,11 @@ class HabitsController extends ChangeNotifier {
     notifyListeners();
     HomeWidgetService.syncSoon(() => asMap);
     await LocalStore.guardWrites(() => LocalStore.writeHabit(updated));
+    tellMilestones();
     final today = AppClock.now();
     if (habit.reminders.isNotEmpty &&
         (habit.fromLastDone ||
+            habit.followsMisses ||
             habit.silencesRemindersOn(today) !=
                 updated.silencesRemindersOn(today))) {
       _refreshReminders(habit.id);
@@ -562,7 +586,8 @@ class HabitsController extends ChangeNotifier {
   Future<void> restore(String id) async {
     final habit = _habits[id];
     if (habit == null) return;
-    final restored = habit.copyWith(clearArchived: true, order: habits.length);
+    final restored =
+        habit.copyWith(clearArchived: true, order: habits.length);
     _habits[id] = restored;
     await LocalStore.writeHabit(restored);
     notifyListeners();
@@ -686,10 +711,8 @@ class HabitsController extends ChangeNotifier {
       final habit = ours == null
           ? theirs
           : ours.copyWith(
-              completions: FolderSync.mergeCompletions(
-                ours.completions,
-                theirs.completions,
-              ),
+              completions:
+                  FolderSync.mergeCompletions(ours.completions, theirs.completions),
               missReasons: {...theirs.missReasons, ...ours.missReasons},
             );
       _habits[habit.id] = habit;
@@ -712,9 +735,7 @@ class HabitsController extends ChangeNotifier {
       if (!notes.contains(note.id)) await LocalStore.writeNote(note);
     }
     for (final session in data.focus) {
-      if (!focus.contains(session.id)) {
-        await LocalStore.writeFocusSession(session);
-      }
+      if (!focus.contains(session.id)) await LocalStore.writeFocusSession(session);
     }
     for (final todo in data.todos) {
       if (!todos.contains(todo.id)) await LocalStore.writeTodo(todo);
@@ -728,6 +749,8 @@ class HabitsController extends ChangeNotifier {
         if (value == null || !backupSettingKeys.contains(entry.key)) continue;
         await LocalStore.writeSetting(entry.key, value);
       }
+    } else {
+      await mergeRoomPurchases(data.settings);
     }
     for (final habit in data.habits) {
       final current = _habits[habit.id];

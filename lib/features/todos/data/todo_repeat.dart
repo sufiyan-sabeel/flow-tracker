@@ -13,6 +13,8 @@ class TodoRepeat {
     this.day = 0,
     this.fromDone = false,
     this.lastDay = false,
+    this.spaced = false,
+    this.stage = 0,
   });
 
   final RepeatUnit unit;
@@ -22,6 +24,14 @@ class TodoRepeat {
   final int day;
   final bool fromDone;
   final bool lastDay;
+  final bool spaced;
+  final int stage;
+
+  static const spacedGaps = [1, 2, 4, 7, 15, 30, 60];
+
+  bool get isOver => spaced && stage >= spacedGaps.length;
+
+  TodoRepeat get advanced => spaced ? copyWith(stage: stage + 1) : this;
 
   static const workdays = [1, 2, 3, 4, 5];
 
@@ -39,33 +49,39 @@ class TodoRepeat {
     int? day,
     bool? fromDone,
     bool? lastDay,
-  }) => TodoRepeat(
-    unit: unit ?? this.unit,
-    every: every ?? this.every,
-    weekdays: weekdays ?? this.weekdays,
-    byWeekday: byWeekday ?? this.byWeekday,
-    day: day ?? this.day,
-    fromDone: fromDone ?? this.fromDone,
-    lastDay: lastDay ?? this.lastDay,
-  );
+    bool? spaced,
+    int? stage,
+  }) =>
+      TodoRepeat(
+        unit: unit ?? this.unit,
+        every: every ?? this.every,
+        weekdays: weekdays ?? this.weekdays,
+        byWeekday: byWeekday ?? this.byWeekday,
+        day: day ?? this.day,
+        fromDone: fromDone ?? this.fromDone,
+        lastDay: lastDay ?? this.lastDay,
+        spaced: spaced ?? this.spaced,
+        stage: stage ?? this.stage,
+      );
 
   TodoRepeat anchoredTo(DateTime due) => copyWith(
-    day: switch (unit) {
-      RepeatUnit.months when byWeekday => weekOfMonth(due),
-      RepeatUnit.months || RepeatUnit.years => due.day,
-      _ => 0,
-    },
-  );
+        day: switch (unit) {
+          RepeatUnit.months when byWeekday => weekOfMonth(due),
+          RepeatUnit.months || RepeatUnit.years => due.day,
+          _ => 0,
+        },
+      );
 
-  DateTime after(
-    DateTime due, {
-    required DateTime today,
-    bool skipping = false,
-  }) {
+  DateTime after(DateTime due, {required DateTime today, bool skipping = false}) {
+    if (spaced) {
+      final base = skipping ? due.atMidnight : today.atMidnight;
+      final next = base.addDays(spacedGaps[stage.clamp(0, spacedGaps.length - 1)]);
+      return next.isAfter(today) ? next : today.atMidnight.addDays(1);
+    }
     final from = fromDone && !skipping ? today : due.atMidnight;
     var next = _step(from, due);
     var guard = 0;
-    while (!next.isAfter(today) && guard++ < 5000) {
+    while (next.isBefore(today.atMidnight) && guard++ < 5000) {
       next = _step(next, due);
     }
     return next;
@@ -124,33 +140,34 @@ class TodoRepeat {
   }
 
   Map<String, dynamic> toMap() => {
-    'unit': unit.index,
-    'every': every,
-    if (weekdays.isNotEmpty) 'weekdays': weekdays,
-    if (byWeekday) 'byWeekday': true,
-    if (day > 0) 'day': day,
-    if (fromDone) 'fromDone': true,
-    if (lastDay) 'lastDay': true,
-  };
+        'unit': unit.index,
+        'every': every,
+        if (weekdays.isNotEmpty) 'weekdays': weekdays,
+        if (byWeekday) 'byWeekday': true,
+        if (day > 0) 'day': day,
+        if (fromDone) 'fromDone': true,
+        if (lastDay) 'lastDay': true,
+        if (spaced) 'spaced': true,
+        if (stage > 0) 'stage': stage,
+      };
 
   factory TodoRepeat.fromMap(Map<String, dynamic> map) => TodoRepeat(
-    unit:
-        RepeatUnit.values[((map['unit'] ?? 0) as num).toInt().clamp(
-          0,
-          RepeatUnit.values.length - 1,
-        )],
-    every: math.max(1, ((map['every'] ?? 1) as num).toInt()),
-    weekdays:
-        (map['weekdays'] as List?)
-            ?.map((d) => (d as num).toInt())
-            .where((d) => d >= 1 && d <= 7)
-            .toList() ??
-        const [],
-    byWeekday: map['byWeekday'] == true,
-    day: ((map['day'] ?? 0) as num).toInt().clamp(0, 31),
-    fromDone: map['fromDone'] == true,
-    lastDay: map['lastDay'] == true,
-  );
+        unit: RepeatUnit.values[((map['unit'] ?? 0) as num)
+            .toInt()
+            .clamp(0, RepeatUnit.values.length - 1)],
+        every: math.max(1, ((map['every'] ?? 1) as num).toInt()),
+        weekdays: (map['weekdays'] as List?)
+                ?.map((d) => (d as num).toInt())
+                .where((d) => d >= 1 && d <= 7)
+                .toList() ??
+            const [],
+        byWeekday: map['byWeekday'] == true,
+        day: ((map['day'] ?? 0) as num).toInt().clamp(0, 31),
+        fromDone: map['fromDone'] == true,
+        lastDay: map['lastDay'] == true,
+        spaced: map['spaced'] == true,
+        stage: ((map['stage'] ?? 0) as num).toInt().clamp(0, spacedGaps.length),
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -161,17 +178,21 @@ class TodoRepeat {
       other.day == day &&
       other.fromDone == fromDone &&
       other.lastDay == lastDay &&
+      other.spaced == spaced &&
+      other.stage == stage &&
       other.weekdays.length == weekdays.length &&
       other.weekdays.every(weekdays.contains);
 
   @override
   int get hashCode => Object.hash(
-    unit,
-    every,
-    byWeekday,
-    day,
-    fromDone,
-    lastDay,
-    Object.hashAllUnordered(weekdays),
-  );
+        unit,
+        every,
+        byWeekday,
+        day,
+        fromDone,
+        lastDay,
+        spaced,
+        stage,
+        Object.hashAllUnordered(weekdays),
+      );
 }

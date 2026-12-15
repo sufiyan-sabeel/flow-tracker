@@ -15,22 +15,35 @@ import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 
 bool canMissOn(Habit habit, DateTime date) {
   final day = date.atMidnight;
-  return habit.kind != HabitKind.negative &&
-      !habit.tracking &&
+  if (habit.kind == HabitKind.negative) {
+    return !day.isAfter(AppClock.today()) &&
+        !day.isBefore(habit.startedAt) &&
+        habit.completions.containsKey(day.dayKey);
+  }
+  return !habit.tracking &&
       day.isBefore(AppClock.today()) &&
       !day.isBefore(habit.startedAt) &&
       !habit.isCompletedOn(day) &&
       !habit.isNeutralOn(day);
 }
 
+List<String> _relapsePresets(BuildContext context) => [
+      context.l10n.relapse_stress,
+      context.l10n.relapse_bored,
+      context.l10n.relapse_craving,
+      context.l10n.relapse_social,
+      context.l10n.relapse_mood,
+      context.l10n.miss_tired,
+    ];
+
 List<String> _presets(BuildContext context) => [
-  context.l10n.miss_overslept,
-  context.l10n.miss_busy,
-  context.l10n.miss_traveling,
-  context.l10n.miss_sick,
-  context.l10n.miss_tired,
-  context.l10n.miss_forgot,
-];
+      context.l10n.miss_overslept,
+      context.l10n.miss_busy,
+      context.l10n.miss_traveling,
+      context.l10n.miss_sick,
+      context.l10n.miss_tired,
+      context.l10n.miss_forgot,
+    ];
 
 Map<String, int> missedTally(Habit habit) {
   final tally = <String, int>{};
@@ -45,11 +58,7 @@ Map<String, int> missedTally(Habit habit) {
 }
 
 class MissReasonPicker extends StatefulWidget {
-  const MissReasonPicker({
-    super.key,
-    required this.habitId,
-    required this.date,
-  });
+  const MissReasonPicker({super.key, required this.habitId, required this.date});
 
   final String habitId;
   final DateTime date;
@@ -68,9 +77,8 @@ class _MissReasonPickerState extends State<MissReasonPicker> {
     super.dispose();
   }
 
-  Future<void> _pick(String? reason) => context
-      .read<HabitsController>()
-      .setMissReason(widget.habitId, widget.date.dayKey, reason);
+  Future<void> _pick(String? reason) =>
+      context.read<HabitsController>().setMissReason(widget.habitId, widget.date.dayKey, reason);
 
   Future<void> _saveTyped() async {
     final text = _field.text.trim();
@@ -82,12 +90,15 @@ class _MissReasonPickerState extends State<MissReasonPicker> {
   @override
   Widget build(BuildContext context) {
     final habit = context.watch<HabitsController>().byId(widget.habitId);
-    if (habit == null || !canMissOn(habit, widget.date)) {
-      return const SizedBox.shrink();
-    }
+    if (habit == null || !canMissOn(habit, widget.date)) return const SizedBox.shrink();
     final color = habit.color.shownIn(context);
     final chosen = habit.missReasons[widget.date.dayKey];
-    final options = {..._presets(context), ...habit.missReasons.values};
+    final options = {
+      ...habit.kind == HabitKind.negative
+          ? _relapsePresets(context)
+          : _presets(context),
+      ...habit.missReasons.values,
+    };
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -97,7 +108,9 @@ class _MissReasonPickerState extends State<MissReasonPicker> {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text(
-              context.l10n.miss_reason_title,
+              habit.kind == HabitKind.negative
+                  ? context.l10n.relapse_reason_title
+                  : context.l10n.miss_reason_title,
               style: sheetLabelStyle(context),
             ),
           ),
@@ -155,63 +168,42 @@ class MissReasonsTile extends StatelessWidget {
     final tally = missedTally(habit);
     if (tally.isEmpty) return const SizedBox.shrink();
     final settings = context.watch<SettingsController>();
-    final summary = tally.entries
-        .take(3)
-        .map((e) => '${e.key} ${e.value}')
-        .join('  ·  ');
-    void open() => _showMissReasons(context, tally);
+    final summary = tally.entries.take(3).map((e) => '${e.key} ${e.value}').join('  ·  ');
+    final title = habit.kind == HabitKind.negative
+        ? context.l10n.relapse_reasons
+        : context.l10n.miss_reasons;
+    void open() => _showMissReasons(context, tally, title);
 
     final Widget tile;
     if (settings.isExpressStyle) {
       tile = ExpressTile(
         icon: LucideIcons.messageCircleQuestion,
-        title: context.l10n.miss_reasons,
+        title: title,
         subtitle: summary,
         onTap: open,
       );
     } else if (settings.isMinimalStyle) {
       tile = MinimalList(
         children: [
-          MinimalRow(
-            label: context.l10n.miss_reasons,
-            caption: summary,
-            onTap: open,
-            last: true,
-          ),
+          MinimalRow(label: title, caption: summary, onTap: open, last: true),
         ],
       );
     } else {
       tile = Card(
         child: ListTile(
           onTap: open,
-          leading: Icon(
-            LucideIcons.messageCircleQuestion,
-            size: 22,
-            color: context.colors.primary,
-          ),
+          leading: Icon(LucideIcons.messageCircleQuestion, size: 22, color: context.colors.primary),
           title: Text(
-            context.l10n.miss_reasons,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: context.colors.onSurface,
-            ),
+            title,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.colors.onSurface),
           ),
           subtitle: Text(
             summary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: context.tokens.muted,
-            ),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.tokens.muted),
           ),
-          trailing: Icon(
-            LucideIcons.chevronRight,
-            size: 18,
-            color: context.tokens.muted,
-          ),
+          trailing: Icon(LucideIcons.chevronRight, size: 18, color: context.tokens.muted),
         ),
       );
     }
@@ -219,7 +211,11 @@ class MissReasonsTile extends StatelessWidget {
   }
 }
 
-Future<void> _showMissReasons(BuildContext context, Map<String, int> tally) {
+Future<void> _showMissReasons(
+  BuildContext context,
+  Map<String, int> tally,
+  String title,
+) {
   final total = tally.values.fold<int>(0, (sum, n) => sum + n);
   return showModalBottomSheet<void>(
     context: context,
@@ -233,7 +229,7 @@ Future<void> _showMissReasons(BuildContext context, Map<String, int> tally) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SheetTitle(sheet.l10n.miss_reasons),
+            SheetTitle(title),
             const SizedBox(height: 8),
             for (final entry in tally.entries)
               Padding(
@@ -243,16 +239,8 @@ Future<void> _showMissReasons(BuildContext context, Map<String, int> tally) {
                   children: [
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            entry.key,
-                            style: sheetOptionStyle(sheet, size: 14.5),
-                          ),
-                        ),
-                        Text(
-                          '${entry.value}',
-                          style: sheetHeadingStyle(sheet, size: 14),
-                        ),
+                        Expanded(child: Text(entry.key, style: sheetOptionStyle(sheet, size: 14.5))),
+                        Text('${entry.value}', style: sheetHeadingStyle(sheet, size: 14)),
                       ],
                     ),
                     const SizedBox(height: 6),

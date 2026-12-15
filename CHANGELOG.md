@@ -1,3 +1,33 @@
+## 1.6.0 — rebuilt on Streak 2.13.0
+
+This release moves Flow-tracker onto the newer upstream codebase (Streak 2.13.0)
+while keeping everything that makes it Flow-tracker.
+
+### Added (from upstream 2.13.0)
+
+- **Desk island** — a compact focus surface that can sit on the desktop.
+- **Room** — a coin economy with room items, layouts and goals.
+- **Scale stats** — a new statistics view, plus habit grid, today tiles,
+  second chances, streak milestones and period navigation.
+- Four more locales.
+
+### Preserved from Flow-tracker
+
+- **PDF export** (`lib/services/pdf/`, the export screen and its settings entry).
+- The **five-platform release pipeline**, the signing audit and the scoped
+  android/windows/all release modes.
+- **Creator identity** (Umaiz Sufiyan) and the **`com.flowtracker.app`** id.
+- The **launcher-icon** fix: the switch reports success, a failure is not recorded,
+  and the launcher is reconciled with the saved preference at start-up.
+- The **timer notification**: monochrome Flow-tracker glyph and a session progress
+  bar.
+- The **Windows Media Foundation guard** in both installers.
+
+### Removed
+
+- `video_player_win`, again. Upstream re-added it, and it statically imports
+  `mfplat.dll`, which would bring back the Windows startup crash on N editions.
+
 # Changelog
 
 All notable changes to Flow-tracker are recorded here. Versions follow
@@ -93,7 +123,7 @@ The first release built and published for all five platforms from one tag.
   and print 0%.
 - Completions logged on unscheduled days are reported as entries rather than
   distorting the completion rate.
-- The iOS bundle identifier was still the upstream `com.streak.app`, and the App
+- The iOS bundle identifier was still the upstream `com.flowtracker.app`, and the App
   Group shared with the widget extension carried the same value. Both are now
   `com.flowtracker.app`, matching Android.
 - The Windows executable's file properties credited the previous author; the

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)
 
-set(BINARY_NAME "flow-tracker")
+set(BINARY_NAME "Streak")
 set(APPLICATION_ID "com.flowtracker.app")
 
 cmake_policy(SET CMP0063 NEW)

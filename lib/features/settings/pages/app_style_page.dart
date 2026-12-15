@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:flow_tracker/core/express/express_page.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/i18n/l10n.dart';
+import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/settings/widgets/app_style_picker.dart';
 import 'package:flow_tracker/features/settings/widgets/minimal_settings_widgets.dart';
 
@@ -9,14 +12,27 @@ class AppStylePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<SettingsController>().isExpressStyle) {
+      return ExpressScaffold(
+        title: context.l10n.app_style,
+        subtitle: context.l10n.app_style_sub,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) => AppStylePicker(
+              width: ((constraints.maxWidth - 32) / 3).clamp(80.0, 150.0),
+            ),
+          ),
+          const SizedBox(height: 28),
+          const AppStyleLegend(),
+        ],
+      );
+    }
     return Scaffold(
       appBar: AppBar(toolbarHeight: 52),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final width = ((constraints.maxWidth - 44 - 32) / 3).clamp(
-            80.0,
-            150.0,
-          );
+          final width =
+              ((constraints.maxWidth - 44 - 32) / 3).clamp(80.0, 150.0);
           return ListView(
             padding: context.pagePadding(22, 0, 22, 40),
             children: [

@@ -287,6 +287,7 @@
   "view_source": "在 GitHub 查看源代码",
   "about_title": "为你而生，永久免费。",
   "about_footer": "由☕与大量闲暇时光打磨而成。",
+  "about_body": "Streak 诞生于一个简单的想法：为什么要为记录自己的习惯付费？\n\n这款应用完全开源。任何人都能看清它的运作方式、提出改进建议，甚至打造自己的版本。没有黑箱，没有意外。\n\n你的隐私绝对完整 — 一切数据都保存在你的手机上。无需账号，没有服务器，没有广告。连一个字节都不会离开你的设备。\n\n毫无限制。想创建多少习惯都行。没有订阅，没有 \"专业版\"，没有弹窗催你付费。永远不会。\n\n如果这款应用对你有所帮助，你可以在 GitHub 上点颗星，或是请我喝杯咖啡来支持它。但这完全自愿 —— 无论如何，应用都属于你。",
   "close": "关闭",
   "no_data_yet": "暂无数据",
   "import_question_body": "使用备份覆盖现有所有习惯，还是将两者合并？",
@@ -356,12 +357,18 @@
   },
   "streak_off": "💪 今天，开启你的新连胜吧",
   "not_enough_data": "暂无足够数据",
+  "about_inline": "Streak 是一款用于追踪习惯的开源应用。无需注册账号、没有功能限制、无需付费。所有数据仅保存在你的手机本地。\n\n任何人都可以查看源代码、进行优化，或是自由使用。",
   "about_subtitle": "致你全力以赴的每一天。",
+  "about_story": "开发这款应用，源于我对市面上各类习惯追踪软件的不满。大多数应用会限制可创建的习惯数量，把基础功能设为付费内容、收集用户数据，或是充斥大量广告。于是我打造了 Streak：完全免费、无广告、无需付费、不追踪用户信息。所有数据本地运行，你的数据全权归你所有。开源软件，无任何隐藏套路。",
+  "made_by": "由 @InlitX 用❤️制作",
   "share": "分享",
   "share_progress": "分享进度",
   "share_failed": "无法生成图片",
   "about_developer": "开发者",
   "about_credits": "致谢",
+  "about_credits_body": "基于 Flutter 开发。图标源自 Lucide。图表组件使用 fl_chart。字体采用 Figtree 与 Playfair Display。",
+  "dev_handle": "@InlitX",
+  "dev_role": "独立开发者・Streak",
   "check_style": "查看样式",
   "square": "方形",
   "circle": "圆形",
@@ -369,6 +376,7 @@
   "icons_tab": "图标",
   "emojis_tab": "表情符号",
   "advanced_options": "高级选项",
+  "default_user": "Inlitx",
   "your_name": "你的名称",
   "edit_name": "编辑名称",
   "change_photo": "更换照片",
@@ -562,12 +570,14 @@
   "share_stats_short": "统计",
   "share_save": "保存",
   "app_style_sub": "选择应用的整体外观与风格。",
+  "app_lock_sub": "使用指纹或面容解锁 Streak",
   "auto_backup_daily": "每日",
   "restore": "恢复",
   "preferences_sub": "语言、星期与排序",
   "auto_backup_no_permission": "存储权限被拒绝",
   "focus_built_in": "已包含",
   "unit_hour_short": "小时",
+  "widget_no_habits": "暂无习惯\n点击打开 Streak",
   "focus_sound": "声音",
   "add_note": "添加笔记",
   "share_photo": "照片",
@@ -670,6 +680,7 @@
   "widget_cfg_dot_color": "圆点颜色",
   "widget_cfg_style_card": "卡片",
   "focus_target_reached": "目标已达成",
+  "share_friends_message": "我用 Streak 保持习惯连续打卡——一款小巧、免费、无需账号、无广告的离线习惯追踪器。快来创建你的习惯：https://inlitx.github.io/streak/",
   "note_kind_completed": "已完成",
   "focus_break": "休息",
   "widget_cfg_choose_image": "选择图片",
@@ -688,6 +699,7 @@
   },
   "focus": "专注",
   "wipe_data_warning": "此操作将删除此手机上的所有习惯、笔记、专注记录和设置。该操作无法撤销，除非您有可导入的备份文件。",
+  "auto_backup_where": "打开应用时，会保存一份完整备份：一个包含所有内容（包括照片和音乐）的 .zip 文件，以及一个 .json 文件。还会生成一份可读副本，你可以用任何编辑器打开。最近几次备份会被保留。",
   "widget_demo_run": "跑步",
   "widget_cfg_style_classic": "经典",
   "archived_habits_sub": "可恢复或永久删除",
@@ -779,6 +791,7 @@
   "share_size_small": "方形",
   "yesterday": "昨日",
   "focus_resume": "继续",
+  "app_lock_title": "Streak 已锁定",
   "archived_habits": "已归档习惯",
   "restored": "习惯已恢复",
   "see_less": "收起",
@@ -791,6 +804,7 @@
   "focus_pick_audio": "从手机选择音频",
   "notif_action_done": "已完成",
   "focus_history_empty_sub": "你完成的每次专注记录都会显示在这里。",
+  "widget_no_data": "暂无数据\n打开 Streak 进行同步",
   "auto_backup_sub": "关闭",
   "best_month": "最佳月份",
   "share_save_failed": "无法保存图片",
@@ -874,6 +888,7 @@
   "focus_paused": "已暂停",
   "app_lock_unavailable": "此手机未设置生物识别",
   "auto_backup_folder_set": "文件夹已保存",
+  "widget_open_to_sync": "打开 Streak 进行同步",
   "archive_habit": "归档习惯",
   "focus_track_limit": "最多 30 首音频",
   "style_minimal_desc": "习惯网格和设置被分为四个板块。",
@@ -1097,6 +1112,7 @@
   "pin_wrong": "PIN 错误",
   "pin_wait": "尝试次数过多，请等待 {seconds} 秒",
   "pin_recovery_title": "恢复码",
+  "pin_recovery_body": "忘记 PIN 时，此恢复码可打开 Streak 并关闭锁定。请妥善保存：它不会再次显示。",
   "pin_copy": "复制恢复码",
   "pin_copied": "已复制",
   "pin_forgot": "忘记 PIN？",
@@ -1113,41 +1129,14 @@
   "todo_save_another": "保存并继续添加",
   "todo_add_subtask": "添加子任务",
   "pin_paste": "粘贴恢复码",
-  "island_p_bougainvillea": "三角梅",
   "gamification_beta": "游戏化（测试版）",
-  "island_t_lilac": "淡紫色",
-  "island_p_crop_patch": "小块农田",
   "island_enable_sub": "把习惯变成一座座地中海小岛，一点点建成你的群岛",
-  "island_how": "如何获得点数",
-  "island_p_garden_bed": "花圃",
-  "island_p_signpost": "路标",
-  "island_p_dry_grass": "枯草",
-  "island_reset": "重新建造岛屿",
   "report_issue_sub": "反馈问题或提出功能建议",
-  "island_placed": "{name} 已建造在岛上",
-  "@island_placed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "focus_daily_goal_sub": "每天的专注目标",
-  "island_t_silver": "银色",
   "app_icon_sub": "主屏幕上的应用图标",
-  "island_p_blue_railing": "蓝色栏杆",
   "quotes_sub": "「今天」显示的语录",
   "heatmap_rolling": "过去12个月",
-  "island_p_boulder": "巨石",
-  "island_p_small_bridge": "木码头",
-  "island_only_affordable": "只看可购买",
-  "island_g_terrazas": "梯田",
-  "island_g_pueblo": "村庄",
   "island_how_todo": "每完成一个待办 +4",
-  "island_g_ermita": "礼拜堂岛",
-  "island_p_storage_box": "储物箱",
-  "island_g_cabo": "海角",
-  "island_p_water_bucket": "水桶",
   "refresh_now": "更新",
   "readable_copy": "可读副本",
   "streak_unit_month": "{count}个月",
@@ -1158,66 +1147,26 @@
       }
     }
   },
-  "island_p_altar": "神龛",
-  "island_t_autumn": "秋色",
   "gamification": "游戏化",
-  "island_built": "已建造{done} / {total}",
-  "@island_built": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "average_short": "平均",
-  "island_build": "建造",
   "refresh_brought": "你的习惯已是最新状态",
-  "island_turn": "旋转视角",
-  "island_p_cube_house": "方形小屋",
   "refresh_now_sub": "从文件夹导入其他设备生成的数据",
   "check_never": "从不",
   "just_tracking_option_sub": "创建习惯时添加此开关",
-  "island_tap_hint": "点击轮廓查看这里可以建造什么",
   "celebration_sub": "完成习惯时显示的动画",
-  "island_empty": "完成一个习惯，开始建造岛屿",
   "readable_copy_sub": "同时将你的习惯保存为 Markdown 文件",
-  "island_complete": "群岛已全部建造完成",
-  "island_p_hanging_lantern": "吊灯",
-  "island_g_astillero": "船坞",
-  "island_p_stone_lantern": "石灯",
-  "island_nothing_here": "这里还没有东西",
-  "island_p_archway": "拱门",
   "check_style_sub": "方形或圆形标记",
   "theme_sub": "浅色、深色或跟随系统",
-  "island_t_clay": "陶土色",
-  "island_open": "打开岛屿",
-  "island_p_veg_garden": "菜园",
-  "island_p_well": "水井",
   "github_star_sub": "给项目点个 Star，让更多人发现它",
   "emoji_own": "输入或粘贴任意表情符号",
-  "island_p_villa": "别墅",
   "language_sub": "整个应用的语言",
-  "island_g_mirador": "观景台",
-  "island_p_tower_chapel": "钟楼",
-  "island_p_terracotta_pot": "陶土花盆",
   "island_how_perfect": "完美的一天额外 +25",
-  "island_beta": "这是游戏化功能的初版，目前仍处于测试阶段。后续可能会根据大家的使用情况继续扩展、调整。",
   "times_completed": "完成次数",
-  "island_rename": "给你的岛屿命名",
-  "island_p_main_chapel": "主礼拜堂",
-  "island_p_stone_pile": "石堆",
-  "island_p_bench": "长椅",
-  "island_reset_sub": "拆除所有建筑，已使用的点数将全部返还。",
   "last_check": "上次记录",
   "heatmap_rolling_sub": "年度网格显示至今天，而不是 12 月 31 日",
   "app_background_sub": "卡片后的背景",
-  "island_reset_go": "重新开始",
   "island_how_focus": "每专注 1 分钟 +1，每天最多 60",
   "pane_hint": "从列表中打开一项在此查看",
-  "island_p_stone_basin": "石盆",
   "quotes_off": "关闭",
   "check_marks": "{count} 个标记",
   "@check_marks": {
@@ -1227,41 +1176,14 @@
       }
     }
   },
-  "island_need": "还差 {count} 点",
-  "@island_need": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "accent_color_sub": "用于按钮和高亮显示",
-  "island_coins": "金币",
   "sort_completed_last_sub": "将已完成的习惯移至列表底部",
   "week_start_sub": "每个网格的第一列",
   "check_history": "历史记录",
-  "island_p_windmill": "风车",
-  "island_g_puerto": "港口",
-  "island_t_white": "白色",
-  "island_p_hay_bale": "干草捆",
-  "island_done": "已建造",
-  "island_p_agave": "龙舌兰",
-  "island_p_mossy_stone": "苔石",
   "island_how_streak": "习惯连续达到 7、30、100 和 365 天时获得奖励",
-  "island_goal": "全部建造完成后将呈现的效果。",
-  "island_p_house": "小屋",
-  "island_p_crate": "木箱",
-  "island_t_coral": "珊瑚色",
   "app_lock_delay_sub": "退出后多久再次询问",
   "just_tracking_sub": "保留记录的数据，但不计入目标和当天的完成数量",
   "check_no_time": "未记录时间",
-  "island_p_flat_stone": "扁石",
-  "island_t_teal": "蓝绿色",
-  "island_p_olive": "橄榄树",
-  "island_zoom_hint": "单指拖动可移动视角，双指捏合可缩放，双指旋转可转动岛屿。",
-  "island_t_deep": "深色",
-  "island_p_large_rock": "大岩石",
-  "island_p_terrace_house": "露台小屋",
   "streak_unit_week": "{count}周",
   "@streak_unit_week": {
     "placeholders": {
@@ -1270,13 +1192,9 @@
       }
     }
   },
-  "island_p_wood_pile": "木柴堆",
-  "island_default_name": "我的岛屿",
   "island_how_check": "每完成一个习惯 +10",
-  "island_p_banner": "旗帜",
   "card_activity_sub": "在卡片上显示最近几天的打卡记录",
   "today_only_sub": "隐藏今天未安排的习惯",
-  "island_p_flower_pot": "花盆",
   "check_history_sub": "已完成 {count} 天",
   "@check_history_sub": {
     "placeholders": {
@@ -1285,23 +1203,9 @@
       }
     }
   },
-  "island_p_lantern_post": "路灯",
   "view_switcher_needs": "请先开启卡片上的打卡记录功能",
   "island": "岛屿",
-  "island_g_molino": "风车山脊",
-  "island_g_cala": "海湾",
-  "island_g_huerta": "果园",
-  "island_g_faro": "海蚀柱",
-  "island_p_pottery_jar": "陶罐",
-  "island_p_pebbles": "卵石",
-  "island_g_vega": "草地",
-  "island_p_two_story": "双层小屋",
-  "island_shop": "商店",
-  "island_p_rocks": "岩石",
   "just_tracking": "仅记录",
-  "island_p_pergola_house": "凉棚小屋",
-  "island_p_cypress": "柏树",
-  "island_g_caleta": "小海湾",
   "island_how_note": "金币来自你的历史记录，恢复备份后也会一起回来。",
   "period_all_time": "全部时间",
   "just_tracking_option": "仅记录",
@@ -1359,7 +1263,10 @@
   "data_folder_app": "应用旁边",
   "data_folder_pick": "选择文件夹",
   "data_folder_inside": "请选择当前文件夹以外的位置。",
+  "data_folder_taken": "该文件夹中已有 Streak 数据。",
+  "data_folder_denied": "Streak 无法写入该文件夹。",
   "data_folder_move_title": "移动数据",
+  "data_folder_move_body": "Streak 将关闭并把数据移动到 {path}。关闭后请重新打开应用。如果移动失败，数据仍会保留在原位置。",
   "@data_folder_move_body": {
     "placeholders": {
       "path": {
@@ -1377,6 +1284,7 @@
       }
     }
   },
+  "reminders_ready_body": "Streak 会在这里提醒你。",
   "pick_one_day": "请至少选择一天",
   "relapse_spent": "本次破戒花费",
   "money_spent": "花费",
@@ -1470,5 +1378,36 @@
   "habit_time_sub": "习惯将在这个时间显示在「计划」页。但它仍会显示在「今日」页一整天。",
   "todo_delete_body": "你只有几秒钟的时间撤销它。",
   "any_step": "完成任一步骤就算完成",
-  "any_step_sub": "无需做完所有步骤，勾选任一步骤当天就算完成。"
+  "any_step_sub": "无需做完所有步骤，勾选任一步骤当天就算完成。",
+  "import_card_body": "从其他应用导入你的习惯和历史记录",
+  "clean_days": "保持天数",
+  "reminder_habit_days_hint": "它会在需要执行该习惯的日子提醒你。",
+  "focus_label": "标签",
+  "focus_label_none": "无标签",
+  "focus_label_new": "新建标签",
+  "focus_label_hint": "数学、阅读、工作……",
+  "focus_label_remove": "删除标签",
+  "focus_label_remove_body": "{label} 会从列表中删除。你过去的记录仍会保留该标签。",
+  "@focus_label_remove_body": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_label_remove_confirm": "删除",
+  "by_label": "按标签",
+  "tracking_hide": "仅隐藏追踪记录",
+  "tracking_hide_sub": "仅追踪的习惯不会显示在此列表中",
+  "tracking_show": "仅显示追踪 ({count})",
+  "@tracking_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "month_fixed_day_hint": "若要每月固定在同一天，请选择“间隔”，并将其设为每 1 个月",
+  "reminders_ready_title": "提醒已启用",
+  "reminder_sound_default": "默认"
 }

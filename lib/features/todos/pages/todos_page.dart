@@ -6,10 +6,13 @@ import 'package:flow_tracker/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
+import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/i18n/l10n.dart';
+import 'package:flow_tracker/core/utils/responsive.dart';
 import 'package:flow_tracker/core/routing/app_navigator.dart';
 import 'package:flow_tracker/core/routing/back_handlers.dart';
+import 'package:flow_tracker/core/database/local_store.dart';
 import 'package:flow_tracker/core/widgets/app_confirm_dialog.dart';
 import 'package:flow_tracker/core/widgets/app_empty_state.dart';
 import 'package:flow_tracker/core/widgets/app_text_field.dart';
@@ -41,9 +44,10 @@ import 'package:flow_tracker/features/todos/widgets/todo_tile.dart';
 import 'package:flow_tracker/features/todos/widgets/todos_page_parts.dart';
 
 class TodosPage extends StatefulWidget {
-  const TodosPage({super.key, this.openId});
+  const TodosPage({super.key, this.openId, this.compose = false});
 
   final String? openId;
+  final bool compose;
 
   @override
   State<TodosPage> createState() => _TodosPageState();
@@ -53,25 +57,23 @@ class _TodosPageState extends State<TodosPage>
     with SingleTickerProviderStateMixin, ShortcutHost {
   @override
   Map<AppShortcut, VoidCallback> get shortcuts => {
-    AppShortcut.create: _compose,
-    AppShortcut.createFolder: _newProject,
-    AppShortcut.find: () {
-      if (!_searching) _toggleSearch();
-    },
-  };
+        AppShortcut.create: _compose,
+        AppShortcut.createFolder: _newProject,
+        AppShortcut.find: () {
+          if (!_searching) _toggleSearch();
+        },
+      };
 
   Future<void> _newProject() async {
     await createProject(context);
-    if (mounted) {
-      setState(() => _folders = context.read<SettingsController>().todoPapers);
-    }
+    if (mounted) setState(() => _folders = context.read<SettingsController>().todoPapers);
   }
 
   bool _showCompleted = false;
   bool _searching = false;
-  late bool _folders =
-      context.read<TodoTagsController>().projects.isNotEmpty &&
-      context.read<SettingsController>().todoPapers;
+  late bool _folders = context.read<TodoTagsController>().projects.isNotEmpty &&
+      context.read<SettingsController>().todoPapers &&
+      LocalStore.setting('todoFolders', true);
   String _query = '';
   String? _tagFilter;
   String? _projectFilter;
@@ -127,6 +129,11 @@ class _TodosPageState extends State<TodosPage>
     if (todo != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _open(todo);
+      });
+    }
+    if (widget.compose) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _compose();
       });
     }
   }
@@ -187,7 +194,10 @@ class _TodosPageState extends State<TodosPage>
 
   Future<void> _toggle(Todo todo) async {
     final todos = context.read<TodosController>();
-    if (todo.done) return todos.toggle(todo.id);
+    if (todo.done) {
+      if (!await confirmUndo(context, todo.title) || !mounted) return;
+      return todos.toggle(todo.id);
+    }
     if (!await allowManualTodo(context, todo) || !mounted) return;
     if (!_completing.add(todo.id)) return;
     setState(() {});
@@ -256,19 +266,19 @@ class _TodosPageState extends State<TodosPage>
               end: Offset.zero,
             ).animate(_ghost),
             child: ScaleTransition(
-              scale: Tween(begin: 0.86, end: 1.0).animate(_ghost),
-              child: FolderShape(
-                color: project?.color ?? context.tokens.muted,
-                icon: project == null
-                    ? LucideIcons.inbox
-                    : CategoryIcons.resolve(project.icon),
-                papers: 0,
-                seed: project == null
-                    ? 0
-                    : project.id.codeUnits.fold(0, (sum, unit) => sum + unit),
-                layer: layer,
-              ),
+            scale: Tween(begin: 0.86, end: 1.0).animate(_ghost),
+            child: FolderShape(
+              color: project?.color ?? context.tokens.muted,
+              icon: project == null
+                  ? LucideIcons.inbox
+                  : CategoryIcons.resolve(project.icon),
+              papers: 0,
+              seed: project == null
+                  ? 0
+                  : project.id.codeUnits.fold(0, (sum, unit) => sum + unit),
+              layer: layer,
             ),
+          ),
           ),
         ),
       ),
@@ -293,20 +303,18 @@ class _TodosPageState extends State<TodosPage>
           ),
           HoldMenuAction(
             icon: todo.pinned ? LucideIcons.pinOff : LucideIcons.pin,
-            label: todo.pinned
-                ? context.l10n.todo_unpin
-                : context.l10n.todo_pin,
+            label: todo.pinned ? context.l10n.todo_unpin : context.l10n.todo_pin,
             onSelected: () => _pin([todo]),
           ),
           HoldMenuAction(
-            icon: todo.done ? LucideIcons.undo2 : LucideIcons.checkCheck,
+            icon: todo.done ? LucideIcons.undo2 : LucideIcons.circleCheck,
             label: todo.done
                 ? context.l10n.todo_mark_open
                 : context.l10n.todo_mark_done,
             onSelected: () => _toggle(todo),
           ),
           HoldMenuAction(
-            icon: LucideIcons.squareCheck,
+            icon: LucideIcons.listChecks,
             label: context.l10n.todo_select,
             onSelected: () => setState(() => _selected.add(todo.id)),
           ),
@@ -339,10 +347,7 @@ class _TodosPageState extends State<TodosPage>
 
   List<Todo> get _picked {
     final todos = context.read<TodosController>().all;
-    return [
-      for (final todo in todos)
-        if (_selected.contains(todo.id)) todo,
-    ];
+    return [for (final todo in todos) if (_selected.contains(todo.id)) todo];
   }
 
   Future<void> _pin(List<Todo> todos) async {
@@ -357,9 +362,7 @@ class _TodosPageState extends State<TodosPage>
   Future<void> _finish(List<Todo> todos) async {
     final controller = context.read<TodosController>();
     setState(_selected.clear);
-    for (final todo in todos.where(
-      (todo) => !todo.done && !todo.blocksManualCheck,
-    )) {
+    for (final todo in todos.where((todo) => !todo.done && !todo.blocksManualCheck)) {
       await controller.toggle(todo.id);
     }
   }
@@ -386,9 +389,7 @@ class _TodosPageState extends State<TodosPage>
   }
 
   Future<void> _confirmTrash(List<Todo> todos) async {
-    if (await confirmTrash(context, todos.length) && mounted) {
-      await _trash(todos);
-    }
+    if (await confirmTrash(context, todos.length) && mounted) await _trash(todos);
   }
 
   Future<void> _trash(List<Todo> todos) async {
@@ -418,31 +419,31 @@ class _TodosPageState extends State<TodosPage>
         id: todo.id,
         spots: _spots,
         child: TodoDeal(
-          home: _home,
-          dealing: _dealing && !done,
-          closing: _closing && !done,
-          index: index,
-          fresh: _shown.add(todo.id),
-          leaving: done && _collapsing,
-          child: Opacity(
-            opacity: _hidden(todo.id) ? 0 : 1,
-            child: Builder(
-              key: _card(todo.id),
-              builder: (_) => _held(
-                todo,
-                paper: true,
-                child: TodoPaper(
-                  todo: todo,
-                  overdue: overdue,
-                  showProject: _projectFilter == null,
-                  checking: _completing.contains(todo.id),
-                  onToggle: () => _toggle(todo),
-                  onEdit: () => _tap(todo),
-                ),
+        home: _home,
+        dealing: _dealing && !done,
+        closing: _closing && !done,
+        index: index,
+        fresh: _shown.add(todo.id),
+        leaving: done && _collapsing,
+        child: Opacity(
+          opacity: _hidden(todo.id) ? 0 : 1,
+          child: Builder(
+            key: _card(todo.id),
+            builder: (_) => _held(
+              todo,
+              paper: true,
+              child: TodoPaper(
+                todo: todo,
+                overdue: overdue,
+                showProject: _projectFilter == null,
+                checking: _completing.contains(todo.id),
+                onToggle: () => _toggle(todo),
+                onEdit: () => _tap(todo),
               ),
             ),
           ),
         ),
+      ),
       );
 
   Widget _papers(List<TodoSection> sections, List<Todo> completed) {
@@ -452,7 +453,7 @@ class _TodosPageState extends State<TodosPage>
         for (final section in sections)
           for (final todo in section.todos)
             if (todo.pinned == pinned)
-              (todo, section.group == TodoGroup.overdue),
+              (todo, isTodoLate(todo, AppClock.today())),
     ];
     final showDone = _showCompleted || _query.isNotEmpty;
 
@@ -492,7 +493,7 @@ class _TodosPageState extends State<TodosPage>
                         ),
                       ),
                       if (showDone)
-                        PaperLanes(
+                          PaperLanes(
                           notes: [
                             for (final (index, todo) in completed.indexed)
                               (
@@ -516,13 +517,7 @@ class _TodosPageState extends State<TodosPage>
     );
   }
 
-  Widget _tile(
-    Todo todo,
-    int index,
-    int length,
-    bool express, {
-    bool overdue = false,
-  }) {
+  Widget _tile(Todo todo, int index, int length, bool express, {bool overdue = false}) {
     final corners = todoCorners(express, index, length);
     return TodoSwipeable(
       todo: todo,
@@ -550,6 +545,132 @@ class _TodosPageState extends State<TodosPage>
     );
   }
 
+  Widget _board(
+    TodosController todos,
+    List<TodoSection> sections,
+    List<Todo> completed,
+    bool minimal,
+    bool express,
+    int columns,
+  ) {
+    final showDone = _showCompleted || _query.isNotEmpty;
+    final lanes = [for (var i = 0; i < columns; i++) <TodoSection>[]];
+    final weights = List.filled(columns, 0);
+    for (final section in sections) {
+      var lane = 0;
+      for (var i = 1; i < columns; i++) {
+        if (weights[i] < weights[lane]) lane = i;
+      }
+      lanes[lane].add(section);
+      weights[lane] +=
+          2 + (_folded.contains(section.group) ? 0 : section.todos.length * 2);
+    }
+    Widget section(TodoSection section) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TodoSectionHeader(
+              label: todoGroupLabel(context, section.group),
+              count: section.todos.length,
+              danger: section.group == TodoGroup.overdue,
+              folded: _folded.contains(section.group),
+              onTap: () => setState(() {
+                if (!_folded.remove(section.group)) {
+                  _folded.add(section.group);
+                }
+              }),
+            ),
+            if (!_folded.contains(section.group))
+              for (final (index, todo) in section.todos.indexed)
+                TodoDeal(
+                  key: ValueKey(todo.id),
+                  home: null,
+                  index: index,
+                  child: _tile(
+                    todo,
+                    index,
+                    section.todos.length,
+                    express,
+                    overdue: isTodoLate(todo, AppClock.today()),
+                  ),
+                ),
+            const SizedBox(height: 10),
+          ],
+        );
+    Widget row(List<Widget> cells) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < cells.length; i++) ...[
+              if (i > 0) const SizedBox(width: 18),
+              Expanded(child: cells[i]),
+            ],
+          ],
+        );
+    final doneLanes = [for (var i = 0; i < columns; i++) <Widget>[]];
+    if (showDone) {
+      for (final (index, todo) in completed.indexed) {
+        final lane = index % columns;
+        doneLanes[lane].add(
+          AnimatedOpacity(
+            key: ValueKey('done-${todo.id}'),
+            opacity: _collapsing ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: _tile(
+              todo,
+              doneLanes[lane].length,
+              (completed.length - lane + columns - 1) ~/ columns,
+              express,
+            ),
+          ),
+        );
+      }
+    }
+    return ListView(
+      key: const ValueKey('board'),
+      padding: context.pagePadding(
+        minimal ? 22 : 16,
+        minimal || express ? 0 : 8,
+        minimal ? 22 : 16,
+        minimal ? 96 : 148,
+      ),
+      children: [
+        if (minimal)
+          MinimalTitle(
+            title: context.l10n.todos,
+            subtitle: context.l10n.todo_left(todos.pendingCount),
+          ),
+        if (express)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: ExpressHeadline(
+              title: context.l10n.todos,
+              subtitle: context.l10n.todo_left(todos.pendingCount),
+            ),
+          ),
+        row([
+          for (final lane in lanes)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final part in lane) section(part)],
+            ),
+        ]),
+        if (completed.isNotEmpty)
+          TodoCompletedHeader(
+            count: completed.length,
+            expanded: showDone,
+            onTap: _toggleCompleted,
+          ),
+        if (showDone)
+          row([
+            for (final lane in doneLanes)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: lane,
+              ),
+          ]),
+      ],
+    );
+  }
+
   Widget _list(
     TodosController todos,
     List<TodoSection> sections,
@@ -563,79 +684,79 @@ class _TodosPageState extends State<TodosPage>
         (
           key: null,
           build: () => MinimalTitle(
-            title: context.l10n.todos,
-            subtitle: context.l10n.todo_left(todos.pendingCount),
-          ),
+                title: context.l10n.todos,
+                subtitle: context.l10n.todo_left(todos.pendingCount),
+              ),
         ),
       if (express)
         (
           key: null,
           build: () => Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: ExpressHeadline(
-              title: context.l10n.todos,
-              subtitle: context.l10n.todo_left(todos.pendingCount),
-            ),
-          ),
+                padding: const EdgeInsets.only(bottom: 18),
+                child: ExpressHeadline(
+                  title: context.l10n.todos,
+                  subtitle: context.l10n.todo_left(todos.pendingCount),
+                ),
+              ),
         ),
       for (final section in sections) ...[
         (
           key: null,
           build: () => TodoSectionHeader(
-            label: todoGroupLabel(context, section.group),
-            count: section.todos.length,
-            danger: section.group == TodoGroup.overdue,
-            folded: _folded.contains(section.group),
-            onTap: () => setState(() {
-              if (!_folded.remove(section.group)) {
-                _folded.add(section.group);
-              }
-            }),
-          ),
+                label: todoGroupLabel(context, section.group),
+                count: section.todos.length,
+                danger: section.group == TodoGroup.overdue,
+                folded: _folded.contains(section.group),
+                onTap: () => setState(() {
+                  if (!_folded.remove(section.group)) {
+                    _folded.add(section.group);
+                  }
+                }),
+              ),
         ),
         if (!_folded.contains(section.group))
-          for (final (index, todo) in section.todos.indexed)
-            (
-              key: ValueKey(todo.id),
-              build: () => TodoDeal(
-                key: ValueKey(todo.id),
-                home: null,
-                index: index,
-                child: _tile(
-                  todo,
-                  index,
-                  section.todos.length,
-                  express,
-                  overdue: section.group == TodoGroup.overdue,
+        for (final (index, todo) in section.todos.indexed)
+          (
+            key: ValueKey(todo.id),
+            build: () => TodoDeal(
+                  key: ValueKey(todo.id),
+                  home: null,
+                  index: index,
+                  child: _tile(
+                    todo,
+                    index,
+                    section.todos.length,
+                    express,
+                    overdue: isTodoLate(todo, AppClock.today()),
+                  ),
                 ),
-              ),
-            ),
+          ),
         (key: null, build: () => const SizedBox(height: 10)),
       ],
       if (completed.isNotEmpty)
         (
           key: null,
           build: () => TodoCompletedHeader(
-            count: completed.length,
-            expanded: showDone,
-            onTap: _toggleCompleted,
-          ),
+                count: completed.length,
+                expanded: showDone,
+                onTap: _toggleCompleted,
+              ),
         ),
       if (showDone)
         for (final (index, todo) in completed.indexed)
           (
             key: ValueKey('done-${todo.id}'),
             build: () => AnimatedOpacity(
-              key: ValueKey('done-${todo.id}'),
-              opacity: _collapsing ? 0 : 1,
-              duration: const Duration(milliseconds: 200),
-              child: AnimatedSlide(
-                offset: Offset(0, _collapsing ? 0.15 : 0),
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInCubic,
-                child: _tile(todo, index, completed.length, express),
-              ),
-            ),
+                  key: ValueKey('done-${todo.id}'),
+                  opacity: _collapsing ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: AnimatedSlide(
+                    offset: Offset(0, _collapsing ? 0.15 : 0),
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInCubic,
+                    child: _tile(todo, index, completed.length, express),
+                  ),
+                ),
           ),
     ];
     final places = <Key, int>{
@@ -690,34 +811,34 @@ class _TodosPageState extends State<TodosPage>
       openTodoEditor(context, project: _projectFilter ?? '');
 
   Future<void> _pickOrder(TodosController todos) => showOptionSheet(
-    context,
-    title: context.l10n.todo_sort,
-    options: [
-      context.l10n.todo_sort_high_first,
-      context.l10n.todo_sort_low_first,
-      context.l10n.todo_sort_time,
-      context.l10n.todo_sort_name,
-    ],
-    icons: const [
-      LucideIcons.arrowUpNarrowWide,
-      LucideIcons.arrowDownWideNarrow,
-      LucideIcons.clock,
-      LucideIcons.arrowDownAZ,
-    ],
-    index: switch (todos.sort) {
-      TodoSort.urgency => todos.lowFirst ? 1 : 0,
-      TodoSort.time => 2,
-      TodoSort.name => 3,
-    },
-    onSelected: (index) => todos.setOrder(
-      switch (index) {
-        2 => TodoSort.time,
-        3 => TodoSort.name,
-        _ => TodoSort.urgency,
-      },
-      lowFirst: index == 1,
-    ),
-  );
+        context,
+        title: context.l10n.todo_sort,
+        options: [
+          context.l10n.todo_sort_high_first,
+          context.l10n.todo_sort_low_first,
+          context.l10n.todo_sort_time,
+          context.l10n.todo_sort_name,
+        ],
+        icons: const [
+          LucideIcons.arrowUpNarrowWide,
+          LucideIcons.arrowDownWideNarrow,
+          LucideIcons.clock,
+          LucideIcons.arrowDownAZ,
+        ],
+        index: switch (todos.sort) {
+          TodoSort.urgency => todos.lowFirst ? 1 : 0,
+          TodoSort.time => 2,
+          TodoSort.name => 3,
+        },
+        onSelected: (index) => todos.setOrder(
+          switch (index) {
+            2 => TodoSort.time,
+            3 => TodoSort.name,
+            _ => TodoSort.urgency,
+          },
+          lowFirst: index == 1,
+        ),
+      );
 
   Future<void> _add() async {
     if (!_folders) return _compose();
@@ -739,9 +860,7 @@ class _TodosPageState extends State<TodosPage>
     if (!mounted || picked == null) return;
     if (picked == 1) return _compose();
     await createProject(context);
-    if (mounted) {
-      setState(() => _folders = context.read<SettingsController>().todoPapers);
-    }
+    if (mounted) setState(() => _folders = context.read<SettingsController>().todoPapers);
   }
 
   Future<void> _delete(Todo todo) => _confirmTrash([todo]);
@@ -769,8 +888,7 @@ class _TodosPageState extends State<TodosPage>
     final papers = style.todoPapers;
     final classic = !minimal && !express;
     if (!papers) _folders = false;
-    if (_projectFilter case final id?
-        when id.isNotEmpty && tags.byId(id) == null) {
+    if (_projectFilter case final id? when id.isNotEmpty && tags.byId(id) == null) {
       _projectFilter = null;
       _tagFilter = null;
       _folders = papers;
@@ -783,9 +901,8 @@ class _TodosPageState extends State<TodosPage>
                   todos.countFor(tag.id, project: _projectFilter) > 0)
                 tag,
           ];
-    final openProject = _projectFilter == null
-        ? null
-        : tags.byId(_projectFilter!);
+    final openProject =
+        _projectFilter == null ? null : tags.byId(_projectFilter!);
     final all = todos.sections;
     final sections = _visibleSections(all);
     final completed = todos.completed.where(_matches).toList();
@@ -800,247 +917,243 @@ class _TodosPageState extends State<TodosPage>
         AppNavigator.pop();
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: minimal || express ? 52 : null,
-          title: minimal || express ? null : Text(context.l10n.todos),
-          leading: minimal && Navigator.of(context).canPop()
-              ? IconButton(
-                  icon: const Icon(LucideIcons.arrowLeft),
-                  onPressed: () => AppNavigator.pop(),
-                )
-              : null,
-          actions: [
-            if (papers)
-              _HeaderAction(
-                glass: classic,
-                tooltip: context.l10n.todo_tags,
-                icon: Icon(
-                  _folders ? LucideIcons.list : LucideIcons.folder,
-                  size: 20,
-                ),
-                onTap: () => !_folders && _projectFilter != null
-                    ? _closeFolder()
-                    : setState(() {
-                        _folders = !_folders;
-                        if (_folders) {
-                          _tagFilter = null;
-                          _projectFilter = null;
-                          _searching = false;
-                          _query = '';
-                        }
-                      }),
-              ),
-            if (searchable && !_folders)
-              _HeaderAction(
-                glass: classic,
-                tooltip: context.l10n.todo_sort,
-                icon: const Icon(LucideIcons.arrowDownUp, size: 20),
-                onTap: () => _pickOrder(todos),
-              ),
-            if (searchable && !_folders)
-              _HeaderAction(
-                glass: classic,
-                tooltip: context.l10n.todo_search,
-                icon: Icon(
-                  _searching ? LucideIcons.x : LucideIcons.search,
-                  size: 20,
-                ),
-                onTap: _toggleSearch,
-              ),
-            if (completed.isNotEmpty && !_searching && !_folders)
-              _HeaderAction(
-                glass: classic,
-                tooltip: context.l10n.todo_clear_completed,
-                icon: const Icon(LucideIcons.eraser, size: 20),
-                onTap: () => _clearCompleted(completed.length),
-              ),
-            const SizedBox(width: 4),
-          ],
-        ),
-        body: Stack(
-          key: _body,
-          children: [
-            _ghostLayer(tags, FolderLayer.back),
-            Column(
-              children: [
-                if (_searching && !_folders)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      minimal ? 22 : 16,
-                      0,
-                      minimal ? 22 : 16,
-                      12,
-                    ),
-                    child: AppTextField(
-                      hint: context.l10n.todo_search,
-                      autofocus: true,
-                      onChanged: (value) =>
-                          setState(() => _query = value.trim().toLowerCase()),
-                    ),
-                  ),
-                if (papers && !_folders && _projectFilter != null)
-                  FadeTransition(
-                    opacity: ReverseAnimation(_ghost),
-                    child: TodoProjectBar(
-                      project: openProject,
-                      minimal: minimal,
-                      onClear: _closeFolder,
-                    ),
-                  ),
-                if (!_folders &&
-                    (labels.isNotEmpty ||
-                        (!papers && tags.projects.isNotEmpty)))
-                  FadeTransition(
-                    opacity: ReverseAnimation(_ghost),
-                    child: TodoTagBar(
-                      tags: labels,
-                      selected: _tagFilter,
-                      untagged: todos.untaggedCount(project: _projectFilter),
-                      project: _projectFilter,
-                      minimal: minimal,
-                      onSelected: (id) => setState(() => _tagFilter = id),
-                      projects: tags.projects,
-                      onProject: papers
-                          ? null
-                          : (id) => setState(() => _projectFilter = id),
-                    ),
-                  ),
-                Expanded(
-                  child: NotificationListener<ScrollUpdateNotification>(
-                    onNotification: (note) {
-                      if (note.depth == 0 &&
-                          note.metrics.axis == Axis.vertical) {
-                        _scrolled.value = note.metrics.pixels > 2;
-                      }
-                      return false;
-                    },
-                    child: Stack(
-                      children: [
-                        IgnorePointer(
-                          ignoring: _closing,
-                          child: AnimatedSwitcher(
-                            duration: _returning == null && _home == null
-                                ? const Duration(milliseconds: 240)
-                                : Duration.zero,
-                            reverseDuration: _returning == null && _home == null
-                                ? const Duration(milliseconds: 90)
-                                : Duration.zero,
-                            layoutBuilder: (current, previous) => Stack(
-                              alignment: Alignment.topCenter,
-                              children: [...previous, ?current],
-                            ),
-                            child: _folders
-                                ? SingleChildScrollView(
-                                    key: const PageStorageKey('folders'),
-                                    padding: context.pagePadding(
-                                      minimal ? 22 : 16,
-                                      4,
-                                      minimal ? 22 : 16,
-                                      minimal ? 96 : 148,
-                                    ),
-                                    child: TodoProjects(
-                                      onOpen: _openFolder,
-                                      returning: _returning,
-                                    ),
-                                  )
-                                : papers &&
-                                      sections.isEmpty &&
-                                      completed.isEmpty &&
-                                      _projectFilter != null &&
-                                      _query.isEmpty &&
-                                      _tagFilter == null
-                                ? TodoEmptyFolder(
-                                    key: const ValueKey('empty-folder'),
-                                    project: openProject,
-                                    home: _home,
-                                    closing: _closing,
-                                    onAdd: _compose,
-                                  )
-                                : sections.isEmpty && completed.isEmpty
-                                ? (!_filtering
-                                      ? TodoEmptyState(onAdd: _compose)
-                                      : AppEmptyState(
-                                          icon: _query.isEmpty
-                                              ? LucideIcons.tag
-                                              : LucideIcons.search,
-                                          title: context.l10n.todo_search_empty,
-                                        ))
-                                : papers
-                                ? _papers(sections, completed)
-                                : _list(
-                                    todos,
-                                    sections,
-                                    completed,
-                                    minimal,
-                                    express,
-                                  ),
-                          ),
-                        ),
-                        if (classic && !_folders)
-                          HeaderBlur(scrolled: _scrolled, height: 30),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+      appBar: AppBar(
+        toolbarHeight: minimal || express ? 52 : null,
+        title: minimal || express ? null : Text(context.l10n.todos),
+        leading: minimal && Navigator.of(context).canPop()
+            ? IconButton(
+                icon: const Icon(LucideIcons.arrowLeft),
+                onPressed: () => AppNavigator.pop(),
+              )
+            : null,
+        actions: [
+          if (papers)
+          _HeaderAction(
+            glass: classic,
+            tooltip: context.l10n.todo_switch_view,
+            icon: Icon(_folders ? LucideIcons.list : LucideIcons.folder,
+                size: 20),
+            onTap: () => !_folders && _projectFilter != null
+                ? _closeFolder()
+                : setState(() {
+              _folders = !_folders;
+              unawaited(LocalStore.writeSetting('todoFolders', _folders));
+              if (_folders) {
+                _tagFilter = null;
+                _projectFilter = null;
+                _searching = false;
+                _query = '';
+              }
+            }),
+          ),
+          if (searchable && !_folders)
+            _HeaderAction(
+            glass: classic,
+              tooltip: context.l10n.todo_sort,
+              icon: const Icon(LucideIcons.arrowDownUp, size: 20),
+              onTap: () => _pickOrder(todos),
             ),
-            _ghostLayer(tags, FolderLayer.front),
-            Positioned(
-              right: (minimal ? 20 : 16) + context.safeInsets.right,
-              bottom: (minimal ? 20 : 98) + context.bottomInset,
-              child: AnimatedScale(
-                scale: _selected.isEmpty ? 1 : 0,
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutBack,
-                child: KeyedSubtree(
-                  key: _fab,
-                  child: express
-                      ? ExpressFab(
-                          icon: LucideIcons.plus,
-                          label: context.l10n.todo_new,
-                          onPressed: _add,
-                          onLongPress: _addMenu,
-                        )
-                      : TodoAddButton(onTap: _add, onLongPress: _addMenu),
-                ),
-              ),
+          if (searchable && !_folders)
+            _HeaderAction(
+            glass: classic,
+              tooltip: context.l10n.todo_search,
+              icon: Icon(_searching ? LucideIcons.x : LucideIcons.search,
+                  size: 20),
+              onTap: _toggleSearch,
             ),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: (minimal ? 20 : 78) + context.bottomInset,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
-                  switchInCurve: Curves.easeOutBack,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, 0.6),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: _selected.isEmpty
-                      ? const SizedBox.shrink()
-                      : TodoSelectBar(
-                          count: _selected.length,
-                          pinned: _picked.every((todo) => todo.pinned),
-                          onClose: () => setState(_selected.clear),
-                          onPin: () => _pin(_picked),
-                          onEdit: () => editTodos(context, _selected.toList()),
-                          onDone: () => _finish(_picked),
-                          onDelete: () => _confirmTrash(_picked),
-                        ),
-                ),
-              ),
+          if (completed.isNotEmpty && !_searching && !_folders)
+            _HeaderAction(
+            glass: classic,
+              tooltip: context.l10n.todo_clear_completed,
+              icon: const Icon(LucideIcons.eraser, size: 20),
+              onTap: () => _clearCompleted(completed.length),
             ),
-          ],
-        ),
+          const SizedBox(width: 4),
+        ],
       ),
+      body: Stack(
+        key: _body,
+        children: [
+          _ghostLayer(tags, FolderLayer.back),
+          Column(
+            children: [
+              if (_searching && !_folders)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(minimal ? 22 : 16, 0,
+                      minimal ? 22 : 16, 12),
+                  child: AppTextField(
+                    hint: context.l10n.todo_search,
+                    autofocus: true,
+                    onChanged: (value) =>
+                        setState(() => _query = value.trim().toLowerCase()),
+                  ),
+                ),
+              if (papers && !_folders && _projectFilter != null)
+                FadeTransition(
+                  opacity: ReverseAnimation(_ghost),
+                  child: TodoProjectBar(
+                  project: openProject,
+                  minimal: minimal,
+                  onClear: _closeFolder,
+                ),
+                ),
+              if (!_folders &&
+                  (labels.isNotEmpty || (!papers && tags.projects.isNotEmpty)))
+                FadeTransition(
+                  opacity: ReverseAnimation(_ghost),
+                  child: TodoTagBar(
+                  tags: labels,
+                  selected: _tagFilter,
+                  untagged: todos.untaggedCount(project: _projectFilter),
+                  project: _projectFilter,
+                  minimal: minimal,
+                  onSelected: (id) => setState(() => _tagFilter = id),
+                  projects: tags.projects,
+                  onProject: papers
+                      ? null
+                      : (id) => setState(() => _projectFilter = id),
+                ),
+                ),
+              Expanded(
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: (note) {
+                    if (note.depth == 0 && note.metrics.axis == Axis.vertical) {
+                      _scrolled.value = note.metrics.pixels > 2;
+                    }
+                    return false;
+                  },
+                  child: Stack(
+                    children: [
+                IgnorePointer(
+                  ignoring: _closing,
+                  child: AnimatedSwitcher(
+                  duration: _returning == null && _home == null
+                      ? const Duration(milliseconds: 240)
+                      : Duration.zero,
+                  reverseDuration: _returning == null && _home == null
+                      ? const Duration(milliseconds: 90)
+                      : Duration.zero,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [...previous, ?current],
+                  ),
+                  child: _folders
+                    ? SingleChildScrollView(
+                        key: const PageStorageKey('folders'),
+                        padding: context.pagePadding(
+                          minimal ? 22 : 16,
+                          4,
+                          minimal ? 22 : 16,
+                          minimal ? 96 : 148,
+                        ),
+                        child: TodoProjects(
+                          onOpen: _openFolder,
+                          returning: _returning,
+                        ),
+                      )
+                    : papers &&
+                        sections.isEmpty &&
+                        completed.isEmpty &&
+                        _projectFilter != null &&
+                        _query.isEmpty &&
+                        _tagFilter == null
+                    ? TodoEmptyFolder(
+                        key: const ValueKey('empty-folder'),
+                        project: openProject,
+                        home: _home,
+                        closing: _closing,
+                        onAdd: _compose,
+                      )
+                    : sections.isEmpty && completed.isEmpty
+                    ? (!_filtering
+                        ? TodoEmptyState(onAdd: _compose)
+                        : AppEmptyState(
+                            icon: _query.isEmpty
+                                ? LucideIcons.tag
+                                : LucideIcons.search,
+                            title: context.l10n.todo_search_empty,
+                          ))
+                    : papers
+                    ? _papers(sections, completed)
+                    : LayoutBuilder(
+                        builder: (context, box) => box.maxWidth >= 700 &&
+                                hasRoom(context)
+                            ? _board(
+                                todos,
+                                sections,
+                                completed,
+                                minimal,
+                                express,
+                                box.maxWidth >= 1320 ? 3 : 2,
+                              )
+                            : _list(todos, sections, completed, minimal, express),
+                      )),
+                ),
+                      if (classic && !_folders)
+                        HeaderBlur(scrolled: _scrolled, height: 30),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          _ghostLayer(tags, FolderLayer.front),
+          Positioned(
+            right: (minimal ? 20 : 16) + context.safeInsets.right,
+            bottom: (minimal ? 20 : 98) + context.bottomInset,
+            child: AnimatedScale(
+              scale: _selected.isEmpty ? 1 : 0,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
+              child: KeyedSubtree(
+              key: _fab,
+              child: express
+                ? ExpressFab(
+                    icon: LucideIcons.plus,
+                    label: context.l10n.todo_new,
+                    onPressed: _add,
+                    onLongPress: _addMenu,
+                  )
+                : TodoAddButton(onTap: _add, onLongPress: _addMenu),
+            ),
+            ),
+          ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: (minimal ? 20 : 78) + context.bottomInset,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, 0.6),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: _selected.isEmpty
+                    ? const SizedBox.shrink()
+                    : TodoSelectBar(
+                        count: _selected.length,
+                        pinned: _picked.every((todo) => todo.pinned),
+                        onClose: () => setState(_selected.clear),
+                        onPin: () => _pin(_picked),
+                        onEdit: () => editTodos(context, _selected.toList()),
+                        onDone: () => _finish(_picked),
+                        onDelete: () => _confirmTrash(_picked),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
     );
   }
 }

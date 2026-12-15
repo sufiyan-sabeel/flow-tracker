@@ -16,6 +16,7 @@ import 'package:flow_tracker/core/routing/app_navigator.dart';
 import 'package:flow_tracker/core/utils/amount_format.dart';
 import 'package:flow_tracker/core/utils/app_snackbar.dart';
 import 'package:flow_tracker/core/utils/cover_storage.dart';
+import 'package:flow_tracker/core/widgets/top_fade.dart';
 import 'package:flow_tracker/core/widgets/app_confirm_dialog.dart';
 import 'package:flow_tracker/core/widgets/app_text_field.dart';
 import 'package:flow_tracker/core/widgets/section_label.dart';
@@ -45,6 +46,7 @@ import 'package:flow_tracker/features/habits/widgets/reminder_editor_sheet.dart'
 import 'package:flow_tracker/features/habits/widgets/reminder_sound_picker.dart';
 import 'package:flow_tracker/features/habits/widgets/reminder_tile.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
+import 'package:flow_tracker/features/todos/state/todo_tags_controller.dart';
 import 'package:flow_tracker/services/health_steps.dart';
 import 'package:flow_tracker/services/notification_service.dart';
 import 'package:flow_tracker/services/reminder_sounds.dart';
@@ -64,11 +66,11 @@ class HabitFormPage extends StatefulWidget {
 class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   @override
   Map<AppShortcut, VoidCallback> get shortcuts => {
-    AppShortcut.save: _save,
-    AppShortcut.create: () {},
-    AppShortcut.createFolder: () {},
-    AppShortcut.find: () {},
-  };
+        AppShortcut.save: _save,
+        AppShortcut.create: () {},
+        AppShortcut.createFolder: () {},
+        AppShortcut.find: () {},
+      };
 
   late final TextEditingController _name;
   late final TextEditingController _description;
@@ -88,6 +90,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   List<int> _scheduleWeekdays = const [1, 3, 5];
   int _scheduleEvery = 2;
   DateTime? _scheduleStart;
+  DateTime? _avoidSince;
   bool _fromLastDone = false;
   bool _monthWeekday = false;
   ScheduleUnit _scheduleUnit = ScheduleUnit.days;
@@ -108,6 +111,8 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool _anyAmount = false;
   bool _atMost = false;
   bool _healthSteps = false;
+  String _todoLink = '';
+  bool _keepReminding = false;
   bool _trackSpent = false;
   int _cleanGoal = 0;
   double _totalGoal = 0;
@@ -126,12 +131,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool get _kindLocked => widget.isEditing;
 
   DateTime get _startShown =>
-      (_scheduleStart ?? widget.habit?.createdAt ?? AppClock.today())
-          .atMidnight;
+      (_scheduleStart ?? widget.habit?.createdAt ?? AppClock.today()).atMidnight;
 
   bool get _copying => widget.template != null;
 
-  bool get _monthly => _scheduleUnit == ScheduleUnit.months && !_fromLastDone;
+  bool get _monthly =>
+      _scheduleUnit == ScheduleUnit.months && !_fromLastDone;
 
   bool get _planning => context.watch<SettingsController>().planningEnabled;
 
@@ -149,6 +154,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool get _needsUnit =>
       _kind == HabitKind.quantitative &&
       _quantKind != QuantKind.time &&
+      !_scale &&
       _unitLabel.text.trim().isEmpty;
 
   Future<void> _reveal(FocusNode node) async {
@@ -209,6 +215,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       }
       _scheduleEvery = habit.scheduleEvery;
       _scheduleStart = habit.scheduleStart;
+      if (widget.isEditing && habit.kind == HabitKind.negative) {
+        _avoidSince = habit.createdAt.atMidnight;
+      }
       _fromLastDone = habit.fromLastDone;
       _monthWeekday = habit.monthWeekday;
       if (_copying && habit.interval == HabitInterval.everyXDays) {
@@ -222,9 +231,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _kind = habit.kind;
       _quantKind = habit.quantKind;
       _noGoal = habit.kind == HabitKind.quantitative && habit.perDayTarget <= 0;
-      _quantTarget = habit.kind == HabitKind.quantitative && !_noGoal
-          ? habit.perDayTarget
-          : 8;
+      _quantTarget = habit.kind == HabitKind.quantitative && !_noGoal ? habit.perDayTarget : 8;
       _quantIncrement = habit.incrementAmount;
       _bookCover = habit.bookCoverPath;
       _bookPages = habit.bookPages;
@@ -233,6 +240,8 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _anyAmount = habit.anyAmount;
       _atMost = habit.atMost;
       _healthSteps = habit.readsSteps;
+      _todoLink = habit.todoLink;
+      _keepReminding = habit.keepReminding;
       _trackSpent = habit.trackSpent;
       _cleanGoal = habit.cleanGoal;
       _totalGoal = habit.totalGoal;
@@ -254,51 +263,54 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   }
 
   String _snapshot() => jsonEncode([
-    _name.text,
-    _description.text,
-    _unitLabel.text,
-    _dailyCost.text,
-    _icon,
-    _category,
-    _color.toARGB32(),
-    _interval.name,
-    _frequency,
-    _scheduleWeekdays,
-    _scheduleEvery,
-    _scheduleStart?.toIso8601String(),
-    _fromLastDone,
-    _monthWeekday,
-    _scheduleUnit.name,
-    _cover,
-    _coverClarity,
-    [for (final reminder in _reminders) reminder.toMap()],
-    _sound.uri,
-    _kind.name,
-    _quantKind.name,
-    _quantTarget,
-    _noGoal,
-    _quantIncrement,
-    _bookCover,
-    _bookPages,
-    _focusOnly,
-    _tracking,
-    _anyAmount,
-    _atMost,
-    _healthSteps,
-    _trackSpent,
-    _cleanGoal,
-    _totalGoal,
-    _anySteps,
-    _stepsNeeded,
-    _difficulty,
-    _focusMinutes,
-    _pomodoro,
-    _breakMinutes,
-    _startMinute,
-    _durationMinutes,
-    [for (final (start, minutes) in _moreTimes) '$start-$minutes'],
-    [for (final step in _substeps) step.toMap()],
-  ]);
+        _name.text,
+        _description.text,
+        _unitLabel.text,
+        _dailyCost.text,
+        _icon,
+        _category,
+        _color.toARGB32(),
+        _interval.name,
+        _frequency,
+        _scheduleWeekdays,
+        _scheduleEvery,
+        _scheduleStart?.toIso8601String(),
+        _avoidSince?.toIso8601String(),
+        _fromLastDone,
+        _monthWeekday,
+        _scheduleUnit.name,
+        _cover,
+        _coverClarity,
+        [for (final reminder in _reminders) reminder.toMap()],
+        _sound.uri,
+        _kind.name,
+        _quantKind.name,
+        _quantTarget,
+        _noGoal,
+        _quantIncrement,
+        _bookCover,
+        _bookPages,
+        _focusOnly,
+        _tracking,
+        _anyAmount,
+        _atMost,
+        _healthSteps,
+        _todoLink,
+        _keepReminding,
+        _trackSpent,
+        _cleanGoal,
+        _totalGoal,
+        _anySteps,
+        _stepsNeeded,
+        _difficulty,
+        _focusMinutes,
+        _pomodoro,
+        _breakMinutes,
+        _startMinute,
+        _durationMinutes,
+        [for (final (start, minutes) in _moreTimes) '$start-$minutes'],
+        [for (final step in _substeps) step.toMap()],
+      ]);
 
   Future<void> _close() async {
     if (_snapshot() != _opened) {
@@ -342,8 +354,14 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool get _remindersFollowHabit =>
       _kind != HabitKind.negative && _interval == HabitInterval.everyXDays;
 
+  bool get _scale =>
+      _kind == HabitKind.quantitative && _quantKind == QuantKind.scale;
+
   void _applyQuantPreset(QuantKind preset) {
     setState(() {
+      if (_quantKind == QuantKind.scale && preset != QuantKind.scale) {
+        _noGoal = false;
+      }
       _quantKind = preset;
       _healthSteps = false;
       switch (preset) {
@@ -363,6 +381,13 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           _quantIncrement = 5;
           break;
         case QuantKind.generic:
+          break;
+        case QuantKind.scale:
+          _unitLabel.clear();
+          _noGoal = true;
+          _atMost = false;
+          _anyAmount = false;
+          _quantIncrement = 1;
           break;
       }
     });
@@ -389,14 +414,13 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         : 0.0;
     final interval = negative ? HabitInterval.daily : _interval;
     final frequency = negative ? 1 : _frequency;
-    final fromLastDone = interval == HabitInterval.everyXDays && _fromLastDone;
-    final monthWeekday =
-        interval == HabitInterval.everyXDays &&
+    final fromLastDone =
+        interval == HabitInterval.everyXDays && _fromLastDone;
+    final monthWeekday = interval == HabitInterval.everyXDays &&
         _scheduleUnit == ScheduleUnit.months &&
         !fromLastDone &&
         _monthWeekday;
-    final focusOnly =
-        (_kind == HabitKind.positive ||
+    final focusOnly = (_kind == HabitKind.positive ||
             quantitative && _quantKind == QuantKind.time) &&
         _focusOnly;
     final healthSteps =
@@ -407,63 +431,59 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
 
     if (widget.isEditing) {
       await controller.update(
-        widget.habit!
-            .copyWith(
-              name: name,
-              icon: _icon,
-              category: _category,
-              description: description,
-              color: _color,
-              interval: interval,
-              targetFrequency: frequency,
-              scheduleWeekdays: negative ? const [] : _scheduleWeekdays,
-              scheduleEvery: negative ? 2 : _scheduleEvery,
-              scheduleUnit: negative ? ScheduleUnit.days : _scheduleUnit,
-              scheduleStart: _scheduleStart,
-              clearScheduleStart: _scheduleStart == null,
-              fromLastDone: fromLastDone,
-              monthWeekday: monthWeekday,
-              reminders: _reminders,
-              soundUri: _sound.uri,
-              soundName: _sound.title,
-              coverPath: _cover,
-              coverClarity: _coverClarity,
-              dailyCost: dailyCost,
-              trackSpent: negative && _trackSpent,
-              cleanGoal: negative ? _cleanGoal : 0,
-              totalGoal: negative ? 0 : _totalGoal,
-              perDayTarget: quantitative
-                  ? (_noGoal ? 0 : _quantTarget)
-                  : widget.habit!.perDayTarget,
-              unitLabel: quantitative ? _quantUnit : widget.habit!.unitLabel,
-              incrementAmount: quantitative
-                  ? _quantIncrement
-                  : widget.habit!.incrementAmount,
-              quantKind: quantitative ? _quantKind : widget.habit!.quantKind,
-              bookCoverPath: quantitative
-                  ? _bookCover
-                  : widget.habit!.bookCoverPath,
-              bookPages: _readsBook ? _bookPages : 0,
-              focusOnly: focusOnly,
-              tracking: _tracking,
-              healthSteps: healthSteps,
-              anyAmount: quantitative && _anyAmount && !_atMost,
-              atMost: quantitative && _atMost,
-              anySteps: substeps.isNotEmpty && _anySteps,
-              stepsNeeded: _stepsNeeded.clamp(
-                1,
-                substeps.isEmpty ? 1 : substeps.length,
-              ),
-              difficulty: _difficulty,
-              focusMinutes: _focusMinutes,
-              focusBreakMinutes: _pomodoro ? _breakMinutes : 0,
-              startMinute: negative ? -1 : _startMinute,
-              durationMinutes: negative ? 0 : _durationMinutes,
-              moreTimes: negative || _startMinute < 0 ? const [] : _moreTimes,
-              substeps: substeps,
-            )
-            .rememberGoal(widget.habit!)
-            .keepBook(widget.habit!),
+        widget.habit!.copyWith(
+          name: name,
+          icon: _icon,
+          category: _category,
+          description: description,
+          color: _color,
+          interval: interval,
+          targetFrequency: frequency,
+          scheduleWeekdays: negative ? const [] : _scheduleWeekdays,
+          scheduleEvery: negative ? 2 : _scheduleEvery,
+          scheduleUnit: negative ? ScheduleUnit.days : _scheduleUnit,
+          scheduleStart: _scheduleStart,
+          clearScheduleStart: _scheduleStart == null,
+          fromLastDone: fromLastDone,
+          monthWeekday: monthWeekday,
+          reminders: _reminders,
+          soundUri: _sound.uri,
+          soundName: _sound.title,
+          coverPath: _cover,
+          coverClarity: _coverClarity,
+          dailyCost: dailyCost,
+          trackSpent: negative && _trackSpent,
+          cleanGoal: negative ? _cleanGoal : 0,
+          totalGoal: negative ? 0 : _totalGoal,
+          perDayTarget: quantitative ? (_noGoal ? 0 : _quantTarget) : widget.habit!.perDayTarget,
+          unitLabel: quantitative ? _quantUnit : widget.habit!.unitLabel,
+          incrementAmount:
+              quantitative ? _quantIncrement : widget.habit!.incrementAmount,
+          quantKind: quantitative ? _quantKind : widget.habit!.quantKind,
+          bookCoverPath: quantitative ? _bookCover : widget.habit!.bookCoverPath,
+          bookPages: _readsBook ? _bookPages : 0,
+          focusOnly: focusOnly,
+          tracking: _tracking || _scale,
+          healthSteps: healthSteps,
+          todoLink: _linksTodos ? _todoLink : '',
+          keepReminding: _keepsReminding && _keepReminding,
+          anyAmount: quantitative && _anyAmount && !_atMost,
+          atMost: quantitative && _atMost,
+          anySteps: substeps.isNotEmpty && _anySteps,
+          stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
+          difficulty: _difficulty,
+          focusMinutes: _focusMinutes,
+          focusBreakMinutes: _pomodoro ? _breakMinutes : 0,
+          startMinute: negative ? -1 : _startMinute,
+          durationMinutes: negative ? 0 : _durationMinutes,
+          moreTimes: negative || _startMinute < 0 ? const [] : _moreTimes,
+          substeps: substeps,
+          createdAt: negative &&
+                  _avoidSince != null &&
+                  _avoidSince != widget.habit!.createdAt.atMidnight
+              ? _avoidSince
+              : null,
+        ).rememberGoal(widget.habit!).keepBook(widget.habit!),
       );
     } else {
       final template = widget.template;
@@ -504,15 +524,14 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         bookCoverPath: quantitative ? bookCover : '',
         bookPages: _readsBook ? _bookPages : 0,
         focusOnly: focusOnly,
-        tracking: _tracking,
+        tracking: _tracking || _scale,
         healthSteps: healthSteps,
+        todoLink: _linksTodos ? _todoLink : '',
+        keepReminding: _keepsReminding && _keepReminding,
         anyAmount: quantitative && _anyAmount && !_atMost,
         atMost: quantitative && _atMost,
         anySteps: substeps.isNotEmpty && _anySteps,
-        stepsNeeded: _stepsNeeded.clamp(
-          1,
-          substeps.isEmpty ? 1 : substeps.length,
-        ),
+        stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
         difficulty: _difficulty,
         focusMinutes: _focusMinutes,
         focusBreakMinutes: _pomodoro ? _breakMinutes : 0,
@@ -521,6 +540,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         moreTimes: negative || _startMinute < 0 ? const [] : _moreTimes,
         substeps: substeps,
         restDays: template?.restDays ?? const [],
+        createdAt: negative ? _avoidSince : null,
       );
     }
     if (healthSteps) unawaited(HealthSteps.sync(controller));
@@ -572,6 +592,8 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         builder: (_) => ReminderEditorSheet(
           initial: initial,
           followsHabit: _remindersFollowHabit,
+          canFollowMisses:
+              Habit.missFollowable(_kind, _interval, tracking: _tracking),
         ),
       );
     } finally {
@@ -601,8 +623,8 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       child: style.isMinimalStyle
           ? _buildMinimal(context)
           : style.isExpressStyle
-          ? _buildExpress(context)
-          : _buildClassic(context),
+              ? _buildExpress(context)
+              : _buildClassic(context),
     );
     return PopScope(
       canPop: false,
@@ -625,19 +647,39 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   }
 
   List<Widget> _soundRow({bool compact = false}) => [
-    if (ReminderSounds.supported && _reminders.isNotEmpty) ...[
-      SizedBox(height: compact ? 7 : 8),
-      ReminderSoundRow(
-        name: _sound.title,
-        compact: compact,
-        onTap: () => pickReminderSound(
-          context,
-          uri: _sound.uri,
-          onChanged: (sound) => setState(() => _sound = sound),
-        ),
-      ),
-    ],
-  ];
+        if (ReminderSounds.supported && _reminders.isNotEmpty) ...[
+          SizedBox(height: compact ? 7 : 8),
+          ReminderSoundRow(
+            name: _sound.title,
+            compact: compact,
+            onTap: () => pickReminderSound(
+              context,
+              uri: _sound.uri,
+              onChanged: (sound) => setState(() => _sound = sound),
+            ),
+          ),
+        ],
+      ];
+
+  bool get _keepsReminding =>
+      _kind != HabitKind.negative &&
+      _reminders.isNotEmpty &&
+      context.read<SettingsController>().quietWhenDone;
+
+  List<Widget> _keepRow({bool compact = false}) => [
+        if (_keepsReminding) ...[
+          SizedBox(height: compact ? 7 : 8),
+          HabitFlagToggle(
+            icon: LucideIcons.bellRing,
+            title: context.l10n.keep_reminding,
+            hint: context.l10n.keep_reminding_sub,
+            value: _keepReminding,
+            color: _color,
+            compact: compact,
+            onChanged: (v) => setState(() => _keepReminding = v),
+          ),
+        ],
+      ];
 
   Widget _buildExpress(BuildContext context) {
     return Scaffold(
@@ -646,26 +688,22 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         leadingWidth: 68,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
-          child: Center(
-            child: ExpressIconButton(
-              icon: LucideIcons.x,
-              tooltip: context.l10n.cancel,
-              onPressed: _close,
-            ),
-          ),
+          child: Center(child: ExpressIconButton(
+            icon: LucideIcons.x,
+            tooltip: context.l10n.cancel,
+            onPressed: _close,
+          )),
         ),
         actions: [
           if (widget.isEditing)
             Padding(
               padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                child: ExpressIconButton(
-                  icon: LucideIcons.archive,
-                  tint: context.tokens.danger,
-                  background: context.tokens.danger.withValues(alpha: 0.14),
-                  onPressed: _confirmDelete,
-                ),
-              ),
+              child: Center(child: ExpressIconButton(
+                icon: LucideIcons.archive,
+                tint: context.tokens.danger,
+                background: context.tokens.danger.withValues(alpha: 0.14),
+                onPressed: _confirmDelete,
+              )),
             ),
         ],
       ),
@@ -679,20 +717,19 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
+          child: TopFade(controller: _scroll, child: ListView(
             controller: _scroll,
             padding: context.pagePadding(18, 8, 18, 140),
             children: _expressFields(context),
-          ),
+          )),
         ),
       ),
     );
   }
 
   List<Widget> _expressFields(BuildContext context) {
-    final title = widget.isEditing
-        ? context.l10n.edit_habit
-        : context.l10n.new_habit;
+    final title =
+        widget.isEditing ? context.l10n.edit_habit : context.l10n.new_habit;
 
     return [
       ExpressHeadline(title: title),
@@ -744,27 +781,23 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           step: _quantStep,
         ),
         const SizedBox(height: 12),
-        FlagGroup(
-          children: [
-            NoGoalToggle(
-              value: _noGoal,
-              color: _color,
-              onChanged: (v) => setState(() => _noGoal = v),
-            ),
-            if (!_noGoal)
-              AtMostToggle(
-                value: _atMost,
-                color: _color,
-                onChanged: (v) => setState(() => _atMost = v),
-              ),
-            if (!_noGoal && !_atMost)
-              AnyAmountToggle(
-                value: _anyAmount,
-                color: _color,
-                onChanged: (v) => setState(() => _anyAmount = v),
-              ),
-          ],
+        if (!_scale) FlagGroup(children: [
+        NoGoalToggle(
+          value: _noGoal,
+          color: _color,
+          onChanged: (v) => setState(() => _noGoal = v),
         ),
+        if (!_noGoal) AtMostToggle(
+          value: _atMost,
+          color: _color,
+          onChanged: (v) => setState(() => _atMost = v),
+        ),
+        if (!_noGoal && !_atMost) AnyAmountToggle(
+          value: _anyAmount,
+          color: _color,
+          onChanged: (v) => setState(() => _anyAmount = v),
+        ),
+        ]),
         if (_quantKind == QuantKind.reading) ...[
           const SizedBox(height: 20),
           SectionLabel(context.l10n.book_cover),
@@ -780,6 +813,8 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_kind == HabitKind.negative) ...[
         const SizedBox(height: 12),
+        _avoidSinceRow(),
+        const SizedBox(height: 12),
         CostField(controller: _dailyCost, color: _color),
         const SizedBox(height: 12),
         AvoidExtras(
@@ -790,19 +825,17 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           onCleanGoal: (v) => setState(() => _cleanGoal = v),
         ),
       ],
-      if (_kind != HabitKind.negative) ...[
+      if (_kind != HabitKind.negative && !_scale) ...[
         const SizedBox(height: 12),
-        FlagGroup(
-          children: [
-            _totalGoalField(),
-            if (_kind == HabitKind.positive)
-              FocusOnlyToggle(
-                value: _focusOnly,
-                color: _color,
-                onChanged: (v) => setState(() => _focusOnly = v),
-              ),
-          ],
+        FlagGroup(children: [
+        _totalGoalField(),
+        if (_kind == HabitKind.positive) FocusOnlyToggle(
+          value: _focusOnly,
+          color: _color,
+          onChanged: (v) => setState(() => _focusOnly = v),
         ),
+        if (_showsTodoLink) _todoLinkField(),
+        ]),
       ],
       if (_kind == HabitKind.positive) ...[
         if (_focusOnly) ...[
@@ -853,22 +886,19 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         ),
         if (_interval == HabitInterval.everyXDays) ...[
           const SizedBox(height: 8),
-          FlagGroup(
-            children: [
-              FromLastDoneToggle(
-                value: _fromLastDone,
-                color: _color,
-                onChanged: (v) => setState(() => _fromLastDone = v),
-              ),
-              if (_monthly)
-                MonthWeekdayToggle(
-                  value: _monthWeekday,
-                  start: _startShown,
-                  color: _color,
-                  onChanged: (v) => setState(() => _monthWeekday = v),
-                ),
-            ],
+          FlagGroup(children: [
+          FromLastDoneToggle(
+            value: _fromLastDone,
+            color: _color,
+            onChanged: (v) => setState(() => _fromLastDone = v),
           ),
+          if (_monthly) MonthWeekdayToggle(
+              value: _monthWeekday,
+              start: _startShown,
+              color: _color,
+              onChanged: (v) => setState(() => _monthWeekday = v),
+            ),
+          ]),
         ],
         if (_noDays) _NoDaysHint(key: _noDaysKey),
       ],
@@ -901,6 +931,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         ),
       AddReminderButton(onTap: _addReminder),
       ..._soundRow(),
+      ..._keepRow(),
       if (_kind == HabitKind.positive && !_focusOnly) ...[
         const SizedBox(height: 26),
         SectionLabel(context.l10n.checklist),
@@ -921,22 +952,18 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_offersTracking || _offersDifficulty) ...[
         const SizedBox(height: 12),
-        FlagGroup(
-          children: [
-            if (_offersTracking)
-              TrackingToggle(
-                value: _tracking,
-                color: _color,
-                onChanged: (v) => setState(() => _tracking = v),
-              ),
-            if (_offersDifficulty)
-              DifficultyPicker(
-                value: _difficulty,
-                color: _color,
-                onChanged: (v) => setState(() => _difficulty = v),
-              ),
-          ],
+        FlagGroup(children: [
+        if (_offersTracking && !_scale) TrackingToggle(
+          value: _tracking,
+          color: _color,
+          onChanged: (v) => setState(() => _tracking = v),
         ),
+        if (_offersDifficulty) DifficultyPicker(
+          value: _difficulty,
+          color: _color,
+          onChanged: (v) => setState(() => _difficulty = v),
+        ),
+        ]),
       ],
       const SizedBox(height: 26),
       SectionLabel(context.l10n.category),
@@ -1002,7 +1029,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           const SizedBox(width: 8),
         ],
       ),
-      body: ListView(
+      body: TopFade(controller: _scroll, child: ListView(
         controller: _scroll,
         padding: context.pagePadding(20, 0, 20, 32),
         children: [
@@ -1013,7 +1040,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           ),
           ..._minimalFields(context),
         ],
-      ),
+      )),
     );
   }
 
@@ -1050,7 +1077,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ),
       if (_kindLocked) ...[
         const SizedBox(height: 8),
-        CompactNote(text: context.l10n.kind_locked_hint, color: _color),
+        FlagGroup(children: [
+          CompactNote(text: context.l10n.kind_locked_hint, color: _color),
+        ]),
       ],
       if (_kind == HabitKind.quantitative) ...[
         const SizedBox(height: 10),
@@ -1066,7 +1095,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 onSelected: _applyQuantPreset,
                 onSteps: _pickSteps,
               ),
-              if (_quantKind != QuantKind.time) ...[
+              if (_quantKind != QuantKind.time && !_scale) ...[
                 const SizedBox(height: 14),
                 AppTextField(
                   hint: context.l10n.quant_unit_hint,
@@ -1076,20 +1105,19 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 ),
               ],
               if (!_noGoal) const SizedBox(height: 10),
-              if (!_noGoal)
-                CompactStepperRow(
-                  label: context.l10n.quant_daily_goal,
-                  value: _quantTarget,
-                  unit: _quantUnit,
-                  step: _quantStep,
-                  min: 0.01,
-                  editable: true,
-                  decimals: true,
-                  clock: _quantKind == QuantKind.time,
-                  onChanged: (v) => setState(() => _quantTarget = v),
-                ),
-              const SizedBox(height: 8),
-              CompactStepperRow(
+              if (!_noGoal && !_scale) CompactStepperRow(
+                label: context.l10n.quant_daily_goal,
+                value: _quantTarget,
+                unit: _quantUnit,
+                step: _quantStep,
+                min: 0.01,
+                editable: true,
+                decimals: true,
+                clock: _quantKind == QuantKind.time,
+                onChanged: (v) => setState(() => _quantTarget = v),
+              ),
+              if (!_scale) const SizedBox(height: 8),
+              if (!_scale) CompactStepperRow(
                 label: context.l10n.quant_tap_amount,
                 value: _quantIncrement,
                 unit: _quantUnit,
@@ -1104,30 +1132,26 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           ),
         ),
         const SizedBox(height: 16),
-        FlagGroup(
-          children: [
-            NoGoalToggle(
-              value: _noGoal,
-              color: _color,
-              compact: true,
-              onChanged: (v) => setState(() => _noGoal = v),
-            ),
-            if (!_noGoal)
-              AtMostToggle(
-                value: _atMost,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _atMost = v),
-              ),
-            if (!_noGoal && !_atMost)
-              AnyAmountToggle(
-                value: _anyAmount,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _anyAmount = v),
-              ),
-          ],
+        if (!_scale) FlagGroup(children: [
+        NoGoalToggle(
+          value: _noGoal,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _noGoal = v),
         ),
+        if (!_noGoal) AtMostToggle(
+          value: _atMost,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _atMost = v),
+        ),
+        if (!_noGoal && !_atMost) AnyAmountToggle(
+          value: _anyAmount,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _anyAmount = v),
+        ),
+        ]),
         if (_quantKind == QuantKind.reading) ...[
           const SizedBox(height: 16),
           SectionLabel(context.l10n.book_cover),
@@ -1142,7 +1166,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_kind == HabitKind.negative) ...[
         const SizedBox(height: 10),
-        CompactNote(text: context.l10n.kind_negative_hint, color: _color),
+        NegativeHint(color: _color),
+        const SizedBox(height: 10),
+        _avoidSinceRow(),
         const SizedBox(height: 10),
         CostField(controller: _dailyCost, color: _color),
         const SizedBox(height: 10),
@@ -1155,20 +1181,18 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           onCleanGoal: (v) => setState(() => _cleanGoal = v),
         ),
       ],
-      if (_kind != HabitKind.negative) ...[
+      if (_kind != HabitKind.negative && !_scale) ...[
         const SizedBox(height: 10),
-        FlagGroup(
-          children: [
-            _totalGoalField(compact: true),
-            if (_kind == HabitKind.positive)
-              FocusOnlyToggle(
-                value: _focusOnly,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _focusOnly = v),
-              ),
-          ],
+        FlagGroup(children: [
+        _totalGoalField(compact: true),
+        if (_kind == HabitKind.positive) FocusOnlyToggle(
+          value: _focusOnly,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _focusOnly = v),
         ),
+        if (_showsTodoLink) _todoLinkField(compact: true),
+        ]),
       ],
       if (_kind == HabitKind.positive) ...[
         if (_focusOnly) ...[
@@ -1245,24 +1269,21 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             onChanged: (day) => setState(() => _scheduleStart = day),
           ),
           const SizedBox(height: 8),
-          FlagGroup(
-            children: [
-              FromLastDoneToggle(
-                value: _fromLastDone,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _fromLastDone = v),
-              ),
-              if (_monthly)
-                MonthWeekdayToggle(
-                  value: _monthWeekday,
-                  start: _startShown,
-                  color: _color,
-                  compact: true,
-                  onChanged: (v) => setState(() => _monthWeekday = v),
-                ),
-            ],
+          FlagGroup(children: [
+          FromLastDoneToggle(
+            value: _fromLastDone,
+            color: _color,
+            compact: true,
+            onChanged: (v) => setState(() => _fromLastDone = v),
           ),
+          if (_monthly) MonthWeekdayToggle(
+              value: _monthWeekday,
+              start: _startShown,
+              color: _color,
+              compact: true,
+              onChanged: (v) => setState(() => _monthWeekday = v),
+            ),
+          ]),
         ] else if (_interval == HabitInterval.weekdays) ...[
           const SizedBox(height: 12),
           CompactWeekdays(
@@ -1302,6 +1323,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         ),
       CompactAddButton(label: context.l10n.add_reminder, onTap: _addReminder),
       ..._soundRow(compact: true),
+      ..._keepRow(compact: true),
       if (_kind == HabitKind.positive && !_focusOnly) ...[
         const SizedBox(height: 16),
         SectionLabel(context.l10n.checklist),
@@ -1323,24 +1345,20 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_offersTracking || _offersDifficulty) ...[
         const SizedBox(height: 16),
-        FlagGroup(
-          children: [
-            if (_offersTracking)
-              TrackingToggle(
-                value: _tracking,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _tracking = v),
-              ),
-            if (_offersDifficulty)
-              DifficultyPicker(
-                value: _difficulty,
-                color: _color,
-                compact: true,
-                onChanged: (v) => setState(() => _difficulty = v),
-              ),
-          ],
+        FlagGroup(children: [
+        if (_offersTracking && !_scale) TrackingToggle(
+          value: _tracking,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _tracking = v),
         ),
+        if (_offersDifficulty) DifficultyPicker(
+          value: _difficulty,
+          color: _color,
+          compact: true,
+          onChanged: (v) => setState(() => _difficulty = v),
+        ),
+        ]),
       ],
       const SizedBox(height: 16),
       SectionLabel(context.l10n.category),
@@ -1409,42 +1427,70 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     ),
   ];
 
+  Widget _avoidSinceRow() => ScheduleStartRow(
+        start: _avoidSince ?? AppClock.today(),
+        since: true,
+        onChanged: (day) => setState(() => _avoidSince = day),
+      );
+
+  bool get _linksTodos =>
+      !_tracking &&
+      switch (_kind) {
+        HabitKind.positive => !_focusOnly,
+        HabitKind.quantitative =>
+          _quantKind != QuantKind.time &&
+          _quantKind != QuantKind.scale &&
+          !(_quantKind == QuantKind.generic && _healthSteps),
+        HabitKind.negative => false,
+      };
+
+  bool get _showsTodoLink =>
+      _linksTodos &&
+      (_todoLink.isNotEmpty || !context.watch<TodoTagsController>().isEmpty);
+
+  Widget _todoLinkField({bool compact = false}) => TodoLinkField(
+        link: _todoLink,
+        color: _color,
+        compact: compact,
+        onChanged: (value) => setState(() => _todoLink = value),
+      );
+
   Widget _totalGoalField({bool compact = false}) => TotalGoalField(
-    goal: _totalGoal,
-    compact: compact,
-    unit: _kind == HabitKind.quantitative ? _quantUnit : '',
-    label: (value) => goalAmount(
-      context,
-      kind: _kind,
-      time: _quantKind == QuantKind.time,
-      unit: _quantUnit,
-      value: value,
-    ),
-    color: _color,
-    onChanged: (value) => setState(() => _totalGoal = value),
-  );
+        goal: _totalGoal,
+        compact: compact,
+        unit: _kind == HabitKind.quantitative ? _quantUnit : '',
+        label: (value) => goalAmount(
+          context,
+          kind: _kind,
+          time: _quantKind == QuantKind.time,
+          unit: _quantUnit,
+          value: value,
+        ),
+        color: _color,
+        onChanged: (value) => setState(() => _totalGoal = value),
+      );
 
   bool get _readsBook =>
       _kind == HabitKind.quantitative && _quantKind == QuantKind.reading;
 
   Widget _bookPagesField({bool compact = false}) => BookPagesField(
-    pages: _bookPages,
-    unit: _quantUnit,
-    compact: compact,
-    color: _color,
-    onChanged: (value) => setState(() => _bookPages = value),
-  );
+        pages: _bookPages,
+        unit: _quantUnit,
+        compact: compact,
+        color: _color,
+        onChanged: (value) => setState(() => _bookPages = value),
+      );
 
   String get _quantUnit => _quantKind == QuantKind.time
       ? context.l10n.unit_min_short
       : _unitLabel.text.trim();
 
   double get _quantStep => switch (_quantKind) {
-    QuantKind.water => 50,
-    QuantKind.time => 5,
-    QuantKind.generic when _healthSteps => 500,
-    _ => 1,
-  };
+        QuantKind.water => 50,
+        QuantKind.time => 5,
+        QuantKind.generic when _healthSteps => 500,
+        _ => 1,
+      };
 
   String _intervalLabel(BuildContext context, HabitInterval option) =>
       switch (option) {
@@ -1456,321 +1502,313 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       };
 
   Widget _buildClassic(BuildContext context) {
-    final title = widget.isEditing
-        ? context.l10n.edit_habit
-        : context.l10n.new_habit;
+    final title =
+        widget.isEditing ? context.l10n.edit_habit : context.l10n.new_habit;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.x),
-          onPressed: _close,
+        appBar: AppBar(
+          title: Text(title),
+          leading: IconButton(
+            icon: const Icon(LucideIcons.x),
+            onPressed: _close,
+          ),
+          actions: [
+            if (widget.isEditing)
+              IconButton(
+                icon: Icon(LucideIcons.archive, color: context.tokens.danger),
+                onPressed: _confirmDelete,
+              ),
+            TextButton(
+              onPressed: _save,
+              child: Text(
+                context.l10n.save,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
-        actions: [
-          if (widget.isEditing)
-            IconButton(
-              icon: Icon(LucideIcons.archive, color: context.tokens.danger),
-              onPressed: _confirmDelete,
-            ),
-          TextButton(
-            onPressed: _save,
-            child: Text(
-              context.l10n.save,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: ListView(
-        controller: _scroll,
-        padding: context.pagePadding(16, 16, 16, 16),
-        children: [
-          HabitPreview(
-            icon: _icon,
-            color: _color,
-            name: _name.text.trim(),
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.name),
-          AppTextField(
-            hint: context.l10n.name_hint,
-            controller: _name,
-            focusNode: _nameFocus,
-            autofocus: _copying,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.description),
-          AppTextField(
-            hint: context.l10n.description_hint,
-            controller: _description,
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.habit_kind),
-          KindSelector(
-            kind: _kind,
-            locked: _kindLocked,
-            onChanged: (kind) => setState(() => _kind = kind),
-          ),
-          if (_kind == HabitKind.quantitative) ...[
-            const SizedBox(height: 12),
-            QuantitativeFields(
-              quantKind: _quantKind,
-              unitController: _unitLabel,
-              unitFocus: _unitFocus,
-              target: _quantTarget,
-              increment: _quantIncrement,
-              steps: _healthSteps,
+        body: TopFade(controller: _scroll, child: ListView(
+          controller: _scroll,
+          padding: context.pagePadding(16, 16, 16, 16),
+          children: [
+            HabitPreview(
+              icon: _icon,
               color: _color,
-              onPresetSelected: _applyQuantPreset,
-              onSteps: _pickSteps,
-              onUnitChanged: () => setState(() {}),
-              onTargetChanged: (v) => setState(() => _quantTarget = v),
-              onIncrementChanged: (v) => setState(() => _quantIncrement = v),
-              showGoal: !_noGoal,
-              step: _quantStep,
+              name: _name.text.trim(),
             ),
-            const SizedBox(height: 12),
-            FlagGroup(
-              children: [
-                NoGoalToggle(
-                  value: _noGoal,
-                  color: _color,
-                  onChanged: (v) => setState(() => _noGoal = v),
-                ),
-                if (!_noGoal)
-                  AtMostToggle(
-                    value: _atMost,
-                    color: _color,
-                    onChanged: (v) => setState(() => _atMost = v),
-                  ),
-                if (!_noGoal && !_atMost)
-                  AnyAmountToggle(
-                    value: _anyAmount,
-                    color: _color,
-                    onChanged: (v) => setState(() => _anyAmount = v),
-                  ),
-              ],
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.name),
+            AppTextField(
+              hint: context.l10n.name_hint,
+              controller: _name,
+              focusNode: _nameFocus,
+              autofocus: _copying,
+              onChanged: (_) => setState(() {}),
             ),
-            if (_quantKind == QuantKind.reading) ...[
-              const SizedBox(height: 20),
-              SectionLabel(context.l10n.book_cover),
-              CoverPicker(
-                path: _bookCover,
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.description),
+            AppTextField(
+              hint: context.l10n.description_hint,
+              controller: _description,
+            ),
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.habit_kind),
+            KindSelector(
+              kind: _kind,
+              locked: _kindLocked,
+              onChanged: (kind) => setState(() => _kind = kind),
+            ),
+            if (_kind == HabitKind.quantitative) ...[
+              const SizedBox(height: 12),
+              QuantitativeFields(
+                quantKind: _quantKind,
+                unitController: _unitLabel,
+                unitFocus: _unitFocus,
+                target: _quantTarget,
+                increment: _quantIncrement,
+                steps: _healthSteps,
                 color: _color,
-                onPick: _pickBookCover,
-                onRemove: () => setState(() => _bookCover = ''),
+                onPresetSelected: _applyQuantPreset,
+                onSteps: _pickSteps,
+                onUnitChanged: () => setState(() {}),
+                onTargetChanged: (v) => setState(() => _quantTarget = v),
+                onIncrementChanged: (v) => setState(() => _quantIncrement = v),
+                showGoal: !_noGoal,
+                step: _quantStep,
               ),
               const SizedBox(height: 12),
-              _bookPagesField(),
-            ],
-          ],
-          if (_kind == HabitKind.negative) ...[
-            const SizedBox(height: 12),
-            NegativeHint(color: _color),
-            const SizedBox(height: 12),
-            CostField(controller: _dailyCost, color: _color),
-            const SizedBox(height: 12),
-            AvoidExtras(
-              trackSpent: _trackSpent,
-              cleanGoal: _cleanGoal,
-              color: _color,
-              onTrackSpent: (v) => setState(() => _trackSpent = v),
-              onCleanGoal: (v) => setState(() => _cleanGoal = v),
-            ),
-          ],
-          if (_kind != HabitKind.negative) ...[
-            const SizedBox(height: 12),
-            FlagGroup(
-              children: [
-                _totalGoalField(),
-                if (_kind == HabitKind.positive)
-                  FocusOnlyToggle(
-                    value: _focusOnly,
-                    color: _color,
-                    onChanged: (v) => setState(() => _focusOnly = v),
-                  ),
-              ],
-            ),
-          ],
-          if (_kind == HabitKind.positive) ...[
-            if (_focusOnly) ...[
-              const SizedBox(height: 20),
-              SectionLabel(context.l10n.focus_duration),
-              FocusDurationChips(
-                minutes: _focusMinutes,
-                onChanged: (v) => setState(() => _focusMinutes = v),
+              if (!_scale) FlagGroup(children: [
+              NoGoalToggle(
+                value: _noGoal,
+                color: _color,
+                onChanged: (v) => setState(() => _noGoal = v),
               ),
-              if (_focusMinutes > 0) ...[
-                const SizedBox(height: 12),
-                FocusPomodoroCard(
-                  enabled: _pomodoro,
-                  breakMinutes: _breakMinutes,
-                  onToggle: (v) => setState(() => _pomodoro = v),
-                  onBreakChanged: (v) => setState(() => _breakMinutes = v),
+              if (!_noGoal) AtMostToggle(
+                value: _atMost,
+                color: _color,
+                onChanged: (v) => setState(() => _atMost = v),
+              ),
+              if (!_noGoal && !_atMost) AnyAmountToggle(
+                value: _anyAmount,
+                color: _color,
+                onChanged: (v) => setState(() => _anyAmount = v),
+              ),
+              ]),
+              if (_quantKind == QuantKind.reading) ...[
+                const SizedBox(height: 20),
+                SectionLabel(context.l10n.book_cover),
+                CoverPicker(
+                  path: _bookCover,
+                  color: _color,
+                  onPick: _pickBookCover,
+                  onRemove: () => setState(() => _bookCover = ''),
                 ),
+                const SizedBox(height: 12),
+                _bookPagesField(),
               ],
             ],
-          ],
-          if (_focusTimeHabit) ...[
-            const SizedBox(height: 20),
-            ..._focusTimerFields(),
-          ],
-          if (_kind != HabitKind.negative) ...[
-            const SizedBox(height: 20),
-            SectionLabel(context.l10n.frequency),
-            IntervalSelector(
-              interval: _interval,
-              frequency: _frequency,
-              weekdays: _scheduleWeekdays,
-              every: _scheduleEvery,
-              unit: _scheduleUnit,
-              onIntervalChanged: (interval) => setState(() {
-                _interval = interval;
-                _frequency = switch (interval) {
-                  HabitInterval.weekly => 3,
-                  HabitInterval.monthly => 10,
-                  _ => 1,
-                };
-              }),
-              onFrequencyChanged: (value) => setState(() => _frequency = value),
-              onWeekdaysChanged: (days) =>
-                  setState(() => _scheduleWeekdays = days),
-              onEveryChanged: (v) => setState(() => _scheduleEvery = v),
-              onUnitChanged: _pickUnit,
-              start: _startShown,
-              onStartChanged: (day) => setState(() => _scheduleStart = day),
-            ),
-            if (_interval == HabitInterval.everyXDays) ...[
-              const SizedBox(height: 8),
-              FlagGroup(
-                children: [
-                  FromLastDoneToggle(
-                    value: _fromLastDone,
-                    color: _color,
-                    onChanged: (v) => setState(() => _fromLastDone = v),
+            if (_kind == HabitKind.negative) ...[
+              const SizedBox(height: 12),
+              NegativeHint(color: _color),
+              const SizedBox(height: 12),
+              _avoidSinceRow(),
+              const SizedBox(height: 12),
+              CostField(controller: _dailyCost, color: _color),
+              const SizedBox(height: 12),
+              AvoidExtras(
+                trackSpent: _trackSpent,
+                cleanGoal: _cleanGoal,
+                color: _color,
+                onTrackSpent: (v) => setState(() => _trackSpent = v),
+                onCleanGoal: (v) => setState(() => _cleanGoal = v),
+              ),
+            ],
+            if (_kind != HabitKind.negative && !_scale) ...[
+              const SizedBox(height: 12),
+              FlagGroup(children: [
+              _totalGoalField(),
+              if (_kind == HabitKind.positive) FocusOnlyToggle(
+                value: _focusOnly,
+                color: _color,
+                onChanged: (v) => setState(() => _focusOnly = v),
+              ),
+              if (_showsTodoLink) _todoLinkField(),
+              ]),
+            ],
+            if (_kind == HabitKind.positive) ...[
+              if (_focusOnly) ...[
+                const SizedBox(height: 20),
+                SectionLabel(context.l10n.focus_duration),
+                FocusDurationChips(
+                  minutes: _focusMinutes,
+                  onChanged: (v) => setState(() => _focusMinutes = v),
+                ),
+                if (_focusMinutes > 0) ...[
+                  const SizedBox(height: 12),
+                  FocusPomodoroCard(
+                    enabled: _pomodoro,
+                    breakMinutes: _breakMinutes,
+                    onToggle: (v) => setState(() => _pomodoro = v),
+                    onBreakChanged: (v) => setState(() => _breakMinutes = v),
                   ),
-                  if (_monthly)
-                    MonthWeekdayToggle(
-                      value: _monthWeekday,
-                      start: _startShown,
-                      color: _color,
-                      onChanged: (v) => setState(() => _monthWeekday = v),
-                    ),
                 ],
+              ],
+            ],
+            if (_focusTimeHabit) ...[
+              const SizedBox(height: 20),
+              ..._focusTimerFields(),
+            ],
+            if (_kind != HabitKind.negative) ...[
+              const SizedBox(height: 20),
+              SectionLabel(context.l10n.frequency),
+              IntervalSelector(
+                interval: _interval,
+                frequency: _frequency,
+                weekdays: _scheduleWeekdays,
+                every: _scheduleEvery,
+                unit: _scheduleUnit,
+                onIntervalChanged: (interval) => setState(() {
+                  _interval = interval;
+                  _frequency = switch (interval) {
+                    HabitInterval.weekly => 3,
+                    HabitInterval.monthly => 10,
+                    _ => 1,
+                  };
+                }),
+                onFrequencyChanged: (value) =>
+                    setState(() => _frequency = value),
+                onWeekdaysChanged: (days) =>
+                    setState(() => _scheduleWeekdays = days),
+                onEveryChanged: (v) => setState(() => _scheduleEvery = v),
+                onUnitChanged: _pickUnit,
+                start: _startShown,
+                onStartChanged: (day) => setState(() => _scheduleStart = day),
+              ),
+              if (_interval == HabitInterval.everyXDays) ...[
+                const SizedBox(height: 8),
+                FlagGroup(children: [
+                FromLastDoneToggle(
+                  value: _fromLastDone,
+                  color: _color,
+                  onChanged: (v) => setState(() => _fromLastDone = v),
+                ),
+                if (_monthly) MonthWeekdayToggle(
+                    value: _monthWeekday,
+                    start: _startShown,
+                    color: _color,
+                    onChanged: (v) => setState(() => _monthWeekday = v),
+                  ),
+                ]),
+              ],
+              if (_noDays) _NoDaysHint(key: _noDaysKey),
+            ],
+            if (_kind != HabitKind.negative && _planning) ...[
+              const SizedBox(height: 20),
+              SectionLabel(context.l10n.habit_time),
+              HabitTimeFields(
+                startMinute: _startMinute,
+                durationMinutes: _durationMinutes,
+                color: _color,
+                onChanged: (start, duration) => setState(() {
+                  _startMinute = start;
+                  _durationMinutes = duration;
+                }),
+                more: _moreTimes,
+                onMore: (times) => setState(() => _moreTimes = times),
               ),
             ],
-            if (_noDays) _NoDaysHint(key: _noDaysKey),
-          ],
-          if (_kind != HabitKind.negative && _planning) ...[
             const SizedBox(height: 20),
-            SectionLabel(context.l10n.habit_time),
-            HabitTimeFields(
-              startMinute: _startMinute,
-              durationMinutes: _durationMinutes,
-              color: _color,
-              onChanged: (start, duration) => setState(() {
-                _startMinute = start;
-                _durationMinutes = duration;
-              }),
-              more: _moreTimes,
-              onMore: (times) => setState(() => _moreTimes = times),
+            SectionLabel(context.l10n.reminders),
+            for (final reminder in _reminders)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ReminderTile(
+                  reminder: reminder,
+                  followsHabit: _remindersFollowHabit,
+                  onEdit: () => _editReminder(reminder),
+                  onDelete: () =>
+                      setState(() => _reminders.remove(reminder)),
+                ),
+              ),
+            AddReminderButton(onTap: _addReminder),
+            ..._soundRow(),
+            ..._keepRow(),
+            if (_kind == HabitKind.positive && !_focusOnly) ...[
+              const SizedBox(height: 20),
+              SectionLabel(context.l10n.checklist),
+              SubstepsEditor(
+                substeps: _substeps,
+                color: _color,
+                onChanged: (list) => setState(() => _substeps = list),
+              ),
+              const SizedBox(height: 12),
+              AnyStepsToggle(
+                value: _anySteps,
+                color: _color,
+                onChanged: (v) => setState(() => _anySteps = v),
+                needed: _stepsNeeded,
+                total: _substeps.length,
+                onNeeded: (n) => setState(() => _stepsNeeded = n),
+              ),
+            ],
+            if (_offersTracking || _offersDifficulty) ...[
+              const SizedBox(height: 20),
+              FlagGroup(children: [
+              if (_offersTracking && !_scale) TrackingToggle(
+                value: _tracking,
+                color: _color,
+                onChanged: (v) => setState(() => _tracking = v),
+              ),
+              if (_offersDifficulty) DifficultyPicker(
+                value: _difficulty,
+                color: _color,
+                onChanged: (v) => setState(() => _difficulty = v),
+              ),
+              ]),
+            ],
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.category),
+            CategoryPicker(
+              selected: _category,
+              onSelected: (c) => setState(() => _category = c),
             ),
-          ],
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.reminders),
-          for (final reminder in _reminders)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: ReminderTile(
-                reminder: reminder,
-                followsHabit: _remindersFollowHabit,
-                onEdit: () => _editReminder(reminder),
-                onDelete: () => setState(() => _reminders.remove(reminder)),
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.icon),
+            IconPicker(
+              selected: _icon,
+              color: _color.shownIn(context),
+              onSelected: (icon) => setState(() => _icon = icon),
+            ),
+            const SizedBox(height: 20),
+            SectionLabel(context.l10n.color),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: ColorPicker(
+                  selected: _color,
+                  onSelected: (c) => setState(() => _color = c),
+                ),
               ),
             ),
-          AddReminderButton(onTap: _addReminder),
-          ..._soundRow(),
-          if (_kind == HabitKind.positive && !_focusOnly) ...[
             const SizedBox(height: 20),
-            SectionLabel(context.l10n.checklist),
-            SubstepsEditor(
-              substeps: _substeps,
+            SectionLabel(context.l10n.cover_image),
+            CoverPicker(
+              path: _cover,
               color: _color,
-              onChanged: (list) => setState(() => _substeps = list),
+              clarity: _coverClarity,
+              onPick: _pickCover,
+              onRemove: () => setState(() => _cover = ''),
             ),
-            const SizedBox(height: 12),
-            AnyStepsToggle(
-              value: _anySteps,
-              color: _color,
-              onChanged: (v) => setState(() => _anySteps = v),
-              needed: _stepsNeeded,
-              total: _substeps.length,
-              onNeeded: (n) => setState(() => _stepsNeeded = n),
-            ),
-          ],
-          if (_offersTracking || _offersDifficulty) ...[
-            const SizedBox(height: 20),
-            FlagGroup(
-              children: [
-                if (_offersTracking)
-                  TrackingToggle(
-                    value: _tracking,
-                    color: _color,
-                    onChanged: (v) => setState(() => _tracking = v),
-                  ),
-                if (_offersDifficulty)
-                  DifficultyPicker(
-                    value: _difficulty,
-                    color: _color,
-                    onChanged: (v) => setState(() => _difficulty = v),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.category),
-          CategoryPicker(
-            selected: _category,
-            onSelected: (c) => setState(() => _category = c),
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.icon),
-          IconPicker(
-            selected: _icon,
-            color: _color.shownIn(context),
-            onSelected: (icon) => setState(() => _icon = icon),
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.color),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: ColorPicker(
-                selected: _color,
-                onSelected: (c) => setState(() => _color = c),
+            if (_cover.isNotEmpty)
+              CoverClarity(
+                value: _coverClarity,
+                color: _color,
+                onChanged: (value) => setState(() => _coverClarity = value),
               ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          SectionLabel(context.l10n.cover_image),
-          CoverPicker(
-            path: _cover,
-            color: _color,
-            clarity: _coverClarity,
-            onPick: _pickCover,
-            onRemove: () => setState(() => _cover = ''),
-          ),
-          if (_cover.isNotEmpty)
-            CoverClarity(
-              value: _coverClarity,
-              color: _color,
-              onChanged: (value) => setState(() => _coverClarity = value),
-            ),
-          const SizedBox(height: 24),
-        ],
-      ),
+            const SizedBox(height: 24),
+          ],
+        )),
     );
   }
 }

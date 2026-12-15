@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flow_tracker/core/widgets/top_fade.dart';
 import 'package:flow_tracker/core/utils/amount_format.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +11,7 @@ import 'package:flow_tracker/features/settings/widgets/minimal_settings_widgets.
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/i18n/l10n.dart';
+import 'package:flow_tracker/core/utils/responsive.dart';
 import 'package:flow_tracker/core/icons/habit_glyph.dart';
 import 'package:flow_tracker/core/routing/app_navigator.dart';
 import 'package:flow_tracker/core/widgets/app_empty_state.dart';
@@ -17,6 +19,7 @@ import 'package:flow_tracker/core/widgets/celebration_overlay.dart';
 import 'package:flow_tracker/core/widgets/entrance.dart';
 import 'package:flow_tracker/core/widgets/section_label.dart';
 import 'package:flow_tracker/core/widgets/glass.dart';
+import 'package:flow_tracker/features/habits/widgets/scale_faces.dart';
 import 'package:flow_tracker/features/habits/data/day_plan.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/pages/habit_details_page.dart';
@@ -47,6 +50,7 @@ class DayTimelinePage extends StatefulWidget {
 
 class _DayTimelinePageState extends State<DayTimelinePage> {
   late DateTime _day = AppClock.today();
+  late DateTime _today = _day;
   final _celebration = ValueNotifier(0);
   final _scrolled = ValueNotifier(false);
   final _completing = <String>{};
@@ -71,10 +75,10 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
   }
 
   void _select(DateTime day) => setState(() {
-    _direction = day.atMidnight.compareTo(_day).sign;
-    if (_anchor(day) != _anchor(_day)) _flip++;
-    _day = day.atMidnight;
-  });
+        _direction = day.atMidnight.compareTo(_day).sign;
+        if (_anchor(day) != _anchor(_day)) _flip++;
+        _day = day.atMidnight;
+      });
 
   void _shift(int by) {
     if (!context.read<SettingsController>().planMonth) {
@@ -86,7 +90,11 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
 
   Future<void> _toggleTodo(Todo todo) async {
     final todos = context.read<TodosController>();
-    if (todo.done) return todos.toggle(todo.id);
+    if (todos.byId(todo.id)?.date != todo.date) return _openTodo(todo);
+    if (todo.done) {
+      if (!await confirmUndo(context, todo.title) || !mounted) return;
+      return todos.toggle(todo.id);
+    }
     if (!await allowManualTodo(context, todo) || !mounted) return;
     if (!_completing.add(todo.id)) return;
     setState(() {});
@@ -99,17 +107,18 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
   Future<void> _newTodo() => openTodoEditor(context, date: _day.dayKey);
 
   Future<void> _openTodo(Todo todo) async {
-    final deleted = await openTodoEditor(context, todo: todo);
-    if (deleted == true && mounted) discardTodo(context, todo);
+    final real = context.read<TodosController>().byId(todo.id) ?? todo;
+    final deleted = await openTodoEditor(context, todo: real);
+    if (deleted == true && mounted) discardTodo(context, real);
   }
 
   void _addNote(Habit habit) => AppNavigator.push(
-    NoteEditorPage(
-      habitId: habit.id,
-      dayKey: _day.dayKey,
-      accent: habit.color.shownIn(context),
-    ),
-  );
+        NoteEditorPage(
+          habitId: habit.id,
+          dayKey: _day.dayKey,
+          accent: habit.color.shownIn(context),
+        ),
+      );
 
   Future<void> _check(Habit habit) async {
     final controller = context.read<HabitsController>();
@@ -118,6 +127,11 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
     if (!await confirmUnscheduledDay(context, habit: habit, date: _day)) return;
 
     final wasDone = habit.isCompletedOn(_day);
+    if (habit.isScale) {
+      if (!mounted) return;
+      await pickScaleLevel(context, habit, _day);
+      return;
+    }
     if (habit.kind == HabitKind.quantitative) {
       await controller.addProgress(habit.id, _day, habit.incrementAmount);
     } else {
@@ -145,24 +159,20 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
   List<Todo> _todosOf(BuildContext context) {
     final settings = context.watch<SettingsController>();
     if (!settings.planTodos) return const [];
-    return context
-        .select<TodosController, List<Todo>>(
-          (todos) => todos.dueOn(_day),
-        )
-        .toList()
-      ..sort(
-        (a, b) => a.done != b.done
-            ? (a.done ? 1 : -1)
-            : (a.minutes ?? Habit.dayMinutes).compareTo(
-                b.minutes ?? Habit.dayMinutes,
-              ),
-      );
+    return context.select<TodosController, List<Todo>>(
+      (todos) => todos.plannedOn(_day),
+    ).toList()
+      ..sort((a, b) => a.done != b.done
+          ? (a.done ? 1 : -1)
+          : (a.minutes ?? Habit.dayMinutes).compareTo(
+              b.minutes ?? Habit.dayMinutes,
+            ));
   }
 
   Widget _todos(List<Todo> todos, int from) =>
       context.read<SettingsController>().todoPapers
-      ? _papers(todos, from)
-      : _tiles(todos, from);
+          ? _papers(todos, from)
+          : _tiles(todos, from);
 
   Widget _tiles(List<Todo> todos, int from) {
     final express = context.read<SettingsController>().isExpressStyle;
@@ -189,26 +199,26 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
   }
 
   Widget _papers(List<Todo> todos, int from) => PaperLanes(
-    notes: [
-      for (final (i, todo) in todos.indexed)
-        (
-          todo: todo,
-          build: () => Entrance(
-            key: ValueKey(todo.id),
-            index: from + i,
-            delay: _entrance,
-            child: TodoPaper(
+        notes: [
+          for (final (i, todo) in todos.indexed)
+            (
               todo: todo,
-              overdue: false,
-              showProject: true,
-              checking: _completing.contains(todo.id),
-              onToggle: () => _toggleTodo(todo),
-              onEdit: () => _openTodo(todo),
+              build: () => Entrance(
+                key: ValueKey(todo.id),
+                index: from + i,
+                delay: _entrance,
+                child: TodoPaper(
+                  todo: todo,
+                  overdue: false,
+                  showProject: true,
+                  checking: _completing.contains(todo.id),
+                  onToggle: () => _toggleTodo(todo),
+                  onEdit: () => _openTodo(todo),
+                ),
+              ),
             ),
-          ),
-        ),
-    ],
-  );
+        ],
+      );
 
   List<Widget Function()> _rows(BuildContext context, DayPlan plan) {
     final rows = <Widget Function()>[];
@@ -294,17 +304,23 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
   Widget build(BuildContext context) {
     final page = _page;
     if (page != null && !TickerMode.valuesOf(context).enabled) return page;
+    final today = AppClock.today();
+    if (!today.isSameDay(_today)) {
+      if (_anchor(today) != _anchor(_day)) _flip++;
+      _direction = 0;
+      _day = today;
+      _today = today;
+    }
     final habits = context.watch<HabitsController>().habits;
     final weekStart = context.watch<SettingsController>().weekStart;
     final dueTodos = _todosOf(context);
     final plan = DayPlan.of(
       context.watch<SettingsController>().planHabits
           ? habits
-                .where(
-                  (h) =>
-                      !(context.watch<SettingsController>().hideTracking &&
-                          h.tracking),
-                )
+                .where((h) =>
+                    !(context.watch<SettingsController>().hideTracking &&
+                        h.tracking &&
+                        !h.isScale))
                 .toList()
           : const [],
       _day,
@@ -329,12 +345,10 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
             : express
             ? Padding(
                 padding: const EdgeInsets.only(left: 16),
-                child: Center(
-                  child: ExpressIconButton(
-                    icon: LucideIcons.chevronLeft,
-                    onPressed: () => AppNavigator.pop(),
-                  ),
-                ),
+                child: Center(child: ExpressIconButton(
+                  icon: LucideIcons.chevronLeft,
+                  onPressed: () => AppNavigator.pop(),
+                )),
               )
             : IconButton(
                 icon: const Icon(LucideIcons.chevronLeft),
@@ -348,13 +362,11 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
             express
                 ? Padding(
                     padding: EdgeInsets.only(right: _isToday ? 16 : 8),
-                    child: Center(
-                      child: ExpressIconButton(
-                        icon: LucideIcons.listPlus,
-                        tooltip: context.l10n.todo_new,
-                        onPressed: _newTodo,
-                      ),
-                    ),
+                    child: Center(child: ExpressIconButton(
+                      icon: LucideIcons.listPlus,
+                      tooltip: context.l10n.todo_new,
+                      onPressed: _newTodo,
+                    )),
                   )
                 : minimal
                 ? IconButton(
@@ -374,13 +386,11 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
             express
                 ? Padding(
                     padding: const EdgeInsets.only(right: 16),
-                    child: Center(
-                      child: ExpressIconButton(
-                        icon: LucideIcons.calendarCheck,
-                        tooltip: context.l10n.today,
-                        onPressed: () => _select(AppClock.now()),
-                      ),
-                    ),
+                    child: Center(child: ExpressIconButton(
+                      icon: LucideIcons.calendarCheck,
+                      tooltip: context.l10n.today,
+                      onPressed: () => _select(AppClock.now()),
+                    )),
                   )
                 : minimal
                 ? IconButton(
@@ -440,56 +450,97 @@ class _DayTimelinePageState extends State<DayTimelinePage> {
                     }
                     return false;
                   },
-                  child: Stack(
+                  child: ScrollTopFade(
+                    enabled: express || minimal,
+                    child: Stack(
                     children: [
-                      plan.isEmpty && todos.isEmpty
-                          ? AppEmptyState(
-                              icon: LucideIcons.calendarClock,
-                              title: context.l10n.day_timeline_empty,
-                              message: style.planHabits
-                                  ? context.l10n.day_timeline_empty_sub
-                                  : context.l10n.day_timeline_empty_todos,
-                            )
-                          : CustomScrollView(
-                              key: ValueKey(_day.epochDay),
-                              slivers: [
-                                SliverPadding(
-                                  padding: context.pagePadding(
-                                    16,
-                                    8,
-                                    16,
-                                    pushed ? 28 : 148,
-                                  ),
-                                  sliver: SliverMainAxisGroup(
-                                    slivers: [
-                                      SliverList.builder(
-                                        itemCount: rows.length,
-                                        itemBuilder: (context, i) => rows[i](),
-                                      ),
-                                      if (todos.isNotEmpty) ...[
-                                        SliverToBoxAdapter(
-                                          child: Padding(
-                                            padding: EdgeInsets.only(
-                                              top: plan.isEmpty ? 0 : 22,
-                                            ),
-                                            child: SectionLabel(
-                                              context.l10n.todos,
-                                              trailing: _EstimateTotal(
-                                                todos: todos,
-                                              ),
+                plan.isEmpty && todos.isEmpty
+                    ? AppEmptyState(
+                        icon: LucideIcons.calendarClock,
+                        title: context.l10n.day_timeline_empty,
+                        message: style.planHabits
+                            ? context.l10n.day_timeline_empty_sub
+                            : context.l10n.day_timeline_empty_todos,
+                      )
+                    : CustomScrollView(
+                        key: ValueKey(_day.epochDay),
+                        slivers: [
+                          SliverPadding(
+                            padding: context.pagePadding(
+                              16,
+                              8,
+                              16,
+                              pushed ? 28 : 148,
+                            ),
+                            sliver: SliverLayoutBuilder(
+                              builder: (context, box) => box.crossAxisExtent >= 700 &&
+                                      hasRoom(context) &&
+                                      todos.isNotEmpty &&
+                                      rows.isNotEmpty
+                                  ? SliverCrossAxisGroup(
+                                      slivers: [
+                                        SliverCrossAxisExpanded(
+                                          flex: 1,
+                                          sliver: SliverPadding(
+                                            padding: const EdgeInsetsDirectional.only(end: 12),
+                                            sliver: SliverList.builder(
+                                              itemCount: rows.length,
+                                              itemBuilder: (context, i) => rows[i](),
                                             ),
                                           ),
                                         ),
-                                        _todos(todos, rows.length),
+                                        SliverCrossAxisExpanded(
+                                          flex: 1,
+                                          sliver: SliverPadding(
+                                            padding: EdgeInsetsDirectional.only(
+                                              start: 12,
+                                              top: plan.slots.isEmpty ? 22 : 0,
+                                            ),
+                                            sliver: SliverMainAxisGroup(
+                                              slivers: [
+                                                SliverToBoxAdapter(
+                                                  child: SectionLabel(
+                                                    context.l10n.todos,
+                                                    trailing: _EstimateTotal(todos: todos),
+                                                  ),
+                                                ),
+                                                _todos(todos, rows.length),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       ],
-                                    ],
-                                  ),
+                                    )
+                                  : SliverMainAxisGroup(
+                              slivers: [
+                                SliverList.builder(
+                                  itemCount: rows.length,
+                                  itemBuilder: (context, i) => rows[i](),
                                 ),
+                                if (todos.isNotEmpty) ...[
+                                  SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        top: plan.isEmpty ? 0 : 22,
+                                      ),
+                                      child: SectionLabel(
+                                        context.l10n.todos,
+                                        trailing: _EstimateTotal(todos: todos),
+                                      ),
+                                    ),
+                                  ),
+                                  _todos(todos, rows.length),
+                                ],
                               ],
                             ),
+                            ),
+                          ),
+                        ],
+                      ),
                       if (!express && !minimal)
                         HeaderBlur(scrolled: _scrolled, height: 30),
                     ],
+                  ),
                   ),
                 ),
               ),
@@ -547,50 +598,46 @@ class _AnytimeRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: habit.color
-                          .shownIn(context)
-                          .withValues(alpha: done ? 0.5 : 0.18),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: HabitGlyph(
-                      glyph: habit.icon,
-                      color: done
-                          ? scheme.surface
-                          : habit.color.shownIn(context),
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      habit.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: done ? context.tokens.muted : scheme.onSurface,
-                        decoration: done ? TextDecoration.lineThrough : null,
-                        decorationColor: context.tokens.muted,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  TimelineCheck(
-                    habit: habit,
-                    date: date,
-                    done: done,
-                    onTap: onCheck,
-                  ),
-                ],
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: habit.color.shownIn(context).withValues(alpha: done ? 0.5 : 0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: HabitGlyph(
+                  glyph: habit.icon,
+                  color: done ? scheme.surface : habit.color.shownIn(context),
+                  size: 18,
+                ),
               ),
-              TimelineNotes(habit: habit, date: date),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  habit.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: done ? context.tokens.muted : scheme.onSurface,
+                    decoration: done ? TextDecoration.lineThrough : null,
+                    decorationColor: context.tokens.muted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              TimelineCheck(
+                habit: habit,
+                date: date,
+                done: done,
+                onTap: onCheck,
+              ),
+            ],
+          ),
+          TimelineNotes(habit: habit, date: date),
             ],
           ),
         ),

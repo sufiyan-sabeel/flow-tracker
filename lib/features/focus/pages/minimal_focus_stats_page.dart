@@ -14,6 +14,7 @@ import 'package:flow_tracker/features/focus/data/focus_stats.dart';
 import 'package:flow_tracker/features/focus/pages/focus_history_page.dart';
 import 'package:flow_tracker/features/focus/state/focus_controller.dart';
 import 'package:flow_tracker/features/focus/widgets/focus_insights.dart';
+import 'package:flow_tracker/core/widgets/period_nav.dart';
 import 'package:flow_tracker/features/focus/widgets/focus_period_bar.dart';
 import 'package:flow_tracker/features/focus/widgets/focus_range_bars.dart';
 import 'package:flow_tracker/features/habits/state/habits_controller.dart';
@@ -54,9 +55,7 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
       for (final entry in stats.perHabit.entries)
         (
           name: habits.byId(entry.key)?.name ?? context.l10n.focus_free_session,
-          color:
-              habits.byId(entry.key)?.color.shownIn(context) ??
-              context.tokens.muted,
+          color: habits.byId(entry.key)?.color.shownIn(context) ?? context.tokens.muted,
           seconds: entry.value,
         ),
     ]..sort((a, b) => b.seconds.compareTo(a.seconds));
@@ -156,13 +155,17 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
                                   setState(() => _offset = value),
                             ),
                             const SizedBox(height: 14),
-                            FocusRangeBars(
+                            PeriodSwipe(
+                              offset: _offset,
+                              onOffset: (value) => setState(() => _offset = value),
+                              child: FocusRangeBars(
                               stats: stats,
                               range: _range,
                               color: accent,
                               stacks: widget.habitId == null
                                   ? focusStacks(context, stats, accent)
                                   : null,
+                            ),
                             ),
                             if (focusChangeLine(context, stats)
                                 case final change?) ...[
@@ -197,9 +200,7 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
                                 child: Text(
                                   context.l10n.focus_busiest(
                                     focusHour(context, stats.busiestHour),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
@@ -14,7 +15,8 @@ import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 
 String vacationSummary(BuildContext context, Habit habit) {
   if (habit.isOnVacation) return context.l10n.paused;
-  final days = [...habit.restDays]..sort();
+  final days = [...habit.restDays]
+    ..sort((a, b) => (a - Habit.weekStart + 7) % 7 - (b - Habit.weekStart + 7) % 7);
   if (days.isEmpty) return context.l10n.off;
   final labels = WeekdayLabels.shortMonFirst(
     Localizations.localeOf(context).languageCode,
@@ -87,11 +89,44 @@ class _VacationSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              on
-                  ? context.l10n.vacation_on_desc
-                  : context.l10n.vacation_off_desc,
+              on ? context.l10n.vacation_on_desc : context.l10n.vacation_off_desc,
               style: sheetBodyStyle(context, size: 13),
             ),
+            if (on && habit.vacationEnd != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                context.l10n.vacation_until(
+                  DateFormat.MMMEd(context.l10n.localeName)
+                      .format(habit.vacationEnd!),
+                ),
+                style: sheetHeadingStyle(context, size: 13, color: accent),
+              ),
+            ],
+            if (!on) ...[
+              const SizedBox(height: 14),
+              Text(
+                context.l10n.vacation_for,
+                style: sheetHeadingStyle(context, size: 13),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final days in const [1, 3, 7, 14])
+                    CompactPill(
+                      label: days == 1
+                          ? context.l10n.today
+                          : context.l10n.count_days(days),
+                      selected: false,
+                      color: accent,
+                      onTap: () => context
+                          .read<HabitsController>()
+                          .setVacation(habit.id, true, days: days),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 22),
             Text(
               context.l10n.rest_days,

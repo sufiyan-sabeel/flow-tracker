@@ -14,6 +14,7 @@ import 'package:flow_tracker/core/icons/habit_glyph.dart';
 import 'package:flow_tracker/core/widgets/cover_image.dart';
 import 'package:flow_tracker/core/widgets/scrolling_text.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
+import 'package:flow_tracker/features/habits/widgets/scale_faces.dart';
 import 'package:flow_tracker/features/habits/widgets/relapse_dialog.dart';
 import 'package:flow_tracker/features/habits/widgets/amount_actions.dart';
 import 'package:flow_tracker/features/habits/state/habits_controller.dart';
@@ -70,19 +71,17 @@ class _CheckTile extends StatelessWidget {
     final negative = habit.kind == HabitKind.negative;
     final relapsed = negative && isRelapse(habit, AppClock.now());
     final marked = negative ? relapsed : done;
-    final tint = relapsed
-        ? context.tokens.danger
-        : habit.color.shownIn(context);
+    final tint = relapsed ? context.tokens.danger : habit.color.shownIn(context);
 
     return Semantics(
       button: true,
       label: negative
           ? (relapsed
-                ? context.l10n.a11y_clear_relapse(habit.name)
-                : context.l10n.a11y_log_relapse(habit.name))
+              ? context.l10n.a11y_clear_relapse(habit.name)
+              : context.l10n.a11y_log_relapse(habit.name))
           : (done
-                ? context.l10n.a11y_mark_not_done(habit.name)
-                : context.l10n.a11y_mark_done(habit.name)),
+              ? context.l10n.a11y_mark_not_done(habit.name)
+              : context.l10n.a11y_mark_done(habit.name)),
       child: GestureDetector(
         onTap: () {
           onTap();
@@ -93,7 +92,7 @@ class _CheckTile extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: tint.withValues(alpha: marked ? 1 : 0.16),
+            color: marked ? tint : context.colors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(
               circle ? size / 2 : size * 0.28,
             ),
@@ -101,7 +100,7 @@ class _CheckTile extends StatelessWidget {
           child: Icon(
             negative ? LucideIcons.ban : Icons.check_rounded,
             size: size * 0.5,
-            color: marked ? tint.ink : tint.withValues(alpha: 0.85),
+            color: marked ? tint.ink : context.tokens.muted,
           ),
         ),
       ),
@@ -126,12 +125,10 @@ class _QuantTile extends StatelessWidget {
     final controller = context.read<HabitsController>();
     if (!await allowManualCheck(context, habit: habit, date: today)) return;
     if (!context.mounted) return;
-    final allowed = await confirmUnscheduledDay(
-      context,
-      habit: habit,
-      date: today,
-    );
-    if (!allowed) return;
+    final allowed =
+        await confirmUnscheduledDay(context, habit: habit, date: today);
+    if (!allowed || !context.mounted) return;
+    if (habit.isScale) return pickScaleLevel(context, habit, today);
     await controller.addProgress(habit.id, today, habit.incrementAmount);
   }
 
@@ -141,9 +138,7 @@ class _QuantTile extends StatelessWidget {
     final count = habit.completions[today.dayKey]?.count ?? 0;
     final progress = habit.progressFor(count);
     final reached = progress.reachedGoal;
-    final settled = reached
-        ? progress.reachedColor(habit.color.shownIn(context))
-        : habit.color.shownIn(context);
+    final settled = reached ? progress.reachedColor(habit.color.shownIn(context)) : habit.color.shownIn(context);
 
     return Semantics(
       button: true,
@@ -174,9 +169,7 @@ class _QuantTile extends StatelessWidget {
                       heightFactor: t.clamp(0.0, 1.0),
                       widthFactor: 1,
                       child: ColoredBox(
-                        color: progress.activeColor(
-                          habit.color.shownIn(context),
-                        ),
+                        color: progress.activeColor(habit.color.shownIn(context)),
                       ),
                     ),
                   ),
@@ -189,9 +182,7 @@ class _QuantTile extends StatelessWidget {
                     builder: (context, t, _) => Icon(
                       Icons.check_rounded,
                       size: size * 0.5,
-                      color: reached || t >= 0.45
-                          ? habit.color.shownIn(context).ink
-                          : habit.color.shownIn(context),
+                      color: reached || t >= 0.45 ? habit.color.shownIn(context).ink : habit.color.shownIn(context),
                     ),
                   ),
               ],
@@ -349,9 +340,7 @@ class _DayCell extends StatelessWidget {
     final relapsed = negative && isRelapse(habit, date);
     final done = relapsed || habit.isCompletedOn(date);
     final covered = !done && habit.isCoveredOn(date);
-    final tint = relapsed
-        ? context.tokens.danger
-        : habit.color.shownIn(context);
+    final tint = relapsed ? context.tokens.danger : habit.color.shownIn(context);
     final quant = habit.kind == HabitKind.quantitative;
     final today = date.atMidnight == AppClock.today();
 
@@ -407,17 +396,12 @@ class _DayCell extends StatelessWidget {
                               Align(
                                 alignment: Alignment.bottomCenter,
                                 child: FractionallySizedBox(
-                                  heightFactor: habit
-                                      .progressFor(
-                                        habit.completions[date.dayKey]?.count ??
-                                            0,
-                                        goal: habit.pastGoalOn(date),
-                                      )
-                                      .fraction,
+                                  heightFactor: habit.progressFor(
+                                    habit.completions[date.dayKey]?.count ?? 0,
+                                    goal: habit.pastGoalOn(date),
+                                  ).fraction,
                                   widthFactor: 1,
-                                  child: ColoredBox(
-                                    color: habit.color.shownIn(context),
-                                  ),
+                                  child: ColoredBox(color: habit.color.shownIn(context)),
                                 ),
                               ),
                           ],
@@ -522,9 +506,9 @@ class GridMonthCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = AppClock.today();
     final circle = context.watch<SettingsController>().isCircleCheck;
-    final month = DateFormat.yMMM(
-      Localizations.localeOf(context).toString(),
-    ).format(today);
+    final from = cardWeeksStart(today, context.watch<SettingsController>().weekStart);
+    final day = DateFormat.MMMd(Localizations.localeOf(context).toString());
+    final month = '${day.format(from)} – ${day.format(from.addDays(kCardWeeks * 7 - 1))}';
 
     return Semantics(
       button: true,
@@ -694,9 +678,8 @@ class _GridYearStripState extends State<_GridYearStrip> {
                       height: 14,
                       child: Text(
                         months.format(start.addDays(column * 7)),
-                        textScaler: MediaQuery.textScalerOf(
-                          context,
-                        ).clamp(maxScaleFactor: 1.2),
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.2),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -765,12 +748,8 @@ class _GridMonthCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = AppClock.today();
     final weekStart = context.watch<SettingsController>().weekStart;
-    final first = DateTime(today.year, today.month, 1).startOfWeek(weekStart);
-    final lastDay = DateTime(today.year, today.month + 1, 0);
-    final weeks =
-        ((lastDay.startOfWeek(weekStart).epochDay - first.epochDay) / 7)
-            .round() +
-        1;
+    final first = cardWeeksStart(today, weekStart);
+    const weeks = kCardWeeks;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -781,33 +760,33 @@ class _GridMonthCalendar extends StatelessWidget {
             child: Row(
               children: List.generate(7, (d) {
                 final date = first.addDays(w * 7 + d);
-                final inMonth = date.month == today.month;
                 final future = date.isAfter(today);
+                final pending = date == today && !habit.isCompletedOn(date);
                 return Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(1),
                     child: AspectRatio(
                       aspectRatio: 1,
                       child: Semantics(
-                        button: inMonth && !future,
-                        label: inMonth
-                            ? heatmapDayLabel(context, habit, date)
-                            : null,
+                        button: !future,
+                        label: heatmapDayLabel(context, habit, date),
                         child: GestureDetector(
-                          onTap: inMonth && !future
-                              ? () => onToggle(date)
-                              : null,
+                          onTap: !future ? () => onToggle(date) : null,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: !inMonth
-                                  ? Colors.transparent
-                                  : future
+                              color: future
                                   ? context.colors.surfaceContainerHighest
                                         .withValues(alpha: 0.4)
                                   : heatmapCellColor(context, habit, date),
                               borderRadius: BorderRadius.circular(
                                 circle ? 999 : 3,
                               ),
+                              border: pending
+                                  ? Border.all(
+                                      color: habit.color.shownIn(context),
+                                      width: 1.6,
+                                    )
+                                  : null,
                             ),
                           ),
                         ),
@@ -861,10 +840,8 @@ class _GridViewSwitcherState extends State<GridViewSwitcher> {
   void _move(Offset local) {
     final finger = _finger;
     if (finger == null) return;
-    final x = (local.dx - _inset).clamp(
-      _centerOf(0),
-      _centerOf(_options.length - 1),
-    );
+    final x = (local.dx - _inset)
+        .clamp(_centerOf(0), _centerOf(_options.length - 1));
     setState(() => _finger = x);
   }
 
@@ -877,10 +854,10 @@ class _GridViewSwitcherState extends State<GridViewSwitcher> {
   }
 
   String _label(BuildContext context, HeatmapMode value) => switch (value) {
-    HeatmapMode.week => context.l10n.week,
-    HeatmapMode.year => context.l10n.year,
-    _ => context.l10n.month,
-  };
+        HeatmapMode.week => context.l10n.week,
+        HeatmapMode.year => context.l10n.year,
+        _ => context.l10n.month,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -919,9 +896,8 @@ class _GridViewSwitcherState extends State<GridViewSwitcher> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 240),
                 decoration: BoxDecoration(
-                  color: context.colors.primary.withValues(
-                    alpha: held ? 0.22 : 0.16,
-                  ),
+                  color: context.colors.primary
+                      .withValues(alpha: held ? 0.22 : 0.16),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(

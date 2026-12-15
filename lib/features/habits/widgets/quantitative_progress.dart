@@ -13,6 +13,7 @@ import 'package:flow_tracker/features/habits/state/habits_controller.dart';
 import 'package:flow_tracker/features/habits/widgets/check_seal.dart';
 import 'package:flow_tracker/features/habits/widgets/health_steps_widgets.dart';
 import 'package:flow_tracker/features/habits/widgets/reading_books.dart';
+import 'package:flow_tracker/features/habits/widgets/scale_faces.dart';
 import 'package:flow_tracker/features/habits/widgets/unscheduled_day_dialog.dart';
 import 'package:flow_tracker/features/habits/widgets/water_cup.dart';
 import 'package:flow_tracker/features/settings/widgets/minimal_settings_widgets.dart';
@@ -42,11 +43,7 @@ class QuantitativeProgress extends StatelessWidget {
       accent: habit.color.shownIn(context),
     );
     if (result != null && result >= 0 && result != current && context.mounted) {
-      context.read<HabitsController>().setProgress(
-        habit.id,
-        AppClock.now(),
-        result,
-      );
+      context.read<HabitsController>().setProgress(habit.id, AppClock.now(), result);
     }
   }
 
@@ -54,21 +51,53 @@ class QuantitativeProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = AppClock.now();
     final count = habit.completions[today.dayKey]?.count ?? 0;
-    final ratio = habit.perDayTarget <= 0
-        ? 0.0
-        : (count / habit.perDayTarget).clamp(0.0, 1.0);
+    final ratio =
+        habit.perDayTarget <= 0 ? 0.0 : (count / habit.perDayTarget).clamp(0.0, 1.0);
     final controller = context.read<HabitsController>();
 
     Future<void> add(double delta) async {
       if (delta > 0) {
-        final allowed = await confirmUnscheduledDay(
-          context,
-          habit: habit,
-          date: today,
-        );
+        final allowed =
+            await confirmUnscheduledDay(context, habit: habit, date: today);
         if (!allowed) return;
       }
       await controller.addProgress(habit.id, today, delta);
+    }
+
+    if (habit.isScale) {
+      final level = scaleLevelOf(count);
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
+          child: Column(
+            children: [
+              Text(
+                context.l10n.scale_pick_title,
+                style: TextStyle(fontSize: 14, color: context.tokens.muted),
+              ),
+              const SizedBox(height: 14),
+              ScaleFaceRow(
+                selected: level,
+                onPick: (picked) async {
+                  if (level == 0 &&
+                      !await confirmUnscheduledDay(
+                        context,
+                        habit: habit,
+                        date: today,
+                      )) {
+                    return;
+                  }
+                  await controller.setProgress(
+                    habit.id,
+                    today,
+                    picked == level ? 0 : picked.toDouble(),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     return Card(
@@ -77,30 +106,24 @@ class QuantitativeProgress extends StatelessWidget {
         child: Column(
           children: [
             switch (habit.hasGoal ? habit.quantKind : QuantKind.generic) {
-              QuantKind.water => _WaterCups(
-                count: count,
-                target: habit.perDayTarget,
-              ),
-              QuantKind.reading => ReadingBooks(
-                habit: habit,
-                ratio: ratio,
-                count: count,
-              ),
+              QuantKind.water =>
+                _WaterCups(count: count, target: habit.perDayTarget),
+              QuantKind.reading =>
+                ReadingBooks(habit: habit, ratio: ratio, count: count),
               QuantKind.time => _Stopwatch(
-                progress: habit.progressFor(count),
-                color: habit.color.shownIn(context),
-              ),
+                  progress: habit.progressFor(count),
+                  color: habit.color.shownIn(context),
+                ),
               QuantKind.generic when habit.readsSteps && habit.hasGoal =>
                 _StepsTrail(
                   ratio: ratio,
-                  color: habit
-                      .progressFor(count)
+                  color: habit.progressFor(count)
                       .solidColor(habit.color.shownIn(context)),
                 ),
-              QuantKind.generic => _GenericRing(
-                progress: habit.progressFor(count),
-                color: habit.color.shownIn(context),
-              ),
+              QuantKind.generic || QuantKind.scale => _GenericRing(
+                  progress: habit.progressFor(count),
+                  color: habit.color.shownIn(context),
+                ),
             },
             const SizedBox(height: 18),
             Semantics(
@@ -115,10 +138,10 @@ class QuantitativeProgress extends StatelessWidget {
                       Text(
                         habit.hasGoal
                             ? '${habit.amountText(count)} / '
-                                  '${habit.amountText(habit.perDayTarget)}'
-                                  '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}'
+                                '${habit.amountText(habit.perDayTarget)}'
+                                '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}'
                             : '${habit.amountText(count)}'
-                                  '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}',
+                                '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -126,11 +149,8 @@ class QuantitativeProgress extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Icon(
-                        LucideIcons.pencil,
-                        size: 14,
-                        color: context.tokens.muted,
-                      ),
+                      Icon(LucideIcons.pencil,
+                          size: 14, color: context.tokens.muted),
                     ],
                   ),
                 ),
@@ -252,8 +272,8 @@ class _RoundActionButtonState extends State<_RoundActionButton> {
             color: disabled
                 ? color.withValues(alpha: 0.08)
                 : widget.filled
-                ? color
-                : color.withValues(alpha: 0.14),
+                    ? color
+                    : color.withValues(alpha: 0.14),
           ),
           child: Icon(
             widget.icon,
@@ -261,8 +281,8 @@ class _RoundActionButtonState extends State<_RoundActionButton> {
             color: disabled
                 ? color.withValues(alpha: 0.3)
                 : widget.filled
-                ? color.ink
-                : color,
+                    ? color.ink
+                    : color,
           ),
         ),
       ),
@@ -300,14 +320,14 @@ class _WaterCups extends StatelessWidget {
     }
 
     Widget row(int start, int end) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = start; i < end; i++) ...[
-          if (i > start) const SizedBox(width: 12),
-          glass(i),
-        ],
-      ],
-    );
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = start; i < end; i++) ...[
+              if (i > start) const SizedBox(width: 12),
+              glass(i),
+            ],
+          ],
+        );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -319,6 +339,7 @@ class _WaterCups extends StatelessWidget {
     );
   }
 }
+
 
 class _StepsTrail extends StatelessWidget {
   const _StepsTrail({required this.ratio, required this.color});
@@ -357,14 +378,14 @@ class _StepsTrail extends StatelessWidget {
     }
 
     Widget row(int start) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = start; i < start + _perRow; i++) ...[
-          if (i > start) const SizedBox(width: 14),
-          footprint(i),
-        ],
-      ],
-    );
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = start; i < start + _perRow; i++) ...[
+              if (i > start) const SizedBox(width: 14),
+              footprint(i),
+            ],
+          ],
+        );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -388,12 +409,9 @@ class _Stopwatch extends StatelessWidget {
     final solid = progress.solidColor(color);
     return Center(
       child: TweenAnimationBuilder<double>(
-        tween: Tween(
-          begin: 0,
-          end: progress.reachedGoal && !progress.exceededGoal
-              ? 1.0
-              : progress.fraction,
-        ),
+        tween: Tween(begin: 0, end: progress.reachedGoal && !progress.exceededGoal
+            ? 1.0
+            : progress.fraction),
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeOutCubic,
         builder: (context, t, _) => SizedBox(
@@ -406,9 +424,7 @@ class _Stopwatch extends StatelessWidget {
                   painter: StopwatchPainter(
                     fill: t,
                     color: solid,
-                    under: progress.exceededGoal
-                        ? progress.reachedColor(color)
-                        : null,
+                    under: progress.exceededGoal ? progress.reachedColor(color) : null,
                   ),
                 ),
               ),
@@ -427,15 +443,15 @@ class _Stopwatch extends StatelessWidget {
 }
 
 Future<void> _editBook(BuildContext context, Habit habit) => showOptionSheet(
-  context,
-  title: context.l10n.book,
-  options: [context.l10n.book_at_page, context.l10n.book_read_before],
-  icons: const [LucideIcons.bookOpen, LucideIcons.repeat],
-  index: -1,
-  onSelected: (choice) => unawaited(
-    choice == 0 ? _setPage(context, habit) : _setReads(context, habit),
-  ),
-);
+      context,
+      title: context.l10n.book,
+      options: [context.l10n.book_at_page, context.l10n.book_read_before],
+      icons: const [LucideIcons.bookOpen, LucideIcons.repeat],
+      index: -1,
+      onSelected: (choice) => unawaited(
+        choice == 0 ? _setPage(context, habit) : _setReads(context, habit),
+      ),
+    );
 
 Future<void> _setPage(BuildContext context, Habit habit) async {
   final controller = context.read<HabitsController>();
@@ -536,9 +552,7 @@ class _GenericRing extends StatelessWidget {
                   painter: DialPainter(
                     fill: t,
                     color: solid,
-                    under: progress.exceededGoal
-                        ? progress.reachedColor(color)
-                        : null,
+                    under: progress.exceededGoal ? progress.reachedColor(color) : null,
                   ),
                 ),
               ),

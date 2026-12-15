@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flow_tracker/core/widgets/top_fade.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flow_tracker/core/widgets/setting_info.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/widgets/sheet_type.dart';
-export 'package:flow_tracker/core/minimal/minimal_kit.dart' show MinimalTitle;
+export 'package:flow_tracker/core/minimal/minimal_kit.dart'
+    show MinimalTitle;
 
 import 'package:flow_tracker/core/minimal/minimal_kit.dart';
 import 'package:flow_tracker/core/utils/responsive.dart';
@@ -26,13 +29,13 @@ class MinimalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(toolbarHeight: 52, leading: leading),
-      body: ListView(
+      body: ScrollTopFade(child: ListView(
         padding: context.pagePadding(22, 0, 22, 40),
         children: [
           MinimalTitle(title: title, subtitle: subtitle),
           ...children,
         ],
-      ),
+      )),
     );
   }
 }
@@ -78,11 +81,29 @@ class SoftRow extends StatelessWidget {
     final muted = context.tokens.muted;
     final stacked = stackedValue(context, value);
     final bare = bareRows(context);
+    if (onTap == null && trailing != null && subtitle != null) {
+      return SettingInfo(
+        icon: icon,
+        title: title,
+        text: subtitle!,
+        control: trailing!,
+        builder: (context, open) => _row(context, muted, stacked, bare, open),
+      );
+    }
+    return _row(context, muted, stacked, bare, SheetNote.wrap(subtitle, onTap));
+  }
 
+  Widget _row(
+    BuildContext context,
+    Color muted,
+    bool stacked,
+    bool bare,
+    VoidCallback? tap,
+  ) {
     return Semantics(
       button: true,
       child: MinimalPress(
-        onTap: onTap,
+        onTap: tap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
           child: Row(
@@ -102,13 +123,6 @@ class SoftRow extends StatelessWidget {
                         color: context.colors.onSurface,
                       ),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle!,
-                        style: TextStyle(fontSize: 12.5, color: muted),
-                      ),
-                    ],
                     if (stacked) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -171,6 +185,7 @@ Future<void> showOptionSheet(
   required ValueChanged<int> onSelected,
   List<IconData>? icons,
 }) {
+  final note = SheetNote.take();
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -188,6 +203,7 @@ Future<void> showOptionSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: sheetTitleStyle(sheet)),
+            if (note != null) sheetNote(sheet, note),
             const SizedBox(height: 10),
             Flexible(
               child: SingleChildScrollView(
@@ -231,11 +247,8 @@ Future<void> showOptionSheet(
                                   ),
                                 ),
                                 if (i == index)
-                                  Icon(
-                                    LucideIcons.check,
-                                    size: 18,
-                                    color: context.colors.primary,
-                                  ),
+                                  Icon(LucideIcons.check,
+                                      size: 18, color: context.colors.primary),
                               ],
                             ),
                           ),

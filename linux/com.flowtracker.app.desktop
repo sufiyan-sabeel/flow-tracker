@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Flow-tracker
-Comment=Private, offline habit tracking with reports
+Comment=A minimal habit tracker that helps you build lasting streaks
 Exec=flow-tracker
 Icon=com.flowtracker.app
 Terminal=false

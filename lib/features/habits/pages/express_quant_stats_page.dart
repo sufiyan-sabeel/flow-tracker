@@ -101,7 +101,7 @@ class _ExpressQuantStatsPageState extends State<ExpressQuantStatsPage> {
                   setState(() => _range = QuantRange.values[index]),
             ),
             const SizedBox(height: 18),
-            QuantRangeBars(habit: habit, stats: stats, range: _range),
+            QuantRangePager(habit: habit, range: _range),
           ],
         ),
       ),
@@ -169,11 +169,7 @@ class _TotalHero extends StatelessWidget {
                 size: 52,
                 color: habit.color.shownIn(context).withValues(alpha: 0.18),
                 shape: ExpressShape.flower,
-                child: Icon(
-                  LucideIcons.sigma,
-                  size: 23,
-                  color: habit.color.shownIn(context),
-                ),
+                child: Icon(LucideIcons.sigma, size: 23, color: habit.color.shownIn(context)),
               ),
               const SizedBox(width: 16),
               Expanded(

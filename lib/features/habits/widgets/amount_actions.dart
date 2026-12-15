@@ -6,20 +6,22 @@ import 'package:flow_tracker/core/widgets/number_keypad_dialog.dart';
 import 'package:flow_tracker/features/focus/widgets/focus_setup_parts.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/state/habits_controller.dart';
+import 'package:flow_tracker/features/habits/widgets/scale_faces.dart';
 import 'package:flow_tracker/features/habits/widgets/unscheduled_day_dialog.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/core/extensions/color_extensions.dart';
 
 Future<void> addCustomAmount(BuildContext context, Habit habit) async {
   if (habit.kind != HabitKind.quantitative) return;
+  if (habit.isScale) return logScale(context, habit);
 
   final today = AppClock.now();
   if (!await confirmUnscheduledDay(context, habit: habit, date: today)) return;
   if (!context.mounted) return;
 
   final replacing = ValueNotifier(false);
-  final focus =
-      habit.isTimeAmount && context.read<SettingsController>().focusEnabled;
+  final focus = habit.isTimeAmount &&
+      context.read<SettingsController>().focusEnabled;
   final amount = await showNumberKeypadDialog(
     context,
     title: context.l10n.quant_add_title,

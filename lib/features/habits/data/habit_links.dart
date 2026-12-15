@@ -18,10 +18,10 @@ class HabitLinks {
       '${_link('add', habit)}&amount=${formatAmount(habit.incrementAmount)}';
 
   static String _link(String action, Habit habit) =>
-      'flowtracker://$action?habit=${habit.id}';
+      'streak://$action?habit=${habit.id}';
 
   static bool marksHabit(Uri uri) =>
-      uri.scheme == 'flowtracker' && marks.contains(uri.host);
+      uri.scheme == 'streak' && marks.contains(uri.host);
 
   static Map<String, Completion>? apply(Habit habit, Uri uri) {
     if (habit.isArchived) return null;
@@ -41,8 +41,7 @@ class HabitLinks {
         if (habit.kind != HabitKind.quantitative || habit.needsFocusSession) {
           return null;
         }
-        final amount =
-            double.tryParse(uri.queryParameters['amount'] ?? '') ??
+        final amount = double.tryParse(uri.queryParameters['amount'] ?? '') ??
             habit.incrementAmount;
         if (amount == 0) return null;
         return CompletionOps.addProgress(habit, date, amount);

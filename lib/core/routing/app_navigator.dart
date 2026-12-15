@@ -16,6 +16,8 @@ class AppNavigator {
 
   static final paneItem = ValueNotifier<String?>(null);
 
+  static final paneOpen = ValueNotifier<bool>(false);
+
   static NavigatorState? get _pane {
     final root = key.currentState;
     if (root == null || root.canPop()) return null;
@@ -114,17 +116,16 @@ class AppNavigator {
 
         if (fullscreenDialog) {
           return SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(0, 1),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                    reverseCurve: Curves.easeInCubic,
-                  ),
-                ),
+            position: Tween<Offset>(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              ),
+            ),
             child: child,
           );
         }

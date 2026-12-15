@@ -8,6 +8,7 @@ import 'package:flow_tracker/core/i18n/date_labels.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/data/habit_note.dart';
 import 'package:flow_tracker/features/habits/state/notes_controller.dart';
+import 'package:flow_tracker/features/habits/widgets/day_marks.dart';
 import 'package:flow_tracker/features/habits/widgets/habit_heatmap.dart';
 import 'package:flow_tracker/features/habits/widgets/note_widgets.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
@@ -76,14 +77,10 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
               children: [
                 Text(
                   _month.year == _today.year
-                      ? DateFormat(
-                          'MMMM',
-                          Localizations.localeOf(context).toString(),
-                        ).format(_month)
-                      : DateFormat(
-                          'MMMM yyyy',
-                          Localizations.localeOf(context).toString(),
-                        ).format(_month),
+                      ? DateFormat('MMMM', Localizations.localeOf(context).toString())
+                          .format(_month)
+                      : DateFormat('MMMM yyyy', Localizations.localeOf(context).toString())
+                          .format(_month),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -109,25 +106,20 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
             ),
             const SizedBox(height: 8),
             Row(
-              children:
-                  WeekdayLabels.shortFrom(
-                        Localizations.localeOf(context).languageCode,
-                        weekStart,
-                      )
-                      .map(
-                        (d) => Expanded(
-                          child: Text(
-                            d,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: context.tokens.muted,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+              children: WeekdayLabels.shortFrom(
+                      Localizations.localeOf(context).languageCode, weekStart)
+                  .map((d) => Expanded(
+                        child: Text(
+                          d,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: context.tokens.muted,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
                           ),
                         ),
-                      )
-                      .toList(),
+                      ))
+                  .toList(),
             ),
             const SizedBox(height: 8),
             for (var week = 0; week < weeks; week++)
@@ -140,7 +132,8 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
                         child: _CalendarCell(
                           date: days[week * 7 + day],
                           habit: habit,
-                          isCurrentMonth: _isCurrentMonth(days[week * 7 + day]),
+                          isCurrentMonth:
+                              _isCurrentMonth(days[week * 7 + day]),
                           isToday: _isToday(days[week * 7 + day]),
                           onToggle: widget.onToggle,
                           onLongPress: widget.onLongPress,
@@ -185,20 +178,20 @@ class _CalendarCell extends StatelessWidget {
     final beforeCreation = date.atMidnight.isBefore(habit.startedAt);
     final outOfScope = future || beforeCreation;
     final completed = habit.isCompletedOn(date);
-    final relapsed =
-        !completed &&
+    final relapsed = !completed &&
         !outOfScope &&
-        (negative ||
-            (habit.capsAmount &&
-                (habit.completions[date.dayKey]?.count ?? 0) > 0));
+        (negative || (habit.capsAmount && (habit.completions[date.dayKey]?.count ?? 0) > 0));
     final paused = isCurrentMonth && !outOfScope && habit.isNeutralOn(date);
+    final mark = isCurrentMonth && !outOfScope ? dayMarkOf(habit, date) : null;
     final tappable = isCurrentMonth && !future;
     final danger = context.tokens.danger;
     final count = future ? 0.0 : (habit.completions[date.dayKey]?.count ?? 0);
     final quantity = habit.kind == HabitKind.quantitative;
 
     final Color? fillColor;
-    if (paused) {
+    if (mark != null) {
+      fillColor = Colors.transparent;
+    } else if (paused) {
       fillColor = context.tokens.info.withValues(alpha: 0.5);
     } else if (isCurrentMonth && relapsed) {
       fillColor = danger;
@@ -218,19 +211,17 @@ class _CalendarCell extends StatelessWidget {
     } else {
       fillColor = null;
     }
-    final filledStrong =
-        isCurrentMonth &&
+    final filledStrong = isCurrentMonth &&
         !paused &&
         (relapsed ||
             (!negative && !ratioFill && completed) ||
             (ratioFill && count > 0));
 
     final Color textColor;
-    if (filledStrong) {
-      textColor =
-          (relapsed ? danger : habit.color.shownIn(context))
-                  .computeLuminance() >
-              0.5
+    if (mark != null) {
+      textColor = mark.ink(context);
+    } else if (filledStrong) {
+      textColor = (relapsed ? danger : habit.color.shownIn(context)).computeLuminance() > 0.5
           ? Colors.black
           : Colors.white;
     } else if (!isCurrentMonth) {
@@ -258,22 +249,18 @@ class _CalendarCell extends StatelessWidget {
           onLongPress: isCurrentMonth && onLongPress != null
               ? () => onLongPress!(date)
               : null,
-          child: AnimatedContainer(
+          child: DayMarkTile(
+            mark: mark,
+            radius: 10,
+            child: AnimatedContainer(
             duration: const Duration(milliseconds: 280),
             height: quantity ? 44 : 38,
             decoration: BoxDecoration(
-              color:
-                  fillColor ??
-                  (isToday
-                      ? scheme.surfaceContainerHighest
-                      : Colors.transparent),
+              color: fillColor ??
+                  (isToday ? scheme.surfaceContainerHighest : Colors.transparent),
               borderRadius: BorderRadius.circular(10),
               border: isToday && !filledStrong
-                  ? Border.all(
-                      color: habit.color
-                          .shownIn(context)
-                          .withValues(alpha: 0.5),
-                    )
+                  ? Border.all(color: habit.color.shownIn(context).withValues(alpha: 0.5))
                   : null,
             ),
             child: Column(
@@ -281,11 +268,10 @@ class _CalendarCell extends StatelessWidget {
               children: [
                 Text(
                   '${date.day}',
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
                 ),
+                if (mark != null)
+                  mark.glyph(context, 12),
                 if (quantity && isCurrentMonth && count > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -309,6 +295,7 @@ class _CalendarCell extends StatelessWidget {
                 ],
               ],
             ),
+          ),
           ),
         ),
       ),

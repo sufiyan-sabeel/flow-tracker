@@ -111,7 +111,9 @@ class HabitStats {
     }
     final today = AppClock.today();
     for (final entry in habit.completions.values) {
-      if (entry.count < habit.effectiveTarget) continue;
+      if (entry.count < habit.effectiveTarget && !habit.isDoneEntry(entry)) {
+        continue;
+      }
       final date = parseDayKey(entry.date);
       if (date.year != year || date.isAfter(today)) continue;
       count++;
@@ -125,8 +127,7 @@ class HabitStats {
 
     for (final habit in habits) {
       final negative = habit.kind == HabitKind.negative;
-      final periodic =
-          !negative &&
+      final periodic = !negative &&
           (habit.interval == HabitInterval.weekly ||
               habit.interval == HabitInterval.monthly);
       final daySpecific = !negative && habit.interval.isDaySpecific;
@@ -134,11 +135,9 @@ class HabitStats {
       var closed = 0;
       var inPeriod = 0;
       DateTime? period;
-      for (
-        var day = habit.startedAt;
-        !day.isAfter(today);
-        day = day.addDays(1)
-      ) {
+      for (var day = habit.startedAt;
+          !day.isAfter(today);
+          day = day.addDays(1)) {
         if (periodic) {
           final key = habit.interval == HabitInterval.weekly
               ? day.startOfWeek(Habit.weekStart)
@@ -179,6 +178,9 @@ class HabitStats {
     return possible == 0 ? null : (done / possible * 100).round();
   }
 
+  static int? rateOf(List<Habit> habits, DateTime from, DateTime to) =>
+      _rate(habits, from, to);
+
   static bool _isDue(Habit habit, DateTime day) {
     if (day.isBefore(habit.startedAt)) return false;
     if (!day.isAfter(habit.startedAt) && !habit.isCompletedOn(day)) {
@@ -196,7 +198,8 @@ class HabitStats {
     var floor = habits
         .map((h) => h.startedAt)
         .reduce((a, b) => a.isBefore(b) ? a : b);
-    final limit = today.addDays(-perfectWindow).atMidnight;
+    final limit =
+        today.addDays(-perfectWindow).atMidnight;
     if (floor.isBefore(limit)) floor = limit;
 
     final days = today.epochDay - floor.epochDay;
@@ -239,10 +242,12 @@ class HabitStats {
     final cutoff = AppClock.cutoffHour;
     final weigh = Habit.weighDifficulty;
     final weekStart = Habit.weekStart;
+    final chances = Habit.secondChances;
     return Isolate.run(() {
       AppClock.cutoffHour = cutoff;
       Habit.weighDifficulty = weigh;
       Habit.weekStart = weekStart;
+      Habit.secondChances = chances;
       return compute(habits, year);
     });
   }
@@ -271,11 +276,9 @@ class HabitStats {
           if (day.isBefore(habit.startedAt)) break;
           if (habit.isCompletedOn(day)) monthDone++;
         }
-        for (
-          var day = today;
-          !day.isBefore(weekFloor) && !day.isBefore(habit.startedAt);
-          day = day.addDays(-1)
-        ) {
+        for (var day = today;
+            !day.isBefore(weekFloor) && !day.isBefore(habit.startedAt);
+            day = day.addDays(-1)) {
           if (habit.isCompletedOn(day)) weekDone++;
         }
         for (var m = 1; m <= 12; m++) {
@@ -292,7 +295,9 @@ class HabitStats {
         continue;
       }
       for (final entry in habit.completions.values) {
-        if (entry.count < habit.effectiveTarget) continue;
+        if (entry.count < habit.effectiveTarget && !habit.isDoneEntry(entry)) {
+          continue;
+        }
         final date = parseDayKey(entry.date);
         if (date.isAfter(today)) continue;
         allDone++;

@@ -8,7 +8,8 @@ int _nowMinutes() {
   return now.hour * 60 + now.minute;
 }
 
-bool _isFuture(DateTime date) => date.atMidnight.isAfter(AppClock.today());
+bool _isFuture(DateTime date) =>
+    date.atMidnight.isAfter(AppClock.today());
 
 class CompletionOps {
   const CompletionOps._();
@@ -28,7 +29,7 @@ class CompletionOps {
       completions[date.dayKey] = Completion(
         date: date.dayKey,
         count: habit.kind == HabitKind.quantitative
-            ? (habit.perDayTarget <= 0 ? 1 : habit.perDayTarget)
+            ? (habit.goalOn(date) <= 0 ? 1 : habit.goalOn(date))
             : 1,
         hour: AppClock.wallNow().hour,
         minute: AppClock.wallNow().minute,
@@ -64,8 +65,7 @@ class CompletionOps {
         steps: steps,
         hour: AppClock.wallNow().hour,
         minute: AppClock.wallNow().minute,
-        marks: checked
-            ? (entry?.plus(_nowMinutes()) ?? [_nowMinutes()])
+        marks: checked ? (entry?.plus(_nowMinutes()) ?? [_nowMinutes()])
             : (entry?.marks ?? const []),
       );
     }
@@ -85,7 +85,8 @@ class CompletionOps {
         steps: all,
         hour: AppClock.wallNow().hour,
         minute: AppClock.wallNow().minute,
-        marks: completions[date.dayKey]?.plus(_nowMinutes()) ?? [_nowMinutes()],
+        marks: completions[date.dayKey]?.plus(_nowMinutes()) ??
+            [_nowMinutes()],
       );
     }
     return completions;
@@ -196,8 +197,7 @@ class CompletionOps {
       if (count <= (previous?.count ?? 0)) continue;
       final today = date.isSameDay(AppClock.today());
       completions ??= {...habit.completions};
-      completions[date.dayKey] =
-          previous?.copyWith(count: count) ??
+      completions[date.dayKey] = previous?.copyWith(count: count) ??
           Completion(
             date: date.dayKey,
             count: count,

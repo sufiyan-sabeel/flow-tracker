@@ -3,9 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
+import 'package:flow_tracker/core/express/express_shapes.dart';
+import 'package:flow_tracker/core/express/express_surface.dart';
+import 'package:flow_tracker/core/express/express_type.dart';
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/i18n/date_labels.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
@@ -28,16 +30,18 @@ class TodayWeekStrip extends StatefulWidget {
 
 class _TodayWeekStripState extends State<TodayWeekStrip> {
   int _back = 0;
+  double _dir = 1;
 
   DateTime get _earliest => widget.habits.isEmpty
       ? AppClock.today()
       : widget.habits
-            .map((habit) => habit.startedAt)
-            .reduce((a, b) => a.isBefore(b) ? a : b);
+          .map((habit) => habit.startedAt)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
 
   void _swipe(DragEndDetails details, DateTime first) {
     final velocity = details.primaryVelocity ?? 0;
     if (velocity.abs() < 200) return;
+    _dir = velocity > 0 ? 1 : -1;
     final rtl = Directionality.of(context) == ui.TextDirection.rtl;
     final older = rtl ? velocity < 0 : velocity > 0;
     if (older) {
@@ -59,14 +63,30 @@ class _TodayWeekStripState extends State<TodayWeekStrip> {
     final scheme = context.colors;
     final accent = settings.isMinimalStyle ? scheme.onSurface : scheme.primary;
     final ink = settings.isMinimalStyle ? scheme.surface : scheme.onPrimary;
+    final express = settings.isExpressStyle;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onHorizontalDragEnd: (details) => _swipe(details, first),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.only(bottom: express ? 12 : 6),
+        child: _ExpressFrame(
+          express: express,
+          child: ClipRect(
+          child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            final incoming = child.key == ValueKey(_back);
+            return SlideTransition(
+              position: Tween(
+                begin: Offset(incoming ? -_dir : _dir, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            );
+          },
           child: Row(
             key: ValueKey(_back),
             children: [
@@ -80,15 +100,34 @@ class _TodayWeekStripState extends State<TodayWeekStrip> {
                     today: today,
                     accent: accent,
                     ink: ink,
+                    express: express,
                     onTap: widget.onSelected,
                   ),
                 ),
             ],
           ),
+          ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _ExpressFrame extends StatelessWidget {
+  const _ExpressFrame({required this.express, required this.child});
+
+  final bool express;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => express
+      ? ExpressCard(
+          radius: 28,
+          padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
+          child: child,
+        )
+      : child;
 }
 
 class _Day extends StatelessWidget {
@@ -100,6 +139,7 @@ class _Day extends StatelessWidget {
     required this.today,
     required this.accent,
     required this.ink,
+    required this.express,
     required this.onTap,
   });
 
@@ -110,7 +150,48 @@ class _Day extends StatelessWidget {
   final DateTime today;
   final Color accent;
   final Color ink;
+  final bool express;
   final ValueChanged<DateTime> onTap;
+
+  Widget _expressDay(BuildContext context, bool isToday, bool complete, double ratio) {
+    final scheme = context.colors;
+    final number = Text(
+      '${day.day}',
+      style: ExpressType.headline.at(
+        15,
+        weight: isToday || complete ? 800 : 600,
+        color: complete
+            ? ink
+            : isToday
+                ? accent
+                : due > 0
+                    ? scheme.onSurface
+                    : context.tokens.muted,
+      ),
+    );
+    if (complete || isToday) {
+      return ExpressBlob(
+        size: 40,
+        shape: complete ? ExpressShape.flower : ExpressShape.cookie,
+        color: complete ? accent : accent.withValues(alpha: 0.16 + ratio * 0.3),
+        child: Center(child: number),
+      );
+    }
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: CustomPaint(
+        painter: _RingPainter(
+          ratio: ratio,
+          complete: false,
+          accent: accent,
+          track: scheme.onSurface.withValues(alpha: 0.10),
+          outline: Colors.transparent,
+        ),
+        child: Center(child: number),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,13 +219,22 @@ class _Day extends StatelessWidget {
               Text(
                 label,
                 maxLines: 1,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                  color: isToday ? scheme.onSurface : muted,
-                ),
+                style: express
+                    ? ExpressType.body.at(
+                        11.5,
+                        weight: isToday ? 800 : 600,
+                        color: isToday ? accent : muted,
+                      )
+                    : TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                        color: isToday ? scheme.onSurface : muted,
+                      ),
               ),
               const SizedBox(height: 6),
+              if (express)
+                _expressDay(context, isToday, complete, ratio)
+              else
               SizedBox(
                 width: 38,
                 height: 38,
@@ -157,18 +247,18 @@ class _Day extends StatelessWidget {
                     outline: isToday ? accent : Colors.transparent,
                   ),
                   child: Center(
-                    child: complete
-                        ? Icon(LucideIcons.check, size: 17, color: ink)
-                        : Text(
+                    child: Text(
                             '${day.day}',
                             style: TextStyle(
                               fontSize: 14,
-                              fontWeight: isToday
+                              fontWeight: isToday || complete
                                   ? FontWeight.w800
                                   : FontWeight.w600,
-                              color: isToday || due > 0
-                                  ? scheme.onSurface
-                                  : muted,
+                              color: complete
+                                  ? ink
+                                  : isToday || due > 0
+                                      ? scheme.onSurface
+                                      : muted,
                             ),
                           ),
                   ),

@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flow_tracker/core/widgets/top_fade.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:flow_tracker/features/desk_island/desk_island_host.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/i18n/l10n.dart';
@@ -13,21 +15,22 @@ import 'package:flow_tracker/core/widgets/entrance.dart';
 import 'package:flow_tracker/core/widgets/number_keypad_dialog.dart';
 import 'package:flow_tracker/core/widgets/section_label.dart';
 import 'package:flow_tracker/features/settings/data_folder_actions.dart';
+import 'package:flow_tracker/features/settings/font_actions.dart';
 import 'package:flow_tracker/features/settings/pages/about_page.dart';
+import 'package:flow_tracker/features/settings/pages/pdf_export_page.dart';
 import 'package:flow_tracker/features/settings/pages/app_style_page.dart';
 import 'package:flow_tracker/features/settings/pages/archived_habits_page.dart';
 import 'package:flow_tracker/features/settings/pages/express_settings_page.dart';
 import 'package:flow_tracker/features/settings/pages/minimal_settings_page.dart';
 import 'package:flow_tracker/features/settings/pages/quotes_page.dart';
 import 'package:flow_tracker/features/settings/settings_actions.dart';
-import 'package:flow_tracker/features/settings/pages/pdf_export_page.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/settings/widgets/settings_rows.dart';
 import 'package:flow_tracker/features/settings/widgets/import_apps_card.dart';
 import 'package:flow_tracker/features/settings/widgets/minimal_settings_widgets.dart';
 import 'package:flow_tracker/features/settings/widgets/color_theme_sheet.dart';
-import 'package:flow_tracker/features/settings/widgets/accent_sheet.dart';
 import 'package:flow_tracker/features/settings/widgets/settings_sheets.dart';
+import 'package:flow_tracker/features/settings/widgets/support_thanks.dart';
 import 'package:flow_tracker/features/settings/widgets/widget_style_list.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -52,97 +55,88 @@ class ClassicSettingsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.settings)),
-      body: ListView(
-        padding: context.pagePadding(16, 16, 16, 104),
-        children: [
-          Entrance(
-            child: _ProfileHeader(
-              name: settings.profileName.isEmpty
-                  ? context.l10n.default_user
-                  : settings.profileName,
-              photoPath: settings.profilePhoto,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(
-            index: 1,
-            child: Card(
-              child: PickerRow(
-                icon: LucideIcons.smartphone,
-                title: context.l10n.app_style,
-                value: switch (settings.appStyle) {
-                  1 => context.l10n.style_minimal,
-                  2 => context.l10n.style_express,
-                  _ => context.l10n.style_classic,
-                },
-                onTap: () => AppNavigator.push(const AppStylePage()),
+      body: ScrollTopFade(
+        child: ListView(
+          padding: context.pagePadding(16, 16, 16, 104),
+          children: [
+            Entrance(
+              child: _ProfileHeader(
+                name: settings.profileName.isEmpty
+                    ? context.l10n.default_user
+                    : settings.profileName,
+                photoPath: settings.profilePhoto,
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(
-            index: 2,
-            child: Card(
-              child: NavRow(
-                icon: LucideIcons.fileText,
-                title: context.l10n.pdf_export,
-                subtitle: context.l10n.pdf_export_sub,
-                onTap: () => AppNavigator.push(const PdfExportPage()),
+            const SizedBox(height: 24),
+            Entrance(
+              index: 1,
+              child: Card(
+                child: PickerRow(
+                  icon: LucideIcons.smartphone,
+                  title: context.l10n.app_style,
+                  value: switch (settings.appStyle) {
+                    1 => context.l10n.style_minimal,
+                    2 => context.l10n.style_express,
+                    _ => context.l10n.style_classic,
+                  },
+                  onTap: () => AppNavigator.push(const AppStylePage()),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(
-            index: 3,
-            child: Card(
-              child: Column(
-                children: [
-                  NavRow(
-                    icon: LucideIcons.palette,
-                    title: context.l10n.appearance_personalization,
-                    subtitle: context.l10n.appearance_sub,
-                    onTap: () =>
-                        AppNavigator.push(const _ClassicAppearancePage()),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.slidersHorizontal,
-                    title: context.l10n.preferences,
-                    subtitle: context.l10n.preferences_sub,
-                    onTap: () =>
-                        AppNavigator.push(const _ClassicPreferencesPage()),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.database,
-                    title: context.l10n.data,
-                    subtitle: context.l10n.data_sub,
-                    onTap: () => AppNavigator.push(const _ClassicDataPage()),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.heartHandshake,
-                    title: context.l10n.support,
-                    subtitle: context.l10n.support_sub,
-                    onTap: () => AppNavigator.push(const _ClassicSupportPage()),
-                  ),
-                ],
+            const SizedBox(height: 24),
+            Entrance(
+              index: 2,
+              child: Card(
+                child: Column(
+                  children: [
+                    NavRow(
+                      icon: LucideIcons.palette,
+                      title: context.l10n.appearance,
+                      subtitle: context.l10n.appearance_sub,
+                      onTap: () =>
+                          AppNavigator.push(const _ClassicAppearancePage()),
+                    ),
+                    settingsDivider(context),
+                    NavRow(
+                      icon: LucideIcons.slidersHorizontal,
+                      title: context.l10n.preferences,
+                      subtitle: context.l10n.preferences_sub,
+                      onTap: () =>
+                          AppNavigator.push(const _ClassicPreferencesPage()),
+                    ),
+                    settingsDivider(context),
+                    NavRow(
+                      icon: LucideIcons.database,
+                      title: context.l10n.data,
+                      subtitle: context.l10n.data_sub,
+                      onTap: () => AppNavigator.push(const _ClassicDataPage()),
+                    ),
+                    settingsDivider(context),
+                    NavRow(
+                      icon: LucideIcons.heartHandshake,
+                      title: context.l10n.support,
+                      subtitle: context.l10n.support_sub,
+                      onTap: () =>
+                          AppNavigator.push(const _ClassicSupportPage()),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(
-            index: 3,
-            child: Card(
-              child: NavRow(
-                icon: LucideIcons.info,
-                title: context.l10n.about_app,
-                subtitle: context.l10n.about_app_sub,
-                onTap: () => AppNavigator.push(const AboutPage()),
+            const SizedBox(height: 24),
+            Entrance(
+              index: 3,
+              child: Card(
+                child: NavRow(
+                  icon: LucideIcons.info,
+                  title: context.l10n.about_app,
+                  subtitle: context.l10n.about_app_sub,
+                  onTap: () => AppNavigator.push(const AboutPage()),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -154,28 +148,33 @@ class _ClassicSection extends StatelessWidget {
     required this.label,
     required this.children,
     this.lead,
+    this.after,
   });
 
   final String title;
   final String label;
   final List<Widget> children;
   final Widget? lead;
+  final Widget? after;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: context.pagePadding(16, 8, 16, 24),
-        children: [
-          Entrance(child: SectionLabel(label)),
-          if (lead != null) Entrance(index: 1, child: lead!),
-          if (lead != null) const SizedBox(height: 12),
-          Entrance(
-            index: 1,
-            child: Card(child: Column(children: children)),
-          ),
-        ],
+      body: ScrollTopFade(
+        child: ListView(
+          padding: context.pagePadding(16, 8, 16, 24),
+          children: [
+            Entrance(child: SectionLabel(label)),
+            if (lead != null) Entrance(index: 1, child: lead!),
+            if (lead != null) const SizedBox(height: 12),
+            Entrance(
+              index: 1,
+              child: Card(child: Column(children: children)),
+            ),
+            if (after != null) Entrance(index: 2, child: after!),
+          ],
+        ),
       ),
     );
   }
@@ -194,7 +193,7 @@ class _ClassicAppearancePage extends StatelessWidget {
     ];
 
     return _ClassicSection(
-      title: context.l10n.appearance_personalization,
+      title: context.l10n.appearance,
       label: context.l10n.appearance_sub,
       children: [
         SettingRow(
@@ -209,17 +208,6 @@ class _ClassicAppearancePage extends StatelessWidget {
             ],
             index: settings.themeMode.index,
             onChanged: (i) => settings.setThemeMode(ThemeMode.values[i]),
-          ),
-        ),
-        settingsDivider(context),
-        SettingRow(
-          icon: LucideIcons.moonStar,
-          title: context.l10n.amoled,
-          subtitle: context.l10n.amoled_sub,
-          trailing: Segmented(
-            options: [context.l10n.off, context.l10n.on],
-            index: settings.amoled ? 1 : 0,
-            onChanged: (i) => settings.setAmoled(i == 1),
           ),
         ),
         settingsDivider(context),
@@ -252,12 +240,24 @@ class _ClassicAppearancePage extends StatelessWidget {
           onTap: () => showBackgroundSheet(context),
         ),
         settingsDivider(context),
+        PickerRow(
+          icon: LucideIcons.type,
+          title: context.l10n.font_file,
+          subtitle: context.l10n.font_sub,
+          value: fontLabel(context, settings),
+          onTap: () => pickAppFont(context),
+        ),
+        settingsDivider(context),
         SettingRow(
           icon: LucideIcons.squareCheck,
           title: context.l10n.check_style,
           subtitle: context.l10n.check_style_sub,
           trailing: Segmented(
-            options: [context.l10n.square, context.l10n.circle],
+            options: [
+              context.l10n.square,
+              context.l10n.circle,
+              context.l10n.check_flame,
+            ],
             index: settings.checkStyle,
             onChanged: settings.setCheckStyle,
           ),
@@ -285,6 +285,13 @@ class _ClassicAppearancePage extends StatelessWidget {
             ),
           ),
         ],
+        settingsDivider(context),
+        NavRow(
+          icon: LucideIcons.fileText,
+          title: context.l10n.pdf_export,
+          subtitle: context.l10n.pdf_export_sub,
+          onTap: () => AppNavigator.push(const PdfExportPage()),
+        ),
         settingsDivider(context),
         NavRow(
           icon: LucideIcons.gauge,
@@ -350,20 +357,22 @@ class _ClassicWidgetsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.widgets)),
-      body: ListView(
-        padding: context.pagePadding(16, 8, 16, 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
-            child: Text(
-              context.l10n.widgets_hint,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: context.tokens.muted),
+      body: ScrollTopFade(
+        child: ListView(
+          padding: context.pagePadding(16, 8, 16, 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              child: Text(
+                context.l10n.widgets_hint,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: context.tokens.muted,
+                ),
+              ),
             ),
-          ),
-          const WidgetStyleList(),
-        ],
+            const WidgetStyleList(),
+          ],
+        ),
       ),
     );
   }
@@ -378,496 +387,590 @@ class _ClassicPreferencesPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.preferences)),
-      body: ListView(
-        padding: context.pagePadding(16, 8, 16, 24),
-        children: [
-          Entrance(child: SectionLabel(context.l10n.prefs_general)),
-          Entrance(
-            index: 1,
-            child: Card(
-              child: Column(
-                children: [
-                  PickerRow(
-                    icon: LucideIcons.languages,
-                    title: context.l10n.language,
-                    subtitle: context.l10n.language_sub,
-                    value: SettingsActions.languageLabel(
-                      context,
-                      settings.localeCode,
-                    ),
-                    onTap: () => showLanguageSheet(context),
-                  ),
-                  settingsDivider(context),
-                  if (!isMobile) ...[
-                    NavRow(
-                      icon: LucideIcons.keyboard,
-                      title: context.l10n.shortcuts_title,
-                      subtitle: context.l10n.shortcuts_sub,
-                      onTap: AppShortcuts.showHelp,
+      body: ScrollTopFade(
+        child: ListView(
+          padding: context.pagePadding(16, 8, 16, 24),
+          children: [
+            Entrance(child: SectionLabel(context.l10n.prefs_general)),
+            Entrance(
+              index: 1,
+              child: Card(
+                child: Column(
+                  children: [
+                    PickerRow(
+                      icon: LucideIcons.languages,
+                      title: context.l10n.language,
+                      subtitle: context.l10n.language_sub,
+                      value: SettingsActions.languageLabel(
+                        context,
+                        settings.localeCode,
+                      ),
+                      onTap: () => showLanguageSheet(context),
                     ),
                     settingsDivider(context),
-                  ],
-                  SettingRow(
-                    icon: LucideIcons.calendarDays,
-                    title: context.l10n.week_starts_on,
-                    subtitle: context.l10n.week_start_sub,
-                    trailing: Segmented(
-                      options: [
-                        context.l10n.mon,
-                        context.l10n.sat,
-                        context.l10n.sun,
-                      ],
-                      index: switch (settings.weekStart) {
-                        6 => 1,
-                        7 => 2,
-                        _ => 0,
-                      },
-                      onChanged: (i) =>
-                          SettingsActions.setWeekStart(context, switch (i) {
+                    if (!isMobile) ...[
+                      NavRow(
+                        icon: LucideIcons.keyboard,
+                        title: context.l10n.shortcuts_title,
+                        subtitle: context.l10n.shortcuts_sub,
+                        onTap: AppShortcuts.showHelp,
+                      ),
+                      settingsDivider(context),
+                    ],
+                    SettingRow(
+                      icon: LucideIcons.calendarDays,
+                      title: context.l10n.week_starts_on,
+                      subtitle: context.l10n.week_start_sub,
+                      trailing: Segmented(
+                        options: [
+                          context.l10n.mon,
+                          context.l10n.sat,
+                          context.l10n.sun,
+                        ],
+                        index: switch (settings.weekStart) {
+                          6 => 1,
+                          7 => 2,
+                          _ => 0,
+                        },
+                        onChanged: (i) => SettingsActions.setWeekStart(
+                          context,
+                          switch (i) {
                             1 => 6,
                             2 => 7,
                             _ => 1,
-                          }),
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.moon,
-                    title: context.l10n.day_start,
-                    subtitle: context.l10n.day_start_sub,
-                    value: SettingsActions.dayStartLabels(
-                      context,
-                    )[settings.dayCutoff],
-                    onTap: () => showOptionSheet(
-                      context,
-                      title: context.l10n.day_start,
-                      options: SettingsActions.dayStartLabels(context),
-                      index: settings.dayCutoff,
-                      onSelected: settings.setDayCutoff,
-                    ),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.sparkles,
-                    title: context.l10n.celebration,
-                    subtitle: context.l10n.celebration_sub,
-                    value: SettingsActions.celebrationLabels(
-                      context,
-                    )[settings.celebration.index],
-                    onTap: () => showOptionSheet(
-                      context,
-                      title: context.l10n.celebration,
-                      options: SettingsActions.celebrationLabels(context),
-                      index: settings.celebration.index,
-                      onSelected: settings.setCelebration,
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.volume2,
-                    title: context.l10n.check_sound,
-                    subtitle: context.l10n.check_sound_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.checkSound ? 1 : 0,
-                      onChanged: (i) => settings.setCheckSound(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  NavRow(
-                    icon: LucideIcons.quote,
-                    title: context.l10n.quotes,
-                    subtitle: context.l10n.quotes_sub,
-                    onTap: () => AppNavigator.push(const QuotesPage()),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(index: 2, child: SectionLabel(context.l10n.today)),
-          Entrance(
-            index: 3,
-            child: Card(
-              child: Column(
-                children: [
-                  NavRow(
-                    icon: LucideIcons.house,
-                    title: context.l10n.start_view,
-                    subtitle: context.l10n.start_view_sub,
-                    value: SettingsActions.startViewLabels(
-                      context,
-                    )[settings.startView],
-                    onTap: () => showOptionSheet(
-                      context,
-                      title: context.l10n.start_view,
-                      options: SettingsActions.startViewLabels(context),
-                      index: settings.startView,
-                      onSelected: settings.setStartView,
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.arrowDownWideNarrow,
-                    title: context.l10n.sort_completed_last,
-                    subtitle: context.l10n.sort_completed_last_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.sortCompletedLast ? 1 : 0,
-                      onChanged: (i) => settings.setSortCompletedLast(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.calendarCheck,
-                    title: context.l10n.today_only,
-                    subtitle: context.l10n.today_only_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.todayOnly ? 1 : 0,
-                      onChanged: (i) => settings.setTodayOnly(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.listChecks,
-                    title: context.l10n.hide_done,
-                    subtitle: context.l10n.hide_done_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.hideDone ? 1 : 0,
-                      onChanged: (i) => settings.setHideDone(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.history,
-                    title: context.l10n.past_first,
-                    subtitle: context.l10n.past_first_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.pastFirst ? 1 : 0,
-                      onChanged: (i) => settings.setPastFirst(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.chartPie,
-                    title: context.l10n.today_progress_option,
-                    subtitle: context.l10n.today_progress_option_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.showTodayProgress ? 1 : 0,
-                      onChanged: (i) => settings.setShowTodayProgress(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.calendarRange,
-                    title: context.l10n.today_week_strip,
-                    subtitle: context.l10n.today_week_strip_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.todayWeekStrip ? 1 : 0,
-                      onChanged: (i) => settings.setTodayWeekStrip(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.moveHorizontal,
-                    title: context.l10n.swipe_cards,
-                    subtitle: context.l10n.swipe_cards_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.swipeCards ? 1 : 0,
-                      onChanged: (i) => settings.setSwipeCards(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.palmtree,
-                    title: context.l10n.vacation_all,
-                    subtitle: context.l10n.vacation_all_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.vacationAll ? 1 : 0,
-                      onChanged: (i) =>
-                          SettingsActions.setVacationAll(context, i == 1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(index: 4, child: SectionLabel(context.l10n.prefs_cards)),
-          Entrance(
-            index: 5,
-            child: Card(
-              child: Column(
-                children: [
-                  SettingRow(
-                    icon: LucideIcons.layoutGrid,
-                    title: context.l10n.card_activity,
-                    subtitle: context.l10n.card_activity_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.cardActivity ? 1 : 0,
-                      onChanged: (i) => settings.setCardActivity(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.layoutList,
-                    title: context.l10n.view_switcher,
-                    subtitle: settings.cardActivity
-                        ? context.l10n.view_switcher_sub
-                        : context.l10n.view_switcher_needs,
-                    enabled: settings.cardActivity,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.viewSwitcher ? 1 : 0,
-                      onChanged: (i) => settings.setViewSwitcher(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.route,
-                    title: context.l10n.heatmap_path,
-                    subtitle: context.l10n.heatmap_path_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.heatmapPath ? 1 : 0,
-                      onChanged: (i) => settings.setHeatmapPath(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.calendarRange,
-                    title: context.l10n.heatmap_rolling,
-                    subtitle: context.l10n.heatmap_rolling_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.heatmapRolling ? 1 : 0,
-                      onChanged: (i) => settings.setHeatmapRolling(i == 1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(index: 6, child: SectionLabel(context.l10n.prefs_habits)),
-          Entrance(
-            index: 7,
-            child: Card(
-              child: Column(
-                children: [
-                  SettingRow(
-                    icon: LucideIcons.activity,
-                    title: context.l10n.just_tracking_option,
-                    subtitle: context.l10n.just_tracking_option_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.trackingOption ? 1 : 0,
-                      onChanged: (i) => settings.setTrackingOption(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.mountain,
-                    title: context.l10n.difficulty_option,
-                    subtitle: context.l10n.difficulty_option_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.difficultyOption ? 1 : 0,
-                      onChanged: (i) => settings.setDifficultyOption(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.bellOff,
-                    title: context.l10n.quiet_when_done,
-                    subtitle: context.l10n.quiet_when_done_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.quietWhenDone ? 1 : 0,
-                      onChanged: (i) =>
-                          SettingsActions.toggleQuietWhenDone(context, i == 1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(index: 8, child: SectionLabel(context.l10n.prefs_features)),
-          Entrance(
-            index: 9,
-            child: Card(
-              child: Column(
-                children: [
-                  SettingRow(
-                    icon: LucideIcons.timer,
-                    title: context.l10n.focus,
-                    subtitle: context.l10n.focus_enable_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.focusEnabled ? 1 : 0,
-                      onChanged: (i) => settings.setFocusEnabled(i == 1),
-                    ),
-                  ),
-                  if (settings.focusEnabled) ...[
-                    settingsDivider(context),
-                    PickerRow(
-                      icon: LucideIcons.target,
-                      title: context.l10n.focus_daily_goal,
-                      subtitle: context.l10n.focus_daily_goal_sub,
-                      value: settings.focusDailyGoal == 0
-                          ? context.l10n.off
-                          : context.l10n.minutes_short(
-                              '${settings.focusDailyGoal}',
-                            ),
-                      onTap: () async {
-                        final value = await showNumberKeypadDialog(
-                          context,
-                          title: context.l10n.focus_daily_goal,
-                          value: settings.focusDailyGoal.toDouble(),
-                          unit: context.l10n.unit_min_short,
-                          min: 0,
-                        );
-                        if (value != null) {
-                          settings.setFocusDailyGoal(value.round());
-                        }
-                      },
-                    ),
-                  ],
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.notebookPen,
-                    title: context.l10n.notes,
-                    subtitle: context.l10n.notes_enable_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.notesEnabled ? 1 : 0,
-                      onChanged: (i) => settings.setNotesEnabled(i == 1),
-                    ),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.listChecks,
-                    title: context.l10n.todos,
-                    subtitle: context.l10n.todos_enable_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.todosEnabled ? 1 : 0,
-                      onChanged: (i) => settings.setTodosEnabled(i == 1),
-                    ),
-                  ),
-                  if (settings.todosEnabled) ...[
-                    settingsDivider(context),
-                    PickerRow(
-                      icon: LucideIcons.stickyNote,
-                      title: context.l10n.todo_style,
-                      subtitle: context.l10n.todo_style_sub,
-                      value: SettingsActions.todoStyles(
-                        context,
-                      )[settings.todoPapers ? 1 : 0],
-                      onTap: () => SettingsActions.pickTodoStyle(context),
-                    ),
-                  ],
-                  settingsDivider(context),
-                  PickerRow(
-                    icon: LucideIcons.calendarClock,
-                    title: context.l10n.plan_day,
-                    subtitle: context.l10n.plan_day_sub,
-                    value: SettingsActions.planOptions(
-                      context,
-                    )[settings.planChoice],
-                    onTap: () => SettingsActions.pickPlan(context),
-                  ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.palmtree,
-                    title: context.l10n.gamification_beta,
-                    subtitle: context.l10n.island_enable_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.islandEnabled ? 1 : 0,
-                      onChanged: (i) => settings.setIslandEnabled(i == 1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Entrance(index: 10, child: SectionLabel(context.l10n.prefs_privacy)),
-          Entrance(
-            index: 11,
-            child: Card(
-              child: Column(
-                children: [
-                  SettingRow(
-                    icon: LucideIcons.fingerprint,
-                    title: context.l10n.app_lock,
-                    subtitle: context.l10n.app_lock_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.appLock ? 1 : 0,
-                      onChanged: (i) =>
-                          SettingsActions.toggleAppLock(context, i == 1),
-                    ),
-                  ),
-                  if (settings.appLock) ...[
                     settingsDivider(context),
                     NavRow(
-                      icon: LucideIcons.timer,
-                      title: context.l10n.app_lock_delay,
-                      subtitle: context.l10n.app_lock_delay_sub,
-                      value:
-                          SettingsActions.appLockDelayLabels(
-                            context,
-                          )[SettingsActions.appLockDelayIndex(
-                            settings.appLockDelay,
-                          )],
+                      icon: LucideIcons.moon,
+                      title: context.l10n.day_start,
+                      subtitle: context.l10n.day_start_sub,
+                      value: SettingsActions.dayStartLabels(
+                        context,
+                      )[settings.dayCutoff],
                       onTap: () => showOptionSheet(
                         context,
-                        title: context.l10n.app_lock_delay,
-                        options: SettingsActions.appLockDelayLabels(context),
-                        index: SettingsActions.appLockDelayIndex(
-                          settings.appLockDelay,
-                        ),
-                        onSelected: (i) => settings.setAppLockDelay(
-                          SettingsActions.appLockDelays[i],
+                        title: context.l10n.day_start,
+                        options: SettingsActions.dayStartLabels(context),
+                        index: settings.dayCutoff,
+                        onSelected: settings.setDayCutoff,
+                      ),
+                    ),
+                    settingsDivider(context),
+                    NavRow(
+                      icon: LucideIcons.sparkles,
+                      title: context.l10n.celebration,
+                      subtitle: context.l10n.celebration_sub,
+                      value: SettingsActions.celebrationLabels(
+                        context,
+                      )[settings.celebration.index],
+                      onTap: () => showOptionSheet(
+                        context,
+                        title: context.l10n.celebration,
+                        options: SettingsActions.celebrationLabels(context),
+                        index: settings.celebration.index,
+                        onSelected: settings.setCelebration,
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.volume2,
+                      title: context.l10n.check_sound,
+                      subtitle: context.l10n.check_sound_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.checkSound ? 1 : 0,
+                        onChanged: (i) => settings.setCheckSound(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    NavRow(
+                      icon: LucideIcons.quote,
+                      title: context.l10n.quotes,
+                      subtitle: context.l10n.quotes_sub,
+                      onTap: () => AppNavigator.push(const QuotesPage()),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Entrance(index: 2, child: SectionLabel(context.l10n.today)),
+            Entrance(
+              index: 3,
+              child: Card(
+                child: Column(
+                  children: [
+                    NavRow(
+                      icon: LucideIcons.house,
+                      title: context.l10n.start_view,
+                      subtitle: context.l10n.start_view_sub,
+                      value: SettingsActions.startViewLabels(
+                        context,
+                      )[settings.startView],
+                      onTap: () => showOptionSheet(
+                        context,
+                        title: context.l10n.start_view,
+                        options: SettingsActions.startViewLabels(context),
+                        index: settings.startView,
+                        onSelected: settings.setStartView,
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.arrowDownWideNarrow,
+                      title: context.l10n.sort_completed_last,
+                      subtitle: context.l10n.sort_completed_last_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.sortCompletedLast ? 1 : 0,
+                        onChanged: (i) => settings.setSortCompletedLast(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.calendarCheck,
+                      title: context.l10n.today_only,
+                      subtitle: context.l10n.today_only_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.todayOnly ? 1 : 0,
+                        onChanged: (i) => settings.setTodayOnly(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.listChecks,
+                      title: context.l10n.hide_done,
+                      subtitle: context.l10n.hide_done_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.hideDone ? 1 : 0,
+                        onChanged: (i) => settings.setHideDone(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.history,
+                      title: context.l10n.past_first,
+                      subtitle: context.l10n.past_first_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.pastFirst ? 1 : 0,
+                        onChanged: (i) => settings.setPastFirst(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.chartPie,
+                      title: context.l10n.today_progress_option,
+                      subtitle: context.l10n.today_progress_option_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.showTodayProgress ? 1 : 0,
+                        onChanged: (i) => settings.setShowTodayProgress(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.calendarRange,
+                      title: context.l10n.today_week_strip,
+                      subtitle: context.l10n.today_week_strip_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.todayWeekStrip ? 1 : 0,
+                        onChanged: (i) => settings.setTodayWeekStrip(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.moveHorizontal,
+                      title: context.l10n.swipe_cards,
+                      subtitle: context.l10n.swipe_cards_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.swipeCards ? 1 : 0,
+                        onChanged: (i) => settings.setSwipeCards(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.palmtree,
+                      title: context.l10n.vacation_all,
+                      subtitle: context.l10n.vacation_all_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.vacationAll ? 1 : 0,
+                        onChanged: (i) =>
+                            SettingsActions.setVacationAll(context, i == 1),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Entrance(index: 4, child: SectionLabel(context.l10n.prefs_cards)),
+            Entrance(
+              index: 5,
+              child: Card(
+                child: Column(
+                  children: [
+                    SettingRow(
+                      icon: LucideIcons.layoutGrid,
+                      title: context.l10n.card_activity,
+                      subtitle: context.l10n.card_activity_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.cardActivity ? 1 : 0,
+                        onChanged: (i) => settings.setCardActivity(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.layoutList,
+                      title: context.l10n.view_switcher,
+                      subtitle: settings.cardActivity
+                          ? context.l10n.view_switcher_sub
+                          : context.l10n.view_switcher_needs,
+                      enabled: settings.cardActivity,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.viewSwitcher ? 1 : 0,
+                        onChanged: (i) => settings.setViewSwitcher(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.route,
+                      title: context.l10n.heatmap_path,
+                      subtitle: context.l10n.heatmap_path_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.heatmapPath ? 1 : 0,
+                        onChanged: (i) => settings.setHeatmapPath(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.calendarRange,
+                      title: context.l10n.heatmap_rolling,
+                      subtitle: context.l10n.heatmap_rolling_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.heatmapRolling ? 1 : 0,
+                        onChanged: (i) => settings.setHeatmapRolling(i == 1),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Entrance(index: 6, child: SectionLabel(context.l10n.prefs_habits)),
+            Entrance(
+              index: 7,
+              child: Card(
+                child: Column(
+                  children: [
+                    SettingRow(
+                      icon: LucideIcons.activity,
+                      title: context.l10n.just_tracking_option,
+                      subtitle: context.l10n.just_tracking_option_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.trackingOption ? 1 : 0,
+                        onChanged: (i) => settings.setTrackingOption(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.mountain,
+                      title: context.l10n.difficulty_option,
+                      subtitle: context.l10n.difficulty_option_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.difficultyOption ? 1 : 0,
+                        onChanged: (i) => settings.setDifficultyOption(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.heartHandshake,
+                      title: context.l10n.second_chances,
+                      subtitle: context.l10n.second_chances_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.secondChances ? 1 : 0,
+                        onChanged: (i) =>
+                            SettingsActions.setSecondChances(context, i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.bellOff,
+                      title: context.l10n.quiet_when_done,
+                      subtitle: context.l10n.quiet_when_done_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.quietWhenDone ? 1 : 0,
+                        onChanged: (i) => SettingsActions.toggleQuietWhenDone(
+                          context,
+                          i == 1,
                         ),
                       ),
                     ),
-                    if (hasBiometricLock) settingsDivider(context),
-                    if (hasBiometricLock)
-                      NavRow(
-                        icon: LucideIcons.keyRound,
-                        title: context.l10n.app_lock_method,
-                        value: settings.appLockMode == 1
-                            ? context.l10n.pin_lock
-                            : context.l10n.app_lock_biometric,
-                        onTap: () => SettingsActions.chooseLockMethod(context),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.trophy,
+                      title: context.l10n.streak_alerts,
+                      subtitle: context.l10n.streak_alerts_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.streakAlerts ? 1 : 0,
+                        onChanged: (i) => settings.setStreakAlerts(i == 1),
                       ),
-                    if (settings.appLockMode == 1) ...[
-                      settingsDivider(context),
-                      NavRow(
-                        icon: LucideIcons.pencil,
-                        title: context.l10n.pin_change,
-                        subtitle: context.l10n.pin_lock_sub,
-                        onTap: SettingsActions.changePin,
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.shieldCheck,
+                      title: context.l10n.confirm_undo,
+                      subtitle: context.l10n.confirm_undo_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.confirmUndo ? 1 : 0,
+                        onChanged: (i) => settings.setConfirmUndo(i == 1),
                       ),
-                    ],
+                    ),
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Entrance(
+              index: 8,
+              child: SectionLabel(context.l10n.prefs_features),
+            ),
+            Entrance(
+              index: 9,
+              child: Card(
+                child: Column(
+                  children: [
+                    if (DeskIslandHost.supported) ...[
+                      SettingRow(
+                        icon: LucideIcons.panelTopOpen,
+                        title: context.l10n.desk_island,
+                        subtitle: context.l10n.desk_island_sub,
+                        trailing: Segmented(
+                          options: [context.l10n.off, context.l10n.on],
+                          index: settings.deskIsland ? 1 : 0,
+                          onChanged: (i) => settings.setDeskIsland(i == 1),
+                        ),
+                      ),
+                      settingsDivider(context),
+                      SettingRow(
+                        icon: LucideIcons.minimize2,
+                        title: context.l10n.tray_minimize,
+                        subtitle: context.l10n.tray_minimize_sub,
+                        trailing: Segmented(
+                          options: [context.l10n.off, context.l10n.on],
+                          index: settings.minimizeToTray ? 1 : 0,
+                          onChanged: (i) => settings.setMinimizeToTray(i == 1),
+                        ),
+                      ),
+                      settingsDivider(context),
+                      SettingRow(
+                        icon: LucideIcons.power,
+                        title: context.l10n.start_with_windows,
+                        subtitle: context.l10n.start_with_windows_sub,
+                        trailing: Segmented(
+                          options: [context.l10n.off, context.l10n.on],
+                          index: settings.startWithWindows ? 1 : 0,
+                          onChanged: (i) =>
+                              settings.setStartWithWindows(i == 1),
+                        ),
+                      ),
+                      settingsDivider(context),
+                    ],
+                    SettingRow(
+                      icon: LucideIcons.timer,
+                      title: context.l10n.focus,
+                      subtitle: context.l10n.focus_enable_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.focusEnabled ? 1 : 0,
+                        onChanged: (i) => settings.setFocusEnabled(i == 1),
+                      ),
+                    ),
+                    if (settings.focusEnabled) ...[
+                      settingsDivider(context),
+                      PickerRow(
+                        icon: LucideIcons.target,
+                        title: context.l10n.focus_daily_goal,
+                        subtitle: context.l10n.focus_daily_goal_sub,
+                        value: settings.focusDailyGoal == 0
+                            ? context.l10n.off
+                            : context.l10n.minutes_short(
+                                '${settings.focusDailyGoal}',
+                              ),
+                        onTap: () async {
+                          final value = await showNumberKeypadDialog(
+                            context,
+                            title: context.l10n.focus_daily_goal,
+                            value: settings.focusDailyGoal.toDouble(),
+                            unit: context.l10n.unit_min_short,
+                            min: 0,
+                          );
+                          if (value != null) {
+                            settings.setFocusDailyGoal(value.round());
+                          }
+                        },
+                      ),
+                    ],
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.notebookPen,
+                      title: context.l10n.notes,
+                      subtitle: context.l10n.notes_enable_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.notesEnabled ? 1 : 0,
+                        onChanged: (i) => settings.setNotesEnabled(i == 1),
+                      ),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.listChecks,
+                      title: context.l10n.todos,
+                      subtitle: context.l10n.todos_enable_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.todosEnabled ? 1 : 0,
+                        onChanged: (i) => settings.setTodosEnabled(i == 1),
+                      ),
+                    ),
+                    if (settings.todosEnabled) ...[
+                      settingsDivider(context),
+                      PickerRow(
+                        icon: LucideIcons.stickyNote,
+                        title: context.l10n.todo_style,
+                        subtitle: context.l10n.todo_style_sub,
+                        value: SettingsActions.todoStyles(
+                          context,
+                        )[settings.todoPapers ? 1 : 0],
+                        onTap: () => SettingsActions.pickTodoStyle(context),
+                      ),
+                      settingsDivider(context),
+                      SettingRow(
+                        icon: LucideIcons.wandSparkles,
+                        title: context.l10n.smart_titles,
+                        subtitle: context.l10n.smart_titles_sub,
+                        trailing: Segmented(
+                          options: [context.l10n.off, context.l10n.on],
+                          index: settings.smartTitles ? 1 : 0,
+                          onChanged: (i) => settings.setSmartTitles(i == 1),
+                        ),
+                      ),
+                    ],
+                    settingsDivider(context),
+                    PickerRow(
+                      icon: LucideIcons.calendarClock,
+                      title: context.l10n.plan_day,
+                      subtitle: context.l10n.plan_day_sub,
+                      value: SettingsActions.planOptions(
+                        context,
+                      )[settings.planChoice],
+                      onTap: () => SettingsActions.pickPlan(context),
+                    ),
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.sofa,
+                      title: context.l10n.gamification_beta,
+                      subtitle: context.l10n.island_enable_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.islandEnabled ? 1 : 0,
+                        onChanged: (i) => settings.setIslandEnabled(i == 1),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Entrance(
+              index: 10,
+              child: SectionLabel(context.l10n.prefs_privacy),
+            ),
+            Entrance(
+              index: 11,
+              child: Card(
+                child: Column(
+                  children: [
+                    SettingRow(
+                      icon: LucideIcons.fingerprint,
+                      title: context.l10n.app_lock,
+                      subtitle: context.l10n.app_lock_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.appLock ? 1 : 0,
+                        onChanged: (i) =>
+                            SettingsActions.toggleAppLock(context, i == 1),
+                      ),
+                    ),
+                    if (settings.appLock) ...[
+                      settingsDivider(context),
+                      NavRow(
+                        icon: LucideIcons.timer,
+                        title: context.l10n.app_lock_delay,
+                        subtitle: context.l10n.app_lock_delay_sub,
+                        value:
+                            SettingsActions.appLockDelayLabels(
+                              context,
+                            )[SettingsActions.appLockDelayIndex(
+                              settings.appLockDelay,
+                            )],
+                        onTap: () => showOptionSheet(
+                          context,
+                          title: context.l10n.app_lock_delay,
+                          options: SettingsActions.appLockDelayLabels(context),
+                          index: SettingsActions.appLockDelayIndex(
+                            settings.appLockDelay,
+                          ),
+                          onSelected: (i) => settings.setAppLockDelay(
+                            SettingsActions.appLockDelays[i],
+                          ),
+                        ),
+                      ),
+                      if (hasBiometricLock) settingsDivider(context),
+                      if (hasBiometricLock)
+                        NavRow(
+                          icon: LucideIcons.keyRound,
+                          title: context.l10n.app_lock_method,
+                          value: settings.appLockMode == 1
+                              ? context.l10n.pin_lock
+                              : context.l10n.app_lock_biometric,
+                          onTap: () =>
+                              SettingsActions.chooseLockMethod(context),
+                        ),
+                      if (settings.appLockMode == 1) ...[
+                        settingsDivider(context),
+                        NavRow(
+                          icon: LucideIcons.pencil,
+                          title: context.l10n.pin_change,
+                          subtitle: context.l10n.pin_lock_sub,
+                          onTap: SettingsActions.changePin,
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -881,7 +984,9 @@ class _ClassicDataPage extends StatelessWidget {
     return _ClassicSection(
       title: context.l10n.data,
       label: context.l10n.data_sub,
-      lead: ImportAppsCard(onTap: () => SettingsActions.importFromApp(context)),
+      lead: ImportAppsCard(
+        onTap: () => SettingsActions.importFromApp(context),
+      ),
       children: [
         NavRow(
           icon: LucideIcons.upload,
@@ -956,6 +1061,7 @@ class _ClassicSupportPage extends StatelessWidget {
     return _ClassicSection(
       title: context.l10n.support,
       label: context.l10n.support_sub,
+      after: const SupportThanks(),
       children: [
         NavRow(
           icon: LucideIcons.userPlus,

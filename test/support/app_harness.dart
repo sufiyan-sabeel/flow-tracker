@@ -19,7 +19,7 @@ import 'package:flow_tracker/features/habits/data/substep.dart';
 import 'package:flow_tracker/features/habits/state/categories_controller.dart';
 import 'package:flow_tracker/features/habits/state/habits_controller.dart';
 import 'package:flow_tracker/features/habits/state/notes_controller.dart';
-import 'package:flow_tracker/features/island/state/island_controller.dart';
+import 'package:flow_tracker/features/room/state/room_controller.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/todos/data/todo.dart';
 import 'package:flow_tracker/features/todos/state/todo_tags_controller.dart';
@@ -36,10 +36,7 @@ void useEmptyStore() {
   setUp(() async {
     _storeDir = await Directory.systemTemp.createTemp('streak_test');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          _pathProvider,
-          (call) async => _storeDir.path,
-        );
+        .setMockMethodCallHandler(_pathProvider, (call) async => _storeDir.path);
     forgetAppDataDir();
     await LocalStore.init();
   });
@@ -80,36 +77,38 @@ Habit testHabit({
   int durationMinutes = 0,
   bool focusOnly = false,
   List<Substep> substeps = const [],
-}) => Habit(
-  id: id,
-  name: name,
-  color: color,
-  order: order,
-  kind: kind,
-  perDayTarget: perDayTarget,
-  unitLabel: unitLabel,
-  category: category,
-  interval: interval,
-  scheduleWeekdays: scheduleWeekdays,
-  restDays: restDays,
-  startMinute: startMinute,
-  durationMinutes: durationMinutes,
-  focusOnly: focusOnly,
-  substeps: substeps,
-  createdAt: AppClock.now().subtract(Duration(days: daysOld)),
-  completions: {
-    for (final day in done)
-      day.dayKey: Completion(
-        date: day.dayKey,
-        hour: 9,
-        count: kind == HabitKind.quantitative ? perDayTarget : 1,
-      ),
-  },
-);
+}) =>
+    Habit(
+      id: id,
+      name: name,
+      color: color,
+      order: order,
+      kind: kind,
+      perDayTarget: perDayTarget,
+      unitLabel: unitLabel,
+      category: category,
+      interval: interval,
+      scheduleWeekdays: scheduleWeekdays,
+      restDays: restDays,
+      startMinute: startMinute,
+      durationMinutes: durationMinutes,
+      focusOnly: focusOnly,
+      substeps: substeps,
+      createdAt: AppClock.now().subtract(Duration(days: daysOld)),
+      completions: {
+        for (final day in done)
+          day.dayKey: Completion(
+            date: day.dayKey,
+            hour: 9,
+            count: kind == HabitKind.quantitative ? perDayTarget : 1,
+          ),
+      },
+    );
 
 List<DateTime> lastDays(int count) {
   final today = AppClock.now();
-  return List.generate(count, (i) => today.subtract(Duration(days: i)));
+  return List.generate(
+      count, (i) => DateTime(today.year, today.month, today.day - i, today.hour));
 }
 
 HabitNote testNote({
@@ -118,14 +117,15 @@ HabitNote testNote({
   required DateTime day,
   required String text,
   NoteType type = NoteType.note,
-}) => HabitNote(
-  id: id,
-  habitId: habitId,
-  date: day.dayKey,
-  type: type,
-  text: text,
-  createdAt: day,
-);
+}) =>
+    HabitNote(
+      id: id,
+      habitId: habitId,
+      date: day.dayKey,
+      type: type,
+      text: text,
+      createdAt: day,
+    );
 
 Future<void> seedNotes(WidgetTester tester, List<HabitNote> notes) =>
     tester.runAsync(() async {
@@ -142,16 +142,17 @@ Todo testTodo({
   TodoPriority priority = TodoPriority.none,
   bool done = false,
   DateTime? createdAt,
-}) => Todo(
-  id: id,
-  text: text,
-  done: done,
-  date: due?.dayKey ?? '',
-  minutes: minutes,
-  priority: priority,
-  createdAt: createdAt ?? AppClock.now(),
-  doneAt: done ? (createdAt ?? AppClock.now()) : null,
-);
+}) =>
+    Todo(
+      id: id,
+      text: text,
+      done: done,
+      date: due?.dayKey ?? '',
+      minutes: minutes,
+      priority: priority,
+      createdAt: createdAt ?? AppClock.now(),
+      doneAt: done ? (createdAt ?? AppClock.now()) : null,
+    );
 
 Future<void> seedTodos(WidgetTester tester, List<Todo> todos) =>
     tester.runAsync(() async {
@@ -196,7 +197,7 @@ Future<void> pumpScreen(
         ChangeNotifierProvider(create: (_) => TodosController()),
         ChangeNotifierProvider(create: (_) => TodoTagsController()),
         ChangeNotifierProvider(create: (_) => FocusController()),
-        ChangeNotifierProvider(create: (_) => IslandController()),
+        ChangeNotifierProvider(create: (_) => RoomController()),
         ChangeNotifierProvider(create: (_) => HabitsController()),
       ],
       child: MaterialApp(

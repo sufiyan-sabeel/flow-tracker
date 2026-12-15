@@ -19,7 +19,7 @@ import 'package:flow_tracker/core/minimal/minimal_type.dart';
 
 const _kGitHubUrl = 'https://github.com/sufiyan-sabeel/flow-tracker';
 const _kProfileUrl = 'https://github.com/sufiyan-sabeel';
-const _kIssuesUrl = 'https://github.com/sufiyan-sabeel/flow-tracker/issues';
+const _kCoffeeUrl = 'https://ko-fi.com/inlitx';
 const _base = Duration(milliseconds: 340);
 
 class AboutPage extends StatefulWidget {
@@ -60,50 +60,50 @@ class _AboutPageState extends State<AboutPage> {
 
     final nameStyle = switch (style) {
       2 => ExpressType.display.at(
-        48,
-        height: 1,
-        spacing: -0.6,
-        color: scheme.onSurface,
-      ),
+          48,
+          height: 1,
+          spacing: -0.6,
+          color: scheme.onSurface,
+        ),
       1 => MinimalType.display(46, color: scheme.onSurface, height: 1),
       _ => TextStyle(
-        fontFamily: AppTheme.classicFont,
-        fontSize: 46,
-        fontWeight: FontWeight.w800,
-        height: 1.0,
-        letterSpacing: -1,
-        color: scheme.onSurface,
-      ),
+          fontFamily: AppTheme.classicFont,
+          fontSize: 46,
+          fontWeight: FontWeight.w800,
+          height: 1.0,
+          letterSpacing: -1,
+          color: scheme.onSurface,
+        ),
     };
 
     final subtitleStyle = switch (style) {
       2 => ExpressType.headline.at(18, height: 1.35, weight: 700, color: muted),
       1 => MinimalType.body(18, height: 1.35, color: muted, weight: 500),
       _ => TextStyle(
-        fontFamily: AppTheme.classicFont,
-        fontWeight: FontWeight.w500,
-        fontSize: 18,
-        height: 1.3,
-        color: muted,
-      ),
+          fontFamily: AppTheme.classicFont,
+          fontWeight: FontWeight.w500,
+          fontSize: 18,
+          height: 1.3,
+          color: muted,
+        ),
     };
 
     final storyStyle = switch (style) {
       2 => ExpressType.body.at(
-        15,
-        height: 1.7,
-        color: scheme.onSurface.withValues(alpha: 0.85),
-      ),
+          15,
+          height: 1.7,
+          color: scheme.onSurface.withValues(alpha: 0.85),
+        ),
       1 => MinimalType.body(
-        15,
-        height: 1.7,
-        color: scheme.onSurface.withValues(alpha: 0.85),
-      ),
+          15,
+          height: 1.7,
+          color: scheme.onSurface.withValues(alpha: 0.85),
+        ),
       _ => TextStyle(
-        fontSize: 15,
-        height: 1.7,
-        color: scheme.onSurface.withValues(alpha: 0.85),
-      ),
+          fontSize: 15,
+          height: 1.7,
+          color: scheme.onSurface.withValues(alpha: 0.85),
+        ),
     };
 
     return Scaffold(
@@ -156,7 +156,7 @@ class _AboutPageState extends State<AboutPage> {
             index: 1,
             delay: _base,
             child: Typewriter(
-              text: 'Flow-tracker',
+              text: 'Streak',
               duration: const Duration(milliseconds: 640),
               delay: const Duration(milliseconds: 120),
               style: nameStyle,
@@ -200,9 +200,9 @@ class _AboutPageState extends State<AboutPage> {
                 const SizedBox(width: Express.groupGap),
                 Expanded(
                   child: _LinkButton(
-                    icon: LucideIcons.bug,
-                    label: context.l10n.report_issue,
-                    onTap: () => _open(_kIssuesUrl),
+                    icon: LucideIcons.coffee,
+                    label: context.l10n.buy_coffee,
+                    onTap: () => _open(_kCoffeeUrl),
                   ),
                 ),
               ],

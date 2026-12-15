@@ -30,6 +30,7 @@ class AppEmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(
+
           horizontal: compact ? 8 : 40,
           vertical: compact ? 28 : 40,
         ),
@@ -37,6 +38,7 @@ class AppEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+
             if (style == 2)
               ExpressBlob(
                 size: haloSize,
@@ -53,7 +55,9 @@ class AppEmptyState extends StatelessWidget {
                   borderRadius: style == 1
                       ? BorderRadius.circular(haloSize / 3.2)
                       : null,
-                  color: style == 1 ? scheme.surfaceContainer : null,
+                  color: style == 1
+                      ? scheme.surfaceContainer
+                      : null,
                   gradient: style == 1
                       ? null
                       : RadialGradient(

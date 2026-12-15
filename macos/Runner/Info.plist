@@ -22,6 +22,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Streak saves the cards and photos you export to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Streak reads photos you pick for your notes, habit covers and profile.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

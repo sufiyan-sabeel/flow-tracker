@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flow_tracker/core/database/data_location.dart';
 
-const appDataFolder = 'Flow-tracker';
+const appDataFolder = 'Streak';
 
 bool get isMobile => Platform.isAndroid || Platform.isIOS;
 
@@ -33,9 +33,9 @@ String _plain(String path) =>
     path.replaceAll(r'\', '/').replaceAll(RegExp(r'/+$'), '').toLowerCase();
 
 Future<Directory> appDataDir() => _dataDir ??= _resolveDataDir().then((dir) {
-  _dataPath = dir.path;
-  return dir;
-});
+      _dataPath = dir.path;
+      return dir;
+    });
 
 @visibleForTesting
 void forgetAppDataDir() => _dataDir = null;
@@ -47,7 +47,7 @@ Future<Directory> _resolveDataDir() async {
   final support = await getApplicationSupportDirectory().timeout(wait);
   final chosen = await DataLocation.resolve(support);
   if (chosen != null) return chosen;
-  if (Platform.isLinux) return support;
+  if (Platform.isLinux || Platform.isMacOS) return support;
 
   final fallback = File('${support.path}/.documents-unavailable');
   final used = File('${support.path}/.documents-used');

@@ -1,14 +1,15 @@
+import 'dart:ui' show PointMode;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flow_tracker/app/theme/app_font.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/app/theme/app_theme.dart';
 
 TextStyle statNumber(BuildContext context, double size, {Color? color}) =>
     TextStyle(
-      fontFamily: AppTheme.isClassic(context)
-          ? AppTheme.classicFont
-          : 'Figtree',
+      fontFamily: AppFont.of(AppTheme.isClassic(context) ? AppTheme.classicFont : 'Figtree'),
       fontSize: size,
       fontWeight: FontWeight.w900,
       height: 1,
@@ -18,10 +19,10 @@ TextStyle statNumber(BuildContext context, double size, {Color? color}) =>
     );
 
 TextStyle statLabel(BuildContext context) => TextStyle(
-  fontSize: 11,
-  fontWeight: FontWeight.w600,
-  color: context.tokens.muted,
-);
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      color: context.tokens.muted,
+    );
 
 class AnimatedStatNumber extends StatelessWidget {
   const AnimatedStatNumber({super.key, required this.value, this.style});
@@ -76,6 +77,10 @@ class _StatRevealState extends State<StatReveal>
     vsync: this,
     duration: const Duration(milliseconds: 520),
   );
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
 
   ScrollPosition? _position;
   bool _shown = false;
@@ -92,6 +97,7 @@ class _StatRevealState extends State<StatReveal>
   @override
   void dispose() {
     _position?.removeListener(_check);
+    _curve.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -110,19 +116,16 @@ class _StatRevealState extends State<StatReveal>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(_controller.value);
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * 22),
-            child: child,
-          ),
-        );
-      },
-      child: KeyedSubtree(key: ValueKey(_shown), child: widget.child),
+    return FadeTransition(
+      opacity: _curve,
+      child: AnimatedBuilder(
+        animation: _curve,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, (1 - _curve.value) * 22),
+          child: child,
+        ),
+        child: KeyedSubtree(key: ValueKey(_shown), child: widget.child),
+      ),
     );
   }
 }
@@ -138,10 +141,12 @@ class DotField extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: CustomPaint(
-            painter: _DotFieldPainter(
-              color: context.tokens.muted.withValues(alpha: 0.22),
-              spacing: spacing,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _DotFieldPainter(
+                color: context.tokens.muted.withValues(alpha: 0.22),
+                spacing: spacing,
+              ),
             ),
           ),
         ),
@@ -159,12 +164,15 @@ class _DotFieldPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    for (var y = spacing / 2; y < size.height; y += spacing) {
-      for (var x = spacing / 2; x < size.width; x += spacing) {
-        canvas.drawCircle(Offset(x, y), 0.9, paint);
-      }
-    }
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    final points = <Offset>[
+      for (var y = spacing / 2; y < size.height; y += spacing)
+        for (var x = spacing / 2; x < size.width; x += spacing) Offset(x, y),
+    ];
+    canvas.drawPoints(PointMode.points, points, paint);
   }
 
   @override
@@ -235,11 +243,11 @@ class _StatHeader extends StatelessWidget {
     final direction = Directionality.of(context);
     final base = DefaultTextStyle.of(context).style;
     TextStyle style(double size) => TextStyle(
-      fontSize: size,
-      height: 1.25,
-      fontWeight: FontWeight.w800,
-      color: textColor,
-    );
+          fontSize: size,
+          height: 1.25,
+          fontWeight: FontWeight.w800,
+          color: textColor,
+        );
     bool fits(double size, double width) {
       final painter = TextPainter(
         text: TextSpan(text: title, style: base.merge(style(size))),
@@ -388,12 +396,19 @@ class MiniStat extends StatelessWidget {
                 const SizedBox(height: 10),
                 _StatValue(value: value, unit: unit),
                 const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: statLabel(context),
-                ),
+                if (label.trim().contains(' '))
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: statLabel(context),
+                  )
+                else
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(label, maxLines: 1, style: statLabel(context)),
+                  ),
               ],
             ),
     );
@@ -410,7 +425,11 @@ class _StatValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final unit = this.unit;
     if (unit == null || unit.isEmpty) {
-      return AnimatedStatNumber(value: value, style: statNumber(context, 22));
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: AnimatedStatNumber(value: value, style: statNumber(context, 22)),
+      );
     }
     return FittedBox(
       fit: BoxFit.scaleDown,

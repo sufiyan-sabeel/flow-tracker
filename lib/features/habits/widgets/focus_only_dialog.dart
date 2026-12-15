@@ -7,9 +7,10 @@ import 'package:flow_tracker/core/routing/app_navigator.dart';
 import 'package:flow_tracker/core/utils/app_snackbar.dart';
 import 'package:flow_tracker/core/widgets/app_confirm_dialog.dart';
 import 'package:flow_tracker/features/focus/pages/focus_page.dart';
-import 'package:flow_tracker/features/focus/state/focus_controller.dart';
+import 'package:flow_tracker/features/focus/widgets/focus_pill.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/features/habits/pages/habit_details_page.dart';
+import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/todos/data/todo.dart';
 
 Future<bool> allowManualCheck(
@@ -17,9 +18,7 @@ Future<bool> allowManualCheck(
   required Habit habit,
   required DateTime date,
 }) async {
-  if (habit.needsFocusSession &&
-      !habit.isTimeAmount &&
-      habit.isCompletedOn(date)) {
+  if (habit.needsFocusSession && !habit.isTimeAmount && habit.isCompletedOn(date)) {
     final cleared = await showAppConfirmDialog(
       context,
       title: context.l10n.focus_only_clear_title,
@@ -33,6 +32,10 @@ Future<bool> allowManualCheck(
       icon: LucideIcons.timer,
     );
     return cleared == true;
+  }
+
+  if (habit.kind == HabitKind.positive && habit.isCompletedOn(date)) {
+    return confirmUndo(context, habit.name);
   }
 
   if (!habit.blocksManualCheck(date)) return true;
@@ -52,17 +55,28 @@ Future<bool> allowManualCheck(
   );
   if (confirmed != true || !context.mounted) return false;
 
-  AppNavigator.push(
-    context.read<FocusController>().isActive
-        ? const FocusPage()
-        : FocusPage(
-            startHabitId: habit.id,
-            startMinutes: habit.focusMinutes,
-            breakMinutes: habit.focusBreakMinutes,
-          ),
-    name: FocusPage.routeName,
+  await pushFocus(
+    context,
+    FocusPage(
+      startHabitId: habit.id,
+      startMinutes: habit.focusMinutes,
+      breakMinutes: habit.focusBreakMinutes,
+    ),
   );
   return false;
+}
+
+Future<bool> confirmUndo(BuildContext context, String name) async {
+  if (!context.read<SettingsController>().confirmUndo) return true;
+  final undone = await showAppConfirmDialog(
+    context,
+    title: context.l10n.confirm_undo_title,
+    message: context.l10n.confirm_undo_body(name),
+    confirmLabel: context.l10n.undo,
+    icon: LucideIcons.undo2,
+    danger: false,
+  );
+  return undone == true;
 }
 
 Future<bool> allowManualTodo(BuildContext context, Todo todo) async {
@@ -80,15 +94,13 @@ Future<bool> allowManualTodo(BuildContext context, Todo todo) async {
   );
   if (confirmed != true || !context.mounted) return false;
 
-  AppNavigator.push(
-    context.read<FocusController>().isActive
-        ? const FocusPage()
-        : FocusPage(
-            startMinutes: todo.estimate,
-            startLabel: todo.title,
-            startTodoId: todo.id,
-          ),
-    name: FocusPage.routeName,
+  await pushFocus(
+    context,
+    FocusPage(
+      startMinutes: todo.estimate,
+      startLabel: todo.title,
+      startTodoId: todo.id,
+    ),
   );
   return false;
 }

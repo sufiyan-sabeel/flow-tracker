@@ -86,7 +86,12 @@ class ValueBars extends StatelessWidget {
     final goal = this.goal;
     final maxV = values.isEmpty ? 0.0 : values.reduce((a, b) => a > b ? a : b);
     final ceiling = goal == null || goal < maxV ? maxV : goal;
-    final scale = axisScale(ceiling, lines: 3, headroom: 0.12);
+    final scale = axisScale(
+      ceiling,
+      lines: 3,
+      headroom: 0.12,
+      whole: axisFormat == null && values.every((v) => v == v.roundToDouble()),
+    );
     final maxY = scale.maxY;
 
     return SizedBox(
@@ -157,12 +162,10 @@ class ValueBars extends StatelessWidget {
               top: scale.top,
               format: axisFormat ?? tooltip,
             ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
+            rightTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -200,9 +203,8 @@ class ValueBars extends StatelessWidget {
                     backDrawRodData: BackgroundBarChartRodData(
                       show: true,
                       toY: maxY,
-                      color: context.colors.surfaceContainerHighest.withValues(
-                        alpha: 0.22,
-                      ),
+                      color: context.colors.surfaceContainerHighest
+                          .withValues(alpha: 0.22),
                     ),
                   ),
                 ],
@@ -282,10 +284,8 @@ class _HabitRankingState extends State<HabitRanking>
                           alignment: Alignment.centerLeft,
                           child: Container(
                             height: 10,
-                            width: (box.maxWidth * share * t).clamp(
-                              4,
-                              box.maxWidth,
-                            ),
+                            width: (box.maxWidth * share * t)
+                                .clamp(4, box.maxWidth),
                             decoration: BoxDecoration(
                               color: entries[i].color,
                               borderRadius: BorderRadius.circular(5),

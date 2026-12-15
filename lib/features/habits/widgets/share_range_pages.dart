@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/i18n/date_labels.dart';
+import 'package:flow_tracker/features/habits/widgets/day_marks.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
 import 'package:flow_tracker/core/icons/habit_glyph.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
@@ -72,6 +73,7 @@ class SharePanelHeader extends StatelessWidget {
 
 Color shareDayFill(Habit habit, DateTime date, Color accent) {
   if (date.isAfter(AppClock.now())) return Colors.transparent;
+  if (dayMarkOf(habit, date) case final mark?) return mark.fill.withValues(alpha: 0.8);
   if (habit.isNeutralOn(date)) return const Color(0xFF3F6CA8);
   if (habit.isRelapseOn(date)) return const Color(0xFF9E3B3B);
   return habit.isCompletedOn(date) ? accent : Colors.transparent;
@@ -128,55 +130,45 @@ class ShareMonthPage extends StatelessWidget {
                       child: Row(
                         children: [
                           for (var d = 0; d < 7; d++)
-                            Builder(
-                              builder: (_) {
-                                final date = first.add(
-                                  Duration(days: w * 7 + d),
-                                );
-                                final inMonth =
-                                    date.month == month.month &&
-                                    date.year == month.year;
-                                final fill = inMonth
-                                    ? shareDayFill(habit, date, accent)
-                                    : Colors.transparent;
-                                final filled = fill != Colors.transparent;
-                                return SizedBox(
-                                  width: column,
-                                  child: Center(
-                                    child: Container(
-                                      width: side,
-                                      height: side,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: fill,
-                                        borderRadius: BorderRadius.circular(
-                                          side * 0.3,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        inMonth ? '${date.day}' : '',
-                                        style: TextStyle(
-                                          fontSize: (side * 0.44).clamp(
-                                            8.0,
-                                            16.0,
-                                          ),
-                                          fontWeight: filled
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: filled
-                                              ? (fill.computeLuminance() > 0.6
-                                                    ? Colors.black
-                                                    : Colors.white)
-                                              : Colors.white.withValues(
-                                                  alpha: 0.4,
-                                                ),
-                                        ),
+                            Builder(builder: (_) {
+                              final date = first.add(Duration(days: w * 7 + d));
+                              final inMonth = date.month == month.month &&
+                                  date.year == month.year;
+                              final fill = inMonth
+                                  ? shareDayFill(habit, date, accent)
+                                  : Colors.transparent;
+                              final filled = fill != Colors.transparent;
+                              return SizedBox(
+                                width: column,
+                                child: Center(
+                                  child: Container(
+                                    width: side,
+                                    height: side,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: fill,
+                                      borderRadius:
+                                          BorderRadius.circular(side * 0.3),
+                                    ),
+                                    child: Text(
+                                      inMonth ? '${date.day}' : '',
+                                      style: TextStyle(
+                                        fontSize: (side * 0.44).clamp(8.0, 16.0),
+                                        fontWeight: filled
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: filled
+                                            ? (fill.computeLuminance() > 0.6
+                                                ? Colors.black
+                                                : Colors.white)
+                                            : Colors.white
+                                                .withValues(alpha: 0.4),
                                       ),
                                     ),
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              );
+                            }),
                         ],
                       ),
                     ),
@@ -222,8 +214,7 @@ class ShareWeekPage extends StatelessWidget {
       children: [
         SharePanelHeader(
           habit: habit,
-          title:
-              '${start.day} – ${end.day} '
+          title: '${start.day} – ${end.day} '
               '${DateFormat.MMM(locale).format(end)}',
           subtitle: '${end.year}',
           width: width,
@@ -233,9 +224,8 @@ class ShareWeekPage extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               final column = box.maxWidth / 7;
-              final side = (column * 0.8)
-                  .clamp(0.0, box.maxHeight * 0.62)
-                  .toDouble();
+              final side =
+                  (column * 0.8).clamp(0.0, box.maxHeight * 0.62).toDouble();
 
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -255,38 +245,35 @@ class ShareWeekPage extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: side * 0.24),
-                          Builder(
-                            builder: (_) {
-                              final date = start.add(Duration(days: i));
-                              final fill = shareDayFill(habit, date, accent);
-                              final filled = fill != Colors.transparent;
-                              return Container(
-                                width: side,
-                                height: side,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
+                          Builder(builder: (_) {
+                            final date = start.add(Duration(days: i));
+                            final fill = shareDayFill(habit, date, accent);
+                            final filled = fill != Colors.transparent;
+                            return Container(
+                              width: side,
+                              height: side,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: filled
+                                    ? fill
+                                    : Colors.white.withValues(alpha: 0.07),
+                                borderRadius:
+                                    BorderRadius.circular(side * 0.3),
+                              ),
+                              child: Text(
+                                '${date.day}',
+                                style: TextStyle(
+                                  fontSize: side * 0.36,
+                                  fontWeight: FontWeight.w700,
                                   color: filled
-                                      ? fill
-                                      : Colors.white.withValues(alpha: 0.07),
-                                  borderRadius: BorderRadius.circular(
-                                    side * 0.3,
-                                  ),
+                                      ? (fill.computeLuminance() > 0.6
+                                          ? Colors.black
+                                          : Colors.white)
+                                      : Colors.white.withValues(alpha: 0.45),
                                 ),
-                                child: Text(
-                                  '${date.day}',
-                                  style: TextStyle(
-                                    fontSize: side * 0.36,
-                                    fontWeight: FontWeight.w700,
-                                    color: filled
-                                        ? (fill.computeLuminance() > 0.6
-                                              ? Colors.black
-                                              : Colors.white)
-                                        : Colors.white.withValues(alpha: 0.45),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                              ),
+                            );
+                          }),
                         ],
                       ),
                     ),
@@ -388,34 +375,24 @@ class ShareYearPage extends StatelessWidget {
                                   padding: EdgeInsets.only(
                                     bottom: r == 6 ? 0 : gap,
                                   ),
-                                  child: Builder(
-                                    builder: (_) {
-                                      final date = anchor.subtract(
-                                        Duration(
-                                          days: 7 * (columns - 1 - c) - r,
-                                        ),
-                                      );
-                                      final fill = shareDayFill(
-                                        habit,
-                                        date,
-                                        accent,
-                                      );
-                                      return Container(
-                                        width: cell,
-                                        height: cell,
-                                        decoration: BoxDecoration(
-                                          color: fill == Colors.transparent
-                                              ? Colors.white.withValues(
-                                                  alpha: 0.06,
-                                                )
-                                              : fill,
-                                          borderRadius: BorderRadius.circular(
-                                            cell * 0.32,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
+                                  child: Builder(builder: (_) {
+                                    final date = anchor.subtract(
+                                      Duration(days: 7 * (columns - 1 - c) - r),
+                                    );
+                                    final fill = shareDayFill(habit, date, accent);
+                                    return Container(
+                                      width: cell,
+                                      height: cell,
+                                      decoration: BoxDecoration(
+                                        color: fill == Colors.transparent
+                                            ? Colors.white
+                                                .withValues(alpha: 0.06)
+                                            : fill,
+                                        borderRadius:
+                                            BorderRadius.circular(cell * 0.32),
+                                      ),
+                                    );
+                                  }),
                                 ),
                             ],
                           ),

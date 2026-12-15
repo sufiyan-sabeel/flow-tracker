@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/features/habits/pages/home_page.dart';
 import 'package:flow_tracker/features/habits/widgets/today_week_strip.dart';
@@ -12,13 +13,9 @@ void main() {
   final today = AppClock.today();
 
   Future<void> seed(WidgetTester tester) => seedHabits(tester, [
-    testHabit(
-      id: 'a',
-      name: 'Read',
-      done: [today.subtract(const Duration(days: 1))],
-    ),
-    testHabit(id: 'b', name: 'Stretch'),
-  ]);
+        testHabit(id: 'a', name: 'Read', done: [today.subtract(const Duration(days: 1))]),
+        testHabit(id: 'b', name: 'Stretch'),
+      ]);
 
   testWidgets('the week strip is off until it is turned on', (tester) async {
     await seed(tester);
@@ -26,9 +23,8 @@ void main() {
     expect(find.byType(TodayWeekStrip), findsNothing);
   });
 
-  testWidgets('it shows the seven days of the week with today first-class', (
-    tester,
-  ) async {
+  testWidgets('it shows the seven days of the week with today first-class',
+      (tester) async {
     await seed(tester);
     await pumpScreen(
       tester,
@@ -49,9 +45,8 @@ void main() {
     }
   });
 
-  testWidgets('tapping today lists its habits and checking one counts it', (
-    tester,
-  ) async {
+  testWidgets('tapping today lists its habits and checking one counts it',
+      (tester) async {
     await seed(tester);
     await pumpScreen(
       tester,
@@ -127,5 +122,25 @@ void main() {
         .toList();
     expect(texts.contains('${first.day}'), isTrue);
     expect(first.weekday, DateTime.sunday);
+  });
+
+  testWidgets('a finished day keeps its number', (tester) async {
+    await seedHabits(tester, [
+      testHabit(id: 'a', name: 'Read', done: [today]),
+    ]);
+    await pumpScreen(
+      tester,
+      const HomePage(),
+      settings: {'todayWeekStrip': true, 'weekStart': 1},
+    );
+    final strip = find.byType(TodayWeekStrip);
+    expect(
+      find.descendant(of: strip, matching: find.text('${today.day}')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: strip, matching: find.byIcon(LucideIcons.check)),
+      findsNothing,
+    );
   });
 }

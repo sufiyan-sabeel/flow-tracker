@@ -11,6 +11,7 @@ import 'package:flow_tracker/core/icons/habit_icons.dart';
 import 'package:flow_tracker/core/utils/app_dirs.dart';
 import 'package:flow_tracker/features/focus/data/focus_session.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
+import 'package:flow_tracker/features/statistics/data/habit_stats.dart';
 import 'package:flow_tracker/l10n/app_localizations.dart';
 import 'package:flow_tracker/services/widget_icon_service.dart';
 
@@ -77,6 +78,7 @@ class HomeWidgetService {
           'label_month': l10n.month,
           'todos_open': l10n.widget_todos_open('{count}'),
           'todos_empty': l10n.widget_todos_empty,
+          'todo_new': l10n.todo_new,
           'best_streak': l10n.widget_best_streak('{streak}'),
           'label_week': l10n.week,
           'label_best': l10n.best,
@@ -97,6 +99,8 @@ class HomeWidgetService {
           'cfg_todos_all': l10n.widget_cfg_todos_all,
           'cfg_todos_hint': l10n.widget_cfg_todos_hint,
           'cfg_show_art': l10n.widget_cfg_show_art,
+          'cfg_blur': l10n.widget_cfg_blur,
+          'cfg_blur_sub': l10n.widget_cfg_blur_sub,
           'cfg_show_header': l10n.widget_cfg_show_header,
           'cfg_show_icons': l10n.widget_cfg_show_icons,
           'cfg_show_cards': l10n.widget_cfg_show_cards,
@@ -104,7 +108,7 @@ class HomeWidgetService {
           'cfg_buttons': l10n.widget_cfg_buttons,
           'cfg_buttons_round': l10n.widget_cfg_buttons_round,
           'cfg_buttons_square': l10n.widget_cfg_buttons_square,
-          'cfg_buttons_flower': l10n.widget_cfg_buttons_flower,
+          'cfg_buttons_flame': l10n.check_flame,
           'cfg_tick': l10n.widget_cfg_tick,
           'cfg_tick_hint': l10n.widget_cfg_tick_hint,
           'cfg_hide_done': l10n.widget_cfg_hide_done,
@@ -113,6 +117,10 @@ class HomeWidgetService {
           'cfg_compact': l10n.widget_cfg_compact,
           'cfg_compact_hint': l10n.widget_cfg_compact_hint,
           'cfg_compact_todos_hint': l10n.widget_cfg_compact_todos_hint,
+          'cfg_todos_date': l10n.widget_cfg_todos_date,
+          'cfg_todos_card': l10n.widget_cfg_todos_card,
+          'cfg_arrows': l10n.widget_cfg_arrows,
+          'cfg_arrows_hint': l10n.widget_cfg_arrows_hint,
           'cfg_today_band': l10n.widget_cfg_today_band,
           'cfg_habit_colors': l10n.widget_cfg_habit_colors,
           'cfg_habit_colors_hint': l10n.widget_cfg_habit_colors_hint,
@@ -225,6 +233,13 @@ class HomeWidgetService {
       habits.values.where((habit) => !habit.isArchived).toList()
         ..sort((a, b) => a.order.compareTo(b.order));
 
+  @visibleForTesting
+  static bool scheduledOn(Habit habit, DateTime day) {
+    if (habit.isPausedOn(day) || !habit.isScheduledOn(day)) return false;
+    return !day.atMidnight.isBefore(habit.createdAt.atMidnight) ||
+        habit.isCompletedOn(day);
+  }
+
   static Map<String, List<int>> _focusTotals(DateTime now, int weekStart) {
     final today = now.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
     final todayIndex = today.epochDay;
@@ -291,6 +306,7 @@ class HomeWidgetService {
         'cover': habit.coverPath,
         'completions': window.map(habit.isCompletedOn).toList(),
         'kind': habit.kind.index,
+        if (habit.isScale) 'scale': true,
         'focusOnly': habit.needsFocusSession,
         'streak': habit.currentStreak,
         'best': habit.longestStreak,
@@ -301,11 +317,20 @@ class HomeWidgetService {
         'anyAmount': habit.acceptsAnyAmount,
         'atMost': habit.capsAmount,
         'incrementAmount': habit.incrementAmount,
+        if (habit.hasSubsteps) ...{
+          'steps': [
+            for (final step in habit.substeps) [step.id, step.title],
+          ],
+          'stepsDone': [...?habit.completions[today.dayKey]?.steps],
+          'stepsNeeded': habit.anySteps
+              ? habit.stepsNeeded.clamp(1, habit.substeps.length)
+              : habit.substeps.length,
+        },
         'counts': window
             .map((d) => habit.completions[d.dayKey]?.count ?? 0.0)
             .toList(),
         'scheduled': window
-            .map((d) => !habit.isPausedOn(d) && habit.isScheduledOn(d))
+            .map((d) => scheduledOn(habit, d))
             .toList(),
         'heatmap': _levelsOf(habit, today),
         'earlier': {
@@ -314,7 +339,7 @@ class HomeWidgetService {
               .map((d) => habit.completions[d.dayKey]?.count ?? 0.0)
               .toList(),
           'scheduled': earlier
-              .map((d) => !habit.isPausedOn(d) && habit.isScheduledOn(d))
+              .map((d) => scheduledOn(habit, d))
               .toList(),
         },
       };
@@ -322,11 +347,11 @@ class HomeWidgetService {
 
     final narrow = _narrowWeekdays();
     Map<String, Object> dayOf(DateTime date) => {
-      'key': date.dayKey,
-      'label': narrow[date.weekday % 7],
-      'short': _dateLabel('ccc', date),
-      'isToday': date.dayKey == today.dayKey,
-    };
+          'key': date.dayKey,
+          'label': narrow[date.weekday % 7],
+          'short': _dateLabel('ccc', date),
+          'isToday': date.dayKey == today.dayKey,
+        };
     final days = window.map(dayOf).toList();
 
     final counted = listed.where((h) => !h.tracking).toList();
@@ -370,9 +395,11 @@ class HomeWidgetService {
         'ratio': weight == 0
             ? 0.0
             : finished.fold<int>(0, (sum, h) => sum + h.difficultyWeight) /
-                  weight,
+                weight,
         'total': due.length,
         'bestStreak': bestStreak,
+        'perfectStreak':
+            HabitStats.perfectStreakOf(counted, AppClock.today()).current,
         'weekDone': weekDone,
       },
       'timestamp': DateTime.now().millisecondsSinceEpoch,
@@ -397,11 +424,13 @@ class HomeWidgetService {
 
   static List<int> _heatmapLevels(Iterable<Habit> habits, DateTime today) {
     final midnight = today.atMidnight;
-    final tracked = habits.where((h) => h.kind != HabitKind.negative).toList();
+    final tracked =
+        habits.where((h) => h.kind != HabitKind.negative).toList();
 
     return _heatmapDays(midnight).map((day) {
       if (day.isAfter(midnight)) return -1;
-      final active = tracked.where((h) => !day.isBefore(h.startedAt)).toList();
+      final active =
+          tracked.where((h) => !day.isBefore(h.startedAt)).toList();
       if (active.isEmpty) return 0;
       final done = active.where((h) => h.isCompletedOn(day)).length;
       if (done == 0) return 0;

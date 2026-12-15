@@ -42,6 +42,9 @@ class ReminderSchedule {
   static int todoNotificationId(String todoId) =>
       todoIdBase + todoId.hashCode.abs() % 100000000;
 
+  static int todoEarlyId(String todoId) =>
+      todoNotificationId(todoId) + 100000000;
+
   static DateTime? todoFireAt({
     required DateTime now,
     required bool done,
@@ -81,13 +84,7 @@ class ReminderSchedule {
       final day = DateTime(from.year, from.month, from.day + offset);
       if (!due(day)) continue;
       for (final slot in slots) {
-        final at = DateTime(
-          day.year,
-          day.month,
-          day.day,
-          slot ~/ 60,
-          slot % 60,
-        );
+        final at = DateTime(day.year, day.month, day.day, slot ~/ 60, slot % 60);
         if (at.isBefore(from)) continue;
         moments.add(at);
         if (moments.length >= limit) return moments;

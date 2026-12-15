@@ -15,19 +15,36 @@ const _sheetPresets = [15, 30, 45, 60, 90, 120];
 Future<int?> showDurationSheet(
   BuildContext context, {
   required int minutes,
-}) {
-  return showModalBottomSheet<int>(
+  String? title,
+  bool removable = false,
+}) async {
+  var current = minutes;
+  final saved = await showModalBottomSheet<int>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (_) => _DurationSheet(minutes: minutes),
+    builder: (_) => _DurationSheet(
+      minutes: minutes,
+      title: title,
+      removable: removable,
+      onChanged: (value) => current = value,
+    ),
   );
+  return saved ?? (current == minutes ? null : current);
 }
 
 class _DurationSheet extends StatefulWidget {
-  const _DurationSheet({required this.minutes});
+  const _DurationSheet({
+    required this.minutes,
+    required this.onChanged,
+    this.title,
+    this.removable = false,
+  });
 
   final int minutes;
+  final ValueChanged<int> onChanged;
+  final String? title;
+  final bool removable;
 
   @override
   State<_DurationSheet> createState() => _DurationSheetState();
@@ -39,8 +56,21 @@ class _DurationSheetState extends State<_DurationSheet> {
   int get _hours => _minutes ~/ 60;
   int get _rest => _minutes % 60;
 
-  void _set(int value) =>
-      setState(() => _minutes = value.clamp(0, Habit.dayMinutes));
+  void _set(int value) {
+    setState(() => _minutes = value.clamp(0, Habit.dayMinutes));
+    widget.onChanged(_minutes);
+  }
+
+  Future<void> _typeMinutes() async {
+    final value = await showNumberKeypadDialog(
+      context,
+      title: context.l10n.habit_duration,
+      value: _rest.toDouble(),
+      unit: context.l10n.unit_min_short,
+      min: 0,
+    );
+    if (value != null) _set(_hours * 60 + value.round());
+  }
 
   Future<void> _typeHours() async {
     final value = await showNumberKeypadDialog(
@@ -66,7 +96,7 @@ class _DurationSheetState extends State<_DurationSheet> {
             Padding(
               padding: const EdgeInsets.only(left: 2, bottom: 14),
               child: Text(
-                context.l10n.habit_duration,
+                widget.title ?? context.l10n.habit_duration,
                 style: sheetTitleStyle(context, size: 18),
               ),
             ),
@@ -96,6 +126,7 @@ class _DurationSheetState extends State<_DurationSheet> {
               value: '$_rest',
               onMinus: _minutes >= 5 ? () => _set(_minutes - 5) : null,
               onPlus: () => _set(_minutes + 5),
+              onTap: _typeMinutes,
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -127,6 +158,14 @@ class _DurationSheetState extends State<_DurationSheet> {
                 ),
               ),
             ),
+            if (widget.removable && widget.minutes > 0) ...[
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).pop(0),
+                icon: const Icon(LucideIcons.x, size: 18),
+                label: Text(context.l10n.habit_duration_none),
+              ),
+            ],
           ],
         ),
       ),
@@ -252,10 +291,7 @@ class HabitTimeFields extends StatelessWidget {
         ? more[index].$1
         : (more.isEmpty ? startMinute : more.last.$1) + 180;
     final at = last.clamp(0, Habit.dayMinutes - 1);
-    final picked = await pickTime(
-      context,
-      TimeOfDay(hour: at ~/ 60, minute: at % 60),
-    );
+    final picked = await pickTime(context, TimeOfDay(hour: at ~/ 60, minute: at % 60));
     if (picked == null) return;
     final minutes = index < more.length ? more[index].$2 : durationMinutes;
     _setMore(index, (picked.hour * 60 + picked.minute, minutes));
@@ -276,120 +312,120 @@ class HabitTimeFields extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: _planned ? null : () => _pickStart(context),
       child: Container(
-        padding: EdgeInsets.all(compact ? 12 : 14),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
+      padding: EdgeInsets.all(compact ? 12 : 14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          _Row(
+            icon: LucideIcons.clock,
+            color: color,
+            label: context.l10n.habit_time,
+            value: _planned
+                ? context.clockAt(startMinute)
+                : context.l10n.habit_time_none,
+            compact: compact,
+            onTap: () => _pickStart(context),
+            onClear: _planned
+                ? () {
+                    onChanged(-1, 0);
+                    if (more.isNotEmpty) onMore?.call(const []);
+                  }
+                : null,
+          ),
+          SizedBox(height: compact ? 8 : 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              context.l10n.habit_time_sub,
+              style: TextStyle(
+                fontSize: compact ? 11.5 : 12.5,
+                height: 1.35,
+                color: context.tokens.muted,
+              ),
+            ),
+          ),
+          if (_planned) ...[
+            SizedBox(height: compact ? 10 : 12),
             _Row(
-              icon: LucideIcons.clock,
+              icon: LucideIcons.hourglass,
               color: color,
-              label: context.l10n.habit_time,
-              value: _planned
-                  ? context.clockAt(startMinute)
-                  : context.l10n.habit_time_none,
+              label: context.l10n.habit_duration,
+              value: durationMinutes == 0
+                  ? context.l10n.habit_duration_none
+                  : spanLabel(durationMinutes),
               compact: compact,
-              onTap: () => _pickStart(context),
-              onClear: _planned
-                  ? () {
-                      onChanged(-1, 0);
-                      if (more.isNotEmpty) onMore?.call(const []);
-                    }
-                  : null,
+              onTap: () => _pickDuration(context),
             ),
-            SizedBox(height: compact ? 8 : 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                context.l10n.habit_time_sub,
-                style: TextStyle(
-                  fontSize: compact ? 11.5 : 12.5,
-                  height: 1.35,
-                  color: context.tokens.muted,
-                ),
-              ),
-            ),
-            if (_planned) ...[
-              SizedBox(height: compact ? 10 : 12),
-              _Row(
-                icon: LucideIcons.hourglass,
-                color: color,
-                label: context.l10n.habit_duration,
-                value: durationMinutes == 0
-                    ? context.l10n.habit_duration_none
-                    : spanLabel(durationMinutes),
-                compact: compact,
-                onTap: () => _pickDuration(context),
-              ),
-              SizedBox(height: compact ? 10 : 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final preset in habitDurationPresets)
-                    _Preset(
-                      label: spanLabel(preset),
-                      color: color,
-                      selected: durationMinutes == preset,
-                      onTap: () => onChanged(startMinute, preset),
-                    ),
-                ],
-              ),
-              if (durationMinutes > 0) ...[
-                SizedBox(height: compact ? 8 : 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '${context.clockAt(startMinute)} - ${context.clockAt(end)}',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: context.tokens.muted,
-                    ),
-                  ),
-                ),
-              ],
-              if (onMore != null) ...[
-                for (var i = 0; i < more.length; i++) ...[
-                  SizedBox(height: compact ? 10 : 12),
-                  _MoreRow(
+            SizedBox(height: compact ? 10 : 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final preset in habitDurationPresets)
+                  _Preset(
+                    label: spanLabel(preset),
                     color: color,
-                    compact: compact,
-                    time: context.clockAt(more[i].$1),
-                    span: more[i].$2 == 0
-                        ? context.l10n.habit_duration_none
-                        : spanLabel(more[i].$2),
-                    onTime: () => _pickMore(context, i),
-                    onSpan: () => _pickMoreDuration(context, i),
-                    onClear: () => _setMore(i, null),
+                    selected: durationMinutes == preset,
+                    onTap: () => onChanged(startMinute, preset),
                   ),
-                ],
-                SizedBox(height: compact ? 6 : 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => _pickMore(context, more.length),
-                    style: TextButton.styleFrom(
-                      foregroundColor: color,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(LucideIcons.clockPlus, size: 17),
-                    label: Text(
-                      context.l10n.habit_time_more,
-                      style: TextStyle(
-                        fontSize: compact ? 13 : 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+              ],
+            ),
+            if (durationMinutes > 0) ...[
+              SizedBox(height: compact ? 8 : 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${context.clockAt(startMinute)} - ${context.clockAt(end)}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.tokens.muted,
+                  ),
+                ),
+              ),
+            ],
+            if (onMore != null) ...[
+              for (var i = 0; i < more.length; i++) ...[
+                SizedBox(height: compact ? 10 : 12),
+                _MoreRow(
+                  color: color,
+                  compact: compact,
+                  time: context.clockAt(more[i].$1),
+                  span: more[i].$2 == 0
+                      ? context.l10n.habit_duration_none
+                      : spanLabel(more[i].$2),
+                  onTime: () => _pickMore(context, i),
+                  onSpan: () => _pickMoreDuration(context, i),
+                  onClear: () => _setMore(i, null),
+                ),
+              ],
+              SizedBox(height: compact ? 6 : 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => _pickMore(context, more.length),
+                  style: TextButton.styleFrom(
+                    foregroundColor: color,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(LucideIcons.clockPlus, size: 17),
+                  label: Text(
+                    context.l10n.habit_time_more,
+                    style: TextStyle(
+                      fontSize: compact ? 13 : 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-              ],
+              ),
             ],
           ],
-        ),
+        ],
+      ),
       ),
     );
   }
@@ -490,24 +526,24 @@ class _MoreRow extends StatelessWidget {
   final VoidCallback onClear;
 
   Widget _pill(String value, VoidCallback onTap) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        value,
-        style: TextStyle(
-          fontSize: compact ? 13 : 14,
-          fontWeight: FontWeight.w700,
-          color: color,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: compact ? 13 : 14,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/features/habits/data/completion.dart';
+import 'package:flow_tracker/features/habits/data/completion_ops.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
+import 'package:flow_tracker/features/statistics/data/habit_stats.dart';
 
 import 'support/app_harness.dart';
 
@@ -16,10 +18,8 @@ Habit _reading(double goal, Map<int, double> pages) {
     createdAt: today.addDays(-30),
     completions: {
       for (final MapEntry(key: ago, value: count) in pages.entries)
-        today.addDays(-ago).dayKey: Completion(
-          date: today.addDays(-ago).dayKey,
-          count: count,
-        ),
+        today.addDays(-ago).dayKey:
+            Completion(date: today.addDays(-ago).dayKey, count: count),
     },
   );
 }
@@ -72,8 +72,33 @@ void main() {
 
   test('any amount days stay done when a goal comes back', () {
     final before = _reading(20, {1: 5}).copyWith(anyAmount: true);
-    final after = before.copyWith(anyAmount: false).rememberGoal(before);
+    final after =
+        before.copyWith(anyAmount: false).rememberGoal(before);
     expect(after.isCompletedOn(today.addDays(-1)), isTrue);
+  });
+
+  test('toggling a past day uses that day\'s goal', () {
+    final before = _reading(30, {});
+    final after = before.copyWith(perDayTarget: 20).rememberGoal(before);
+    final yesterday = today.addDays(-1);
+    final marked = after.copyWith(
+      completions: CompletionOps.toggle(after, yesterday),
+    );
+    expect(marked.completions[yesterday.dayKey]?.count, 30);
+    expect(marked.isCompletedOn(yesterday), isTrue);
+  });
+
+  test('stats count a past day toggled under its old goal', () {
+    final before = _reading(20, {});
+    final after = before.copyWith(perDayTarget: 30).rememberGoal(before);
+    final yesterday = today.addDays(-1);
+    final marked = after.copyWith(
+      completions: CompletionOps.toggle(after, yesterday),
+    );
+    final stats = HabitStats.compute([marked], yesterday.year);
+    expect(stats.total, 1);
+    expect(stats.allDone, 1);
+    expect(stats.perHabit[marked.id], 1);
   });
 
   test('survives a backup', () {

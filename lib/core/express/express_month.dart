@@ -11,6 +11,7 @@ import 'package:flow_tracker/core/express/express_type.dart';
 import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/i18n/date_labels.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
+import 'package:flow_tracker/features/habits/widgets/day_marks.dart';
 import 'package:flow_tracker/features/habits/state/notes_controller.dart';
 import 'package:flow_tracker/features/habits/widgets/habit_heatmap.dart';
 import 'package:flow_tracker/features/habits/widgets/note_widgets.dart';
@@ -72,6 +73,8 @@ class _ExpressMonthCalendarState extends State<ExpressMonthCalendar>
     if (date.isAfter(_today)) return ExpressDayState.future;
     if (widget.habit.isRelapseOn(date)) return ExpressDayState.relapse;
     if (widget.habit.isCompletedOn(date)) return ExpressDayState.done;
+    final marked = expressMarkState(widget.habit, date);
+    if (marked != null) return marked;
     if (widget.habit.isCoveredOn(date)) return ExpressDayState.covered;
     if (widget.habit.isNeutralOn(date)) return ExpressDayState.neutral;
     if (widget.habit.isOffDay(date)) return ExpressDayState.off;
@@ -202,17 +205,15 @@ class ExpressMonthStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final weekStart = context.watch<SettingsController>().weekStart;
     final today = AppClock.today();
-    final first = DateTime(today.year, today.month);
-    final offset = first.epochDay - first.startOfWeek(weekStart).epochDay;
-    final length = DateTime(today.year, today.month + 1, 0).day;
-    final weeks = ((offset + length) / 7).ceil();
-    final start = first.startOfWeek(weekStart);
+    const weeks = kCardWeeks;
+    final start = cardWeeksStart(today, weekStart);
 
     ExpressDayState stateOf(DateTime date) {
-      if (date.month != today.month) return ExpressDayState.blank;
       if (date.isAfter(today)) return ExpressDayState.future;
       if (habit.isRelapseOn(date)) return ExpressDayState.relapse;
       if (habit.isCompletedOn(date)) return ExpressDayState.done;
+      final marked = expressMarkState(habit, date);
+      if (marked != null) return marked;
       if (habit.isCoveredOn(date)) return ExpressDayState.covered;
       if (habit.isNeutralOn(date)) return ExpressDayState.neutral;
       if (habit.isOffDay(date)) return ExpressDayState.off;
@@ -270,11 +271,11 @@ class _MonthCell extends StatelessWidget {
     final relapse = state == ExpressDayState.relapse;
     final future = state == ExpressDayState.future;
     final ink = done
-        ? (habit.color.shownIn(context).computeLuminance() > 0.55
-              ? Colors.black
-              : Colors.white)
+        ? (habit.color.shownIn(context).computeLuminance() > 0.55 ? Colors.black : Colors.white)
         : relapse
         ? Colors.white
+        : state.mark != null
+        ? state.mark!.ink(context)
         : future
         ? context.tokens.muted.withValues(alpha: 0.45)
         : context.colors.onSurface;
@@ -305,6 +306,8 @@ class _MonthCell extends StatelessWidget {
                   tabular: true,
                 ),
               ),
+              if (state.mark case final mark?)
+                mark.glyph(context, 10),
               if (habit.kind == HabitKind.quantitative &&
                   !future &&
                   (habit.completions[date.dayKey]?.count ?? 0) > 0)

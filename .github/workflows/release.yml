@@ -53,7 +53,7 @@ env:
   RELEASE_SCOPE: ${{ github.event.inputs.scope || 'all' }}
   APP_ID: com.flowtracker.app
   # Only this tag may publish. Bump it for the next release.
-  RELEASE_TAG: v1.5.0
+  RELEASE_TAG: v1.6.0
   # Expected publisher identities, used to check what was actually signed.
   WINDOWS_PUBLISHER: 'Umaiz Sufiyan'
 

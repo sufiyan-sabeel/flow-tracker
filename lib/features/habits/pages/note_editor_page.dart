@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flow_tracker/core/utils/app_dirs.dart';
 import 'package:flow_tracker/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +23,7 @@ import 'package:flow_tracker/features/habits/widgets/express_form_kit.dart';
 import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/habits/widgets/note_widgets.dart';
 
-const _kMaxLength = 500;
+const _kMaxLength = 5000;
 
 class NoteEditorPage extends StatefulWidget {
   const NoteEditorPage({
@@ -45,15 +46,14 @@ class NoteEditorPage extends StatefulWidget {
 class _NoteEditorPageState extends State<NoteEditorPage> with ShortcutHost {
   @override
   Map<AppShortcut, VoidCallback> get shortcuts => {
-    AppShortcut.save: _save,
-    AppShortcut.create: () {},
-    AppShortcut.createFolder: () {},
-    AppShortcut.find: () {},
-  };
+        AppShortcut.save: _save,
+        AppShortcut.create: () {},
+        AppShortcut.createFolder: () {},
+        AppShortcut.find: () {},
+      };
 
-  late final TextEditingController _text = TextEditingController(
-    text: widget.note?.text ?? '',
-  );
+  late final TextEditingController _text =
+      TextEditingController(text: widget.note?.text ?? '');
   late NoteType _type = widget.note?.type ?? NoteType.note;
   late TimeOfDay? _time = widget.note?.time;
   late final List<String> _photos = [...?widget.note?.photos];
@@ -135,12 +135,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> with ShortcutHost {
           leading: express
               ? Padding(
                   padding: const EdgeInsets.only(left: 16),
-                  child: Center(
-                    child: ExpressIconButton(
-                      icon: LucideIcons.arrowLeft,
-                      onPressed: () => AppNavigator.pop(),
-                    ),
-                  ),
+                  child: Center(child: ExpressIconButton(
+                    icon: LucideIcons.arrowLeft,
+                    onPressed: () => AppNavigator.pop(),
+                  )),
                 )
               : IconButton(
                   icon: const Icon(LucideIcons.arrowLeft),
@@ -207,13 +205,11 @@ class _NoteEditorPageState extends State<NoteEditorPage> with ShortcutHost {
                     maxLength: _kMaxLength,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setState(() {}),
-                    buildCounter:
-                        (
-                          _, {
-                          required currentLength,
-                          required isFocused,
-                          maxLength,
-                        }) => null,
+                    buildCounter: (_,
+                            {required currentLength,
+                            required isFocused,
+                            maxLength}) =>
+                        null,
                     style: TextStyle(
                       fontSize: 15.5,
                       height: 1.4,
@@ -284,33 +280,32 @@ class _NoteEditorPageState extends State<NoteEditorPage> with ShortcutHost {
             ),
             const SizedBox(height: 28),
             if (!express)
-              SizedBox(
-                height: 52,
-                child: FilledButton(
-                  onPressed: _canSave ? _save : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: widget.accent,
-                    disabledBackgroundColor: widget.accent.withValues(
-                      alpha: 0.14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+            SizedBox(
+              height: 52,
+              child: FilledButton(
+                onPressed: _canSave ? _save : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: widget.accent,
+                  disabledBackgroundColor:
+                      widget.accent.withValues(alpha: 0.14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(
-                    context.l10n.save_note,
-                    style: sheetActionStyle(
-                      context,
-                      size: 16,
-                      color: !_canSave
-                          ? widget.accent.withValues(alpha: 0.6)
-                          : widget.accent.computeLuminance() > 0.6
-                          ? Colors.black
-                          : Colors.white,
-                    ),
+                ),
+                child: Text(
+                  context.l10n.save_note,
+                  style: sheetActionStyle(
+                    context,
+                    size: 16,
+                    color: !_canSave
+                        ? widget.accent.withValues(alpha: 0.6)
+                        : widget.accent.computeLuminance() > 0.6
+                        ? Colors.black
+                        : Colors.white,
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -337,13 +332,14 @@ class _PhotoStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
+        if (isMobile)
         _AddTile(
           icon: LucideIcons.camera,
           label: context.l10n.note_take_photo,
           accent: accent,
           onTap: onCamera,
         ),
-        const SizedBox(width: 10),
+        if (isMobile) const SizedBox(width: 10),
         _AddTile(
           icon: LucideIcons.image,
           label: context.l10n.note_pick_photo,
@@ -451,16 +447,16 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 2, bottom: 10),
-    child: Text(
-      text,
-      style: context.watch<SettingsController>().isExpressStyle
-          ? ExpressType.headline.at(
-              15,
-              weight: 800,
-              color: context.colors.primary,
-            )
-          : sheetLabelStyle(context),
-    ),
-  );
+        padding: const EdgeInsets.only(left: 2, bottom: 10),
+        child: Text(
+          text,
+          style: context.watch<SettingsController>().isExpressStyle
+              ? ExpressType.headline.at(
+                  15,
+                  weight: 800,
+                  color: context.colors.primary,
+                )
+              : sheetLabelStyle(context),
+        ),
+      );
 }

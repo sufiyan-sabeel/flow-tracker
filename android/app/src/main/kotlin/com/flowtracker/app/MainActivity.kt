@@ -178,10 +178,6 @@ class MainActivity : FlutterFragmentActivity() {
     /**
      * The alias that currently owns the launcher entry, or null when the state is
      * ambiguous — which is exactly the case Flutter repairs on start-up.
-     *
-     * A component that was never toggled reports COMPONENT_ENABLED_STATE_DEFAULT,
-     * which means "as declared in the manifest"; only the default alias declares
-     * itself enabled there.
      */
     private fun currentIcon(): String? {
         val live = aliases.filter { (key, suffix) ->

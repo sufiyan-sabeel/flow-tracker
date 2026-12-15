@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:flow_tracker/app/app_lock_pin.dart';
 import 'package:flow_tracker/features/habits/data/habit.dart';
+import 'package:flow_tracker/app/theme/app_font.dart';
 import 'package:flow_tracker/app/theme/app_palette.dart';
 import 'package:flow_tracker/app/theme/color_themes.dart';
 import 'package:flow_tracker/core/database/local_store.dart';
@@ -10,6 +11,7 @@ import 'package:flow_tracker/core/extensions/date_extensions.dart';
 import 'package:flow_tracker/core/utils/cover_storage.dart';
 import 'package:flow_tracker/core/utils/money_format.dart';
 import 'package:flow_tracker/core/widgets/celebration_overlay.dart';
+import 'package:flow_tracker/features/habits/data/streak_milestones.dart';
 import 'package:flow_tracker/features/focus/state/focus_audio.dart';
 import 'package:flow_tracker/features/focus/widgets/focus_backgrounds.dart';
 import 'package:flow_tracker/services/app_icon_service.dart';
@@ -49,7 +51,6 @@ class SettingsController extends ChangeNotifier {
 
   void _load() {
     _themeMode = ThemeMode.values[LocalStore.setting('themeMode', 0)];
-    _amoled = LocalStore.setting('amoled', false);
     _weekStart = LocalStore.setting('weekStart', 1);
     Habit.weekStart = _weekStart;
     _onboardingDone = LocalStore.setting('onboardingDone', false);
@@ -66,8 +67,7 @@ class SettingsController extends ChangeNotifier {
     _profilePhoto = LocalStore.setting('profilePhoto', '');
     _appIcon = LocalStore.setting('appIcon', 0);
     // The launcher component and this preference can disagree after a restore,
-    // a crash mid-switch, or an OS-level reset of component states. Re-align them
-    // once at start-up; it is a no-op when they already match.
+    // a crash mid-switch, or an OS-level reset of component states.
     unawaited(AppIconService.reconcile(_appIcon));
     _accentColor = LocalStore.setting(
       'accentColor',
@@ -95,11 +95,18 @@ class SettingsController extends ChangeNotifier {
     _compactCards = LocalStore.setting('compactCards', false);
     _glassEffects = LocalStore.setting('glassEffects', true);
     _animations = LocalStore.setting('animations', true);
+    _systemFont = LocalStore.setting('systemFont', false);
+    _customFont = LocalStore.setting('customFont', '');
+    AppFont.use(_systemFont, _customFont).then((changed) {
+      if (changed) notifyListeners();
+    });
     _todosEnabled = LocalStore.setting('todosEnabled', true);
     _todoPapers = LocalStore.setting('todoPapers', true);
+    _smartTitles = LocalStore.setting('smartTitles', false);
     _sortCompletedLast = LocalStore.setting('sortCompletedLast', true);
     _todayOnly = LocalStore.setting('todayOnly', false);
     _hideDone = LocalStore.setting('hideDone', false);
+    _todayTile = LocalStore.setting('todayTile', 0);
     _pastFirst = LocalStore.setting('pastFirst', false);
     _hideTracking = LocalStore.setting('hideTracking', false);
     _hideClean = LocalStore.setting('hideClean', false);
@@ -108,10 +115,17 @@ class SettingsController extends ChangeNotifier {
     _showTodayProgress = LocalStore.setting('showTodayProgress', true);
     _todayWeekStrip = LocalStore.setting('todayWeekStrip', false);
     _quietWhenDone = LocalStore.setting('quietWhenDone', true);
+    _streakAlerts = LocalStore.setting(StreakMilestones.enabledKey, true);
+    _confirmUndo = LocalStore.setting('confirmUndo', false);
     _difficultyOption = LocalStore.setting('difficultyOption', false);
     Habit.weighDifficulty = _difficultyOption;
+    _secondChances = LocalStore.setting('secondChances', true);
+    Habit.secondChances = _secondChances;
     _appLockMode = LocalStore.setting('appLockMode', 0);
     _islandEnabled = LocalStore.setting('islandEnabled', true);
+    _deskIsland = LocalStore.setting('deskIsland', true);
+    _minimizeToTray = LocalStore.setting('minimizeToTray', false);
+    _startWithWindows = LocalStore.setting('startWithWindows', false);
     _quoteSource = LocalStore.setting('quoteSource', 0);
     _customQuotes = List<String>.from(
       LocalStore.setting('customQuotes', const <String>[]),
@@ -178,7 +192,6 @@ class SettingsController extends ChangeNotifier {
   }
 
   late ThemeMode _themeMode;
-  late bool _amoled;
   late int _weekStart;
   late bool _onboardingDone;
   late String _localeCode;
@@ -205,6 +218,7 @@ class SettingsController extends ChangeNotifier {
   late int _planContent;
   late bool _planMonth;
   late bool _todoPapers;
+  late bool _smartTitles;
   late bool _swipeCards;
   late bool _cardActivity;
   late bool _viewSwitcher;
@@ -212,21 +226,30 @@ class SettingsController extends ChangeNotifier {
   late bool _compactCards;
   late bool _glassEffects;
   late bool _animations;
+  late bool _systemFont;
+  late String _customFont;
   late bool _todosEnabled;
   late int _appStyle;
   late bool _sortCompletedLast;
   late bool _todayOnly;
   late bool _hideDone;
+  late int _todayTile;
   late bool _pastFirst;
   late bool _hideTracking;
   late bool _hideClean;
   late bool _notesEnabled;
   late bool _islandEnabled;
+  late bool _deskIsland;
+  late bool _minimizeToTray;
+  late bool _startWithWindows;
   late bool _trackingOption;
   late bool _showTodayProgress;
   late bool _todayWeekStrip;
   late bool _quietWhenDone;
+  late bool _streakAlerts;
+  late bool _confirmUndo;
   late bool _difficultyOption;
+  late bool _secondChances;
   late int _appLockMode;
   late int _quoteSource;
   late List<String> _customQuotes;
@@ -269,9 +292,6 @@ class SettingsController extends ChangeNotifier {
   late bool _widgetBorder;
 
   ThemeMode get themeMode => _themeMode;
-
-  /// True-black surfaces while the dark theme is active.
-  bool get amoled => _amoled;
   int get weekStart => _weekStart;
   bool get onboardingDone => _onboardingDone;
   String get localeCode => _localeCode;
@@ -284,6 +304,7 @@ class SettingsController extends ChangeNotifier {
 
   int get checkStyle => _checkStyle;
   bool get isCircleCheck => _checkStyle == 1;
+  bool get isFlameCheck => _checkStyle == 2;
 
   String get currency => _currency;
 
@@ -490,12 +511,38 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get systemFont => _systemFont;
+
+  Future<void> setSystemFont(bool value) async {
+    _systemFont = value;
+    await LocalStore.writeSetting('systemFont', value);
+    await AppFont.use(value, _customFont);
+    notifyListeners();
+  }
+
+  String get customFont => _customFont;
+
+  Future<void> setCustomFont(String path) async {
+    _customFont = path;
+    await LocalStore.writeSetting('customFont', path);
+    await AppFont.use(_systemFont, path);
+    notifyListeners();
+  }
+
   bool get todoPapers => _todoPapers;
 
   Future<void> setTodoPapers(bool value) async {
     _todoPapers = value;
     notifyListeners();
     await LocalStore.writeSetting('todoPapers', value);
+  }
+
+  bool get smartTitles => _smartTitles;
+
+  Future<void> setSmartTitles(bool value) async {
+    _smartTitles = value;
+    notifyListeners();
+    await LocalStore.writeSetting('smartTitles', value);
   }
 
   bool get todosEnabled => _todosEnabled;
@@ -509,6 +556,7 @@ class SettingsController extends ChangeNotifier {
   bool get sortCompletedLast => _sortCompletedLast;
   bool get todayOnly => _todayOnly;
   bool get hideDone => _hideDone;
+  int get todayTile => _todayTile;
   bool get pastFirst => _pastFirst;
   bool get hideTracking => _hideTracking;
   bool get hideClean => _hideClean;
@@ -781,15 +829,24 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool _backingUp = false;
+  Future<bool>? _backingUp;
 
   Future<bool> runAutoBackup({bool force = false, bool archive = true}) async {
-    if (_autoBackup == 0 || _backingUp) return false;
-    _backingUp = true;
+    if (_autoBackup == 0) return false;
+    final running = _backingUp;
+    if (running != null) {
+      if (!force) return false;
+      try {
+        await running;
+      } catch (_) {}
+      return runAutoBackup(force: force, archive: archive);
+    }
+    final job = _backUp(force, archive);
+    _backingUp = job;
     try {
-      return await _backUp(force, archive);
+      return await job;
     } finally {
-      _backingUp = false;
+      if (identical(_backingUp, job)) _backingUp = null;
     }
   }
 
@@ -815,7 +872,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> addFocusTrack(String encoded) async {
-    if (_focusTracks.length >= 10) return;
+    if (_focusTracks.length >= 30) return;
     _focusTracks = [..._focusTracks, encoded];
     await LocalStore.writeSetting('focusTracks', _focusTracks);
     notifyListeners();
@@ -863,6 +920,30 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get deskIsland => _deskIsland;
+
+  Future<void> setDeskIsland(bool value) async {
+    _deskIsland = value;
+    await LocalStore.writeSetting('deskIsland', value);
+    notifyListeners();
+  }
+
+  bool get minimizeToTray => _minimizeToTray;
+
+  Future<void> setMinimizeToTray(bool value) async {
+    _minimizeToTray = value;
+    await LocalStore.writeSetting('minimizeToTray', value);
+    notifyListeners();
+  }
+
+  bool get startWithWindows => _startWithWindows;
+
+  Future<void> setStartWithWindows(bool value) async {
+    _startWithWindows = value;
+    await LocalStore.writeSetting('startWithWindows', value);
+    notifyListeners();
+  }
+
   bool get trackingOption => _trackingOption;
 
   Future<void> setTrackingOption(bool value) async {
@@ -887,6 +968,14 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get streakAlerts => _streakAlerts;
+
+  Future<void> setStreakAlerts(bool value) async {
+    _streakAlerts = value;
+    await LocalStore.writeSetting(StreakMilestones.enabledKey, value);
+    notifyListeners();
+  }
+
   bool get quietWhenDone => _quietWhenDone;
 
   Future<void> setQuietWhenDone(bool value) async {
@@ -895,7 +984,24 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get confirmUndo => _confirmUndo;
+
+  Future<void> setConfirmUndo(bool value) async {
+    _confirmUndo = value;
+    await LocalStore.writeSetting('confirmUndo', value);
+    notifyListeners();
+  }
+
   bool get difficultyOption => _difficultyOption;
+
+  bool get secondChances => _secondChances;
+
+  Future<void> setSecondChances(bool value) async {
+    _secondChances = value;
+    Habit.secondChances = value;
+    await LocalStore.writeSetting('secondChances', value);
+    notifyListeners();
+  }
 
   Future<void> setDifficultyOption(bool value) async {
     _difficultyOption = value;
@@ -986,6 +1092,12 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setTodayTile(int value) async {
+    _todayTile = value;
+    await LocalStore.writeSetting('todayTile', value);
+    notifyListeners();
+  }
+
   Future<void> setPastFirst(bool value) async {
     _pastFirst = value;
     await LocalStore.writeSetting('pastFirst', value);
@@ -1013,12 +1125,6 @@ class SettingsController extends ChangeNotifier {
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     await LocalStore.writeSetting('themeMode', mode.index);
-    notifyListeners();
-  }
-
-  Future<void> setAmoled(bool value) async {
-    _amoled = value;
-    await LocalStore.writeSetting('amoled', value);
     notifyListeners();
   }
 
@@ -1063,8 +1169,7 @@ class SettingsController extends ChangeNotifier {
   ///
   /// The selection is only stored after the Android component was switched, so a
   /// failed change can never leave the sheet claiming an icon the launcher is not
-  /// showing. On platforms without launcher switching this is a no-op that
-  /// reports success, which is the behaviour the setting had before.
+  /// showing.
   Future<bool> setAppIcon(int index) async {
     final applied = await AppIconService.apply(index);
     if (AppIconService.supported && !applied) return false;
