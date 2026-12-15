@@ -75,7 +75,11 @@ class DeskIsland extends StatefulWidget {
 }
 
 class _DeskIslandState extends State<DeskIsland> with TickerProviderStateMixin {
-  static const _spring = SpringDescription(mass: 1, stiffness: 380, damping: 29);
+  static const _spring = SpringDescription(
+    mass: 1,
+    stiffness: 380,
+    damping: 29,
+  );
 
   late final AnimationController _morph = AnimationController.unbounded(
     vsync: this,
@@ -156,16 +160,20 @@ class _DeskIslandState extends State<DeskIsland> with TickerProviderStateMixin {
     return switch (_mode) {
       _Mode.open => at(Size(_openWidth(), _openHeight()), 30),
       _Mode.card => at(const Size(452, 84), 28),
-      _Mode.pill => _tucked
-          ? at(const Size(120, 6), 3)
-          : _locked
-          ? at(const Size(150, 32), 16)
-          : focusing
-          ? at(const Size(244, 36), 18)
-          : at(
-              Size(MediaQuery.alwaysUse24HourFormatOf(context) ? 212 : 236, 34),
-              17,
-            ),
+      _Mode.pill =>
+        _tucked
+            ? at(const Size(120, 6), 3)
+            : _locked
+            ? at(const Size(150, 32), 16)
+            : focusing
+            ? at(const Size(244, 36), 18)
+            : at(
+                Size(
+                  MediaQuery.alwaysUse24HourFormatOf(context) ? 212 : 236,
+                  34,
+                ),
+                17,
+              ),
     };
   }
 
@@ -203,7 +211,11 @@ class _DeskIslandState extends State<DeskIsland> with TickerProviderStateMixin {
     } else {
       final sections = context.read<TodosController>().sections;
       final rows = sections.fold<int>(0, (sum, s) => sum + s.todos.length);
-      body = 46 + 8 + 34 + 12 +
+      body =
+          46 +
+          8 +
+          34 +
+          12 +
           (rows == 0 ? 80 : rows * 36 + sections.length * 28 - 12);
     }
     return (chrome + body).clamp(160.0, 404.0);
@@ -360,26 +372,32 @@ class _DeskIslandState extends State<DeskIsland> with TickerProviderStateMixin {
     final target = _target();
     final Widget content = switch (_mode) {
       _Mode.open => IslandPanel(
-          key: const ValueKey('open'),
-          tab: _tab,
-          accent: accent,
-          locked: _locked,
-          onTab: (tab) => setState(() => _tab = tab),
-          onTyping: _typingChanged,
-          onLeave: () => _setMode(_Mode.pill),
-        ),
+        key: const ValueKey('open'),
+        tab: _tab,
+        accent: accent,
+        locked: _locked,
+        onTab: (tab) => setState(() => _tab = tab),
+        onTyping: _typingChanged,
+        onLeave: () => _setMode(_Mode.pill),
+      ),
       _Mode.card => IslandCard(
-          key: ValueKey(_card),
-          data: _card ?? const IslandCardData(kind: IslandCardKind.perfect),
-          accent: accent,
-          onDone: _dropCard,
-          onOpen: () => _setMode(_Mode.open),
-        ),
+        key: ValueKey(_card),
+        data: _card ?? const IslandCardData(kind: IslandCardKind.perfect),
+        accent: accent,
+        onDone: _dropCard,
+        onOpen: () => _setMode(_Mode.open),
+      ),
       _Mode.pill => IslandPill(
-          key: ValueKey(focusing ? 'focus' : _locked ? 'locked' : 'idle'),
-          accent: ink,
-          locked: _locked,
+        key: ValueKey(
+          focusing
+              ? 'focus'
+              : _locked
+              ? 'locked'
+              : 'idle',
         ),
+        accent: ink,
+        locked: _locked,
+      ),
     };
     final tucked = _mode == _Mode.pill && _tucked;
 
@@ -412,7 +430,11 @@ class _DeskIslandState extends State<DeskIsland> with TickerProviderStateMixin {
                   alignment: Alignment.topCenter,
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 240),
-                    switchInCurve: const Interval(0.3, 1, curve: Curves.easeOut),
+                    switchInCurve: const Interval(
+                      0.3,
+                      1,
+                      curve: Curves.easeOut,
+                    ),
                     switchOutCurve: Curves.easeIn,
                     layoutBuilder: (current, previous) => Stack(
                       alignment: Alignment.topCenter,

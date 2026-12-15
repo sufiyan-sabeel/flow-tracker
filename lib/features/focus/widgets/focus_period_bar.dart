@@ -31,7 +31,7 @@ class FocusPeriodBar extends StatelessWidget {
     final summary = stats.rangeCount == 0
         ? context.l10n.focus_period_sessions(0)
         : '${formatHoursShort(stats.rangeSeconds)}  ·  '
-            '${context.l10n.focus_period_sessions(stats.rangeCount)}';
+              '${context.l10n.focus_period_sessions(stats.rangeCount)}';
 
     return PeriodBar(
       label: label,

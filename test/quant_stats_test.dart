@@ -8,34 +8,30 @@ import 'package:flow_tracker/features/habits/data/quant_stats.dart';
 final _now = DateTime(2026, 8, 12, 18, 30);
 
 Habit _habit(Map<DateTime, double> log, {double target = 60}) => Habit(
-      id: 'h',
-      name: 'Read',
-      color: const Color(0xFF00FF00),
-      order: 0,
-      kind: HabitKind.quantitative,
-      unitLabel: 'min',
-      perDayTarget: target,
-      createdAt: DateTime(2025, 1, 1),
-      completions: {
-        for (final entry in log.entries)
-          entry.key.dayKey: Completion(
-            date: entry.key.dayKey,
-            count: entry.value,
-          ),
-      },
-    );
+  id: 'h',
+  name: 'Read',
+  color: const Color(0xFF00FF00),
+  order: 0,
+  kind: HabitKind.quantitative,
+  unitLabel: 'min',
+  perDayTarget: target,
+  createdAt: DateTime(2025, 1, 1),
+  completions: {
+    for (final entry in log.entries)
+      entry.key.dayKey: Completion(date: entry.key.dayKey, count: entry.value),
+  },
+);
 
 QuantStats _stats(
   Habit habit, {
   QuantRange range = QuantRange.week,
   int weekStart = DateTime.monday,
-}) =>
-    QuantStats.compute(
-      habit: habit,
-      range: range,
-      now: _now,
-      weekStart: weekStart,
-    );
+}) => QuantStats.compute(
+  habit: habit,
+  range: range,
+  now: _now,
+  weekStart: weekStart,
+);
 
 void main() {
   final habit = _habit({
@@ -97,11 +93,9 @@ void main() {
   });
 
   test('days ahead of today and empty records do not count', () {
-    final stats = _stats(_habit({
-      _now: 25,
-      DateTime(2026, 8, 11): 0,
-      DateTime(2026, 8, 14): 50,
-    }));
+    final stats = _stats(
+      _habit({_now: 25, DateTime(2026, 8, 11): 0, DateTime(2026, 8, 14): 50}),
+    );
 
     expect(stats.totals.total, 25);
     expect(stats.totals.loggedDays, 1);
@@ -127,46 +121,49 @@ void main() {
     expect(QuantStats.totalsOf(habit, today).total, 5);
   });
 
-  test('an offset moves the chart back without touching the current windows', () {
-    QuantStats back(QuantRange range, int offset) => QuantStats.compute(
-          habit: habit,
-          range: range,
-          now: _now,
-          weekStart: DateTime.monday,
-          offset: offset,
-        );
+  test(
+    'an offset moves the chart back without touching the current windows',
+    () {
+      QuantStats back(QuantRange range, int offset) => QuantStats.compute(
+        habit: habit,
+        range: range,
+        now: _now,
+        weekStart: DateTime.monday,
+        offset: offset,
+      );
 
-    final week = back(QuantRange.week, -1);
-    expect(week.buckets.first, DateTime(2026, 8, 3));
-    expect(week.rangeTotal, 45);
-    expect(week.week, 115);
+      final week = back(QuantRange.week, -1);
+      expect(week.buckets.first, DateTime(2026, 8, 3));
+      expect(week.rangeTotal, 45);
+      expect(week.week, 115);
 
-    final june = back(QuantRange.month, -2);
-    expect(june.buckets.first, DateTime(2026, 6, 1));
-    expect(june.buckets.length, 30);
-    expect(june.rangeTotal, 20);
+      final june = back(QuantRange.month, -2);
+      expect(june.buckets.first, DateTime(2026, 6, 1));
+      expect(june.buckets.length, 30);
+      expect(june.rangeTotal, 20);
 
-    final january = QuantStats.compute(
-      habit: habit,
-      range: QuantRange.month,
-      now: DateTime(2027, 3, 4),
-      weekStart: DateTime.monday,
-      offset: -14,
-    );
-    expect(january.buckets.first, DateTime(2026, 1, 1));
+      final january = QuantStats.compute(
+        habit: habit,
+        range: QuantRange.month,
+        now: DateTime(2027, 3, 4),
+        weekStart: DateTime.monday,
+        offset: -14,
+      );
+      expect(january.buckets.first, DateTime(2026, 1, 1));
 
-    final lastYear = back(QuantRange.year, -1);
-    expect(lastYear.buckets.first, DateTime(2025, 1, 1));
-    expect(lastYear.rangeTotal, 30);
-  });
+      final lastYear = back(QuantRange.year, -1);
+      expect(lastYear.buckets.first, DateTime(2025, 1, 1));
+      expect(lastYear.rangeTotal, 30);
+    },
+  );
 
   test('going back stops at the first record or the day it was made', () {
     int oldest(Habit habit, QuantRange range) => QuantStats.oldestOffset(
-          habit: habit,
-          range: range,
-          now: _now,
-          weekStart: DateTime.monday,
-        );
+      habit: habit,
+      range: range,
+      now: _now,
+      weekStart: DateTime.monday,
+    );
 
     expect(oldest(habit, QuantRange.year), -1);
     expect(oldest(habit, QuantRange.month), -19);

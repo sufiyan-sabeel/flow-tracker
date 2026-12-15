@@ -26,9 +26,7 @@ Future<bool?> showAppConfirmDialog(
       return Dialog(
         backgroundColor: scheme.surface,
         insetPadding: const EdgeInsets.symmetric(horizontal: 40),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
           child: Column(
@@ -55,10 +53,7 @@ Future<bool?> showAppConfirmDialog(
                 textAlign: TextAlign.center,
                 style: sheetBodyStyle(dialogContext, size: 14),
               ),
-              if (body != null) ...[
-                const SizedBox(height: 16),
-                body,
-              ],
+              if (body != null) ...[const SizedBox(height: 16), body],
               const SizedBox(height: 22),
               Builder(
                 builder: (context) {
@@ -66,7 +61,10 @@ Future<bool?> showAppConfirmDialog(
                   final cancel = TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(false),
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       backgroundColor: scheme.surfaceContainerHighest,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -86,7 +84,10 @@ Future<bool?> showAppConfirmDialog(
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,
                       foregroundColor: danger ? Colors.white : accent.ink,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

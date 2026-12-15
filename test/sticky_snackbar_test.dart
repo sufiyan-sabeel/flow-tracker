@@ -15,8 +15,11 @@ void main() {
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () =>
-                  AppSnackbar.info(context, 'Second chance used', sticky: sticky),
+              onPressed: () => AppSnackbar.info(
+                context,
+                'Second chance used',
+                sticky: sticky,
+              ),
               child: const Text('show'),
             ),
           ),

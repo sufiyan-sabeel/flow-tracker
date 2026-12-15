@@ -7,7 +7,14 @@ class WidgetStyleList extends StatelessWidget {
   const WidgetStyleList({super.key});
 
   static const _channel = MethodChannel('streak/app_icon');
-  static const _kinds = ['habit', 'today', 'stats', 'heatmap', 'todos', 'focus'];
+  static const _kinds = [
+    'habit',
+    'today',
+    'stats',
+    'heatmap',
+    'todos',
+    'focus',
+  ];
 
   static String _name(BuildContext context, String kind) => switch (kind) {
     'today' => context.l10n.widget_kind_today,
@@ -55,10 +62,9 @@ class _WidgetTileState extends State<_WidgetTile> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => WidgetStyleList._channel.invokeMethod(
-          'openWidgetEditor',
-          {'kind': widget.kind},
-        ),
+        onTap: () => WidgetStyleList._channel.invokeMethod('openWidgetEditor', {
+          'kind': widget.kind,
+        }),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(

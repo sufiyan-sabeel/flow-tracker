@@ -127,7 +127,9 @@ class _RepeatSheetState extends State<_RepeatSheet> {
   }
 
   void _toggleWeekday(TodoRepeat repeat, int weekday) {
-    final days = repeat.weekdays.isEmpty ? [_due.weekday] : [...repeat.weekdays];
+    final days = repeat.weekdays.isEmpty
+        ? [_due.weekday]
+        : [...repeat.weekdays];
     if (days.contains(weekday)) {
       if (days.length == 1) return;
       days.remove(weekday);
@@ -178,7 +180,11 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                   padding: const EdgeInsets.fromLTRB(33, 0, 0, 6),
                   child: Text(
                     context.l10n.todo_repeat_spaced_sub,
-                    style: TextStyle(fontSize: 13, height: 1.35, color: context.tokens.muted),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: context.tokens.muted,
+                    ),
                   ),
                 ),
                 if (repeat.stage > 0)
@@ -215,7 +221,10 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                 ),
                 const SizedBox(height: 10),
                 _EveryRow(
-                  label: todoRepeatLabel(context, repeat.copyWith(weekdays: const [])),
+                  label: todoRepeatLabel(
+                    context,
+                    repeat.copyWith(weekdays: const []),
+                  ),
                   every: repeat.every,
                   onChanged: (every) => _set(repeat.copyWith(every: every)),
                 ),
@@ -424,7 +433,9 @@ class _WeekdayRow extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: on ? scheme.primary : scheme.surfaceContainerHighest,
+                      color: on
+                          ? scheme.primary
+                          : scheme.surfaceContainerHighest,
                     ),
                     child: Text(
                       labels[i],

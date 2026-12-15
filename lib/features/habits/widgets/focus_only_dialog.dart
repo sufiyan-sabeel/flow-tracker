@@ -18,17 +18,17 @@ Future<bool> allowManualCheck(
   required Habit habit,
   required DateTime date,
 }) async {
-  if (habit.needsFocusSession && !habit.isTimeAmount && habit.isCompletedOn(date)) {
+  if (habit.needsFocusSession &&
+      !habit.isTimeAmount &&
+      habit.isCompletedOn(date)) {
     final cleared = await showAppConfirmDialog(
       context,
       title: context.l10n.focus_only_clear_title,
       message: context.l10n.focus_only_clear_body(habit.name),
       confirmLabel: context.l10n.clear,
       extraLabel: context.l10n.focus_history,
-      onExtra: () => AppNavigator.push(
-        HabitDetailsPage(habitId: habit.id),
-        fade: true,
-      ),
+      onExtra: () =>
+          AppNavigator.push(HabitDetailsPage(habitId: habit.id), fade: true),
       icon: LucideIcons.timer,
     );
     return cleared == true;
@@ -84,10 +84,7 @@ Future<bool> allowManualTodo(BuildContext context, Todo todo) async {
   final confirmed = await showAppConfirmDialog(
     context,
     title: context.l10n.focus_only_title,
-    message: context.l10n.todo_focus_only_body(
-      todo.title,
-      '${todo.estimate}',
-    ),
+    message: context.l10n.todo_focus_only_body(todo.title, '${todo.estimate}'),
     confirmLabel: context.l10n.focus_only_start,
     icon: LucideIcons.timer,
     danger: false,

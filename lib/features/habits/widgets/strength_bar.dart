@@ -32,10 +32,7 @@ class StrengthBar extends StatelessWidget {
                   width: constraints.maxWidth * t,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        Color.lerp(color, Colors.white, 0.28)!,
-                        color,
-                      ],
+                      colors: [Color.lerp(color, Colors.white, 0.28)!, color],
                     ),
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: t > 0.02

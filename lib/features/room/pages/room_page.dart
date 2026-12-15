@@ -48,6 +48,7 @@ class _RoomPageState extends State<RoomPage> {
     final size = MediaQuery.sizeOf(context);
     return size.width <= size.height;
   }
+
   String? _selected;
   RoomPlaced? _before;
   RoomPlaced? _drag;
@@ -76,14 +77,20 @@ class _RoomPageState extends State<RoomPage> {
         return;
       }
       final seen = saved.whereType<String>().toSet();
-      final fresh = [for (final g in done) if (!seen.contains(g.key)) g];
+      final fresh = [
+        for (final g in done)
+          if (!seen.contains(g.key)) g,
+      ];
       if (fresh.isEmpty) return;
       final l = context.l10n;
       final coins = fresh.fold(0, (sum, g) => sum + g.reward);
       HapticFeedback.mediumImpact();
       _say(
         fresh.length == 1
-            ? l.room_goal_toast('${roomGoalName(context, fresh.first.kind)} ${fresh.first.target}', '$coins')
+            ? l.room_goal_toast(
+                '${roomGoalName(context, fresh.first.kind)} ${fresh.first.target}',
+                '$coins',
+              )
             : l.room_goals_toast(fresh.length, '$coins'),
         bad: false,
         icon: LucideIcons.trophy,
@@ -94,7 +101,8 @@ class _RoomPageState extends State<RoomPage> {
 
   Future<void> _welcome() async {
     final l = context.l10n;
-    final island = LocalStore.setting<int>('islandSpent', 0) > 0 ||
+    final island =
+        LocalStore.setting<int>('islandSpent', 0) > 0 ||
         LocalStore.settingMap('islandOwned').isNotEmpty;
     await showModalBottomSheet<void>(
       context: context,
@@ -113,7 +121,11 @@ class _RoomPageState extends State<RoomPage> {
                   color: roomAccent(context).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(island ? LucideIcons.house : LucideIcons.coins, size: 32, color: roomAccent(context)),
+                child: Icon(
+                  island ? LucideIcons.house : LucideIcons.coins,
+                  size: 32,
+                  color: roomAccent(context),
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -123,9 +135,14 @@ class _RoomPageState extends State<RoomPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                island ? l.room_welcome_island_body('$_balance') : l.room_welcome_body('$_balance'),
+                island
+                    ? l.room_welcome_island_body('$_balance')
+                    : l.room_welcome_body('$_balance'),
                 textAlign: TextAlign.center,
-                style: sheetBodyStyle(context, color: roomInk.withValues(alpha: 0.75)),
+                style: sheetBodyStyle(
+                  context,
+                  color: roomInk.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -135,11 +152,19 @@ class _RoomPageState extends State<RoomPage> {
                     backgroundColor: roomAccent(context),
                     foregroundColor: roomOnAccent(context),
                     minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   onPressed: () => Navigator.of(sheet).pop(),
                   icon: const Icon(LucideIcons.paintbrush, size: 18),
-                  label: Text(l.room_welcome_go, style: sheetActionStyle(context, color: roomOnAccent(context))),
+                  label: Text(
+                    l.room_welcome_go,
+                    style: sheetActionStyle(
+                      context,
+                      color: roomOnAccent(context),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -149,7 +174,12 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  void _coins() => showRoomCoins(context, ledger: _ledger, bestStreak: _best, balance: _balance);
+  void _coins() => showRoomCoins(
+    context,
+    ledger: _ledger,
+    bestStreak: _best,
+    balance: _balance,
+  );
   final List<List<RoomPlaced>> _history = [];
   String? _toast;
   bool _toastBad = true;
@@ -169,6 +199,7 @@ class _RoomPageState extends State<RoomPage> {
     HapticFeedback.selectionClick();
     await _room.restore(last);
   }
+
   bool _ready = false;
   String _loadedKey = '';
   String _hintKey = '';
@@ -176,7 +207,10 @@ class _RoomPageState extends State<RoomPage> {
 
   Map<int, int> _hints(RoomController room) {
     final item = _current;
-    if (!_editing || item == null || item.kind.onWall || item.kind == RoomKind.curtain) {
+    if (!_editing ||
+        item == null ||
+        item.kind.onWall ||
+        item.kind == RoomKind.curtain) {
       _hintKey = '';
       return _hintCells = const {};
     }
@@ -195,7 +229,9 @@ class _RoomPageState extends State<RoomPage> {
     _hintKey = key;
     final probe = item.copy();
     final trial = RoomLayout([...others, probe]);
-    final looks = model.hugsWall ? [for (var l = 0; l < model.looks.length; l++) l] : [item.look];
+    final looks = model.hugsWall
+        ? [for (var l = 0; l < model.looks.length; l++) l]
+        : [item.look];
     final out = <int, int>{};
     for (final look in looks) {
       probe.look = look;
@@ -273,10 +309,10 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   Map<String, String> _photos(RoomController room) => {
-        for (final item in room.placed)
-          if (item.kind == RoomKind.photo)
-            item.uid: item.photo.isEmpty ? RoomArt.defaultPhoto : item.photo,
-      };
+    for (final item in room.placed)
+      if (item.kind == RoomKind.photo)
+        item.uid: item.photo.isEmpty ? RoomArt.defaultPhoto : item.photo,
+  };
 
   String _problemText(RoomProblem problem) {
     final l = context.l10n;
@@ -345,7 +381,12 @@ class _RoomPageState extends State<RoomPage> {
       if (hit == null && current != null && current.kind != RoomKind.curtain) {
         final (cu, cv) = roomCell(p);
         final onFloor = floorCell(cu.floor(), cv.floor());
-        final onWall = p.dx >= 0 && p.dx <= roomWidth && p.dy >= 0 && p.dy <= 130 && !onFloor;
+        final onWall =
+            p.dx >= 0 &&
+            p.dx <= roomWidth &&
+            p.dy >= 0 &&
+            p.dy <= 130 &&
+            !onFloor;
         if (current.kind.onWall ? onWall : onFloor) {
           _moveTo(current, p);
           return;
@@ -384,7 +425,8 @@ class _RoomPageState extends State<RoomPage> {
     _dragStart = item.copy();
     _dragFrom = item.kind.onWall
         ? item.bounds(null).center
-        : roomPoint(item.u + item.a / 2, item.v + item.b / 2) - Offset(0, item.liftOn(host).toDouble());
+        : roomPoint(item.u + item.a / 2, item.v + item.b / 2) -
+              Offset(0, item.liftOn(host).toDouble());
     _guests = _room.layout.guestsOf(item);
     _guestStart = [for (final g in _guests) (g.u, g.v)];
     _remember();
@@ -393,7 +435,12 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   void _longPress(Offset p, double tolerance) {
-    final hit = roomHit(_room.layout, p, _ticker.tick.value, tolerance: tolerance);
+    final hit = roomHit(
+      _room.layout,
+      p,
+      _ticker.tick.value,
+      tolerance: tolerance,
+    );
     if (hit == null) return;
     HapticFeedback.mediumImpact();
     setState(() => _editing = true);
@@ -651,7 +698,9 @@ class _RoomPageState extends State<RoomPage> {
           final l = context.l10n;
           _say(
             item.kind == RoomKind.cloth
-                ? (item.model == 'mat' ? l.room_hint_cloth_small : l.room_hint_cloth_big)
+                ? (item.model == 'mat'
+                      ? l.room_hint_cloth_small
+                      : l.room_hint_cloth_big)
                 : l.room_no_space,
             bad: false,
           );
@@ -679,7 +728,9 @@ class _RoomPageState extends State<RoomPage> {
           final l = context.l10n;
           _say(
             item.kind == RoomKind.cloth
-                ? (item.model == 'mat' ? l.room_cloth_no_table_small : l.room_cloth_no_table_big)
+                ? (item.model == 'mat'
+                      ? l.room_cloth_no_table_small
+                      : l.room_cloth_no_table_big)
                 : l.room_no_space,
             bad: false,
             long: item.kind == RoomKind.cloth,
@@ -693,25 +744,30 @@ class _RoomPageState extends State<RoomPage> {
           _selected = placed!.uid;
           _before = placed.copy();
         });
-        if (bought) _say(context.l10n.room_bought, bad: false, icon: LucideIcons.sparkles);
+        if (bought)
+          _say(
+            context.l10n.room_bought,
+            bad: false,
+            icon: LucideIcons.sparkles,
+          );
     }
   }
 
   IconData get _weatherIcon => switch (_room.weatherMode) {
-        1 => LucideIcons.sun,
-        2 => LucideIcons.moon,
-        3 => LucideIcons.cloudRain,
-        4 => LucideIcons.square,
-        _ => LucideIcons.sunMoon,
-      };
+    1 => LucideIcons.sun,
+    2 => LucideIcons.moon,
+    3 => LucideIcons.cloudRain,
+    4 => LucideIcons.square,
+    _ => LucideIcons.sunMoon,
+  };
 
   String _weatherLabel(BuildContext context) => switch (_room.weatherMode) {
-        1 => context.l10n.room_weather_day,
-        2 => context.l10n.room_weather_night,
-        3 => context.l10n.room_weather_rain,
-        4 => context.l10n.room_weather_plain,
-        _ => context.l10n.room_weather_auto,
-      };
+    1 => context.l10n.room_weather_day,
+    2 => context.l10n.room_weather_night,
+    3 => context.l10n.room_weather_rain,
+    4 => context.l10n.room_weather_plain,
+    _ => context.l10n.room_weather_auto,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -782,58 +838,65 @@ class _RoomPageState extends State<RoomPage> {
                 duration: const Duration(milliseconds: 180),
                 opacity: shown ? 1 : 0,
                 child: Row(
-              children: [
-                _Floating(
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(LucideIcons.arrowLeft, color: roomInk),
-                  ),
-                ),
-                if (_editing && _selected != roomTrial) ...[
-                  const SizedBox(width: 8),
-                  AnimatedOpacity(
-                    duration: const Duration(milliseconds: 180),
-                    opacity: _history.isEmpty ? 0.35 : 1,
-                    child: _Floating(
+                  children: [
+                    _Floating(
                       child: IconButton(
-                        tooltip: l.room_undo,
-                        onPressed: _history.isEmpty ? null : _undo,
-                        icon: const Icon(LucideIcons.undo2, color: roomInk),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(LucideIcons.arrowLeft, color: roomInk),
                       ),
                     ),
-                  ),
-                ],
-                const SizedBox(width: 10),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    child: Text(
-                      _editing ? l.room_decorate : l.room_title,
-                      key: ValueKey(_editing),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: sheetTitleStyle(context, color: roomInk).copyWith(
-                        shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8)],
+                    if (_editing && _selected != roomTrial) ...[
+                      const SizedBox(width: 8),
+                      AnimatedOpacity(
+                        duration: const Duration(milliseconds: 180),
+                        opacity: _history.isEmpty ? 0.35 : 1,
+                        child: _Floating(
+                          child: IconButton(
+                            tooltip: l.room_undo,
+                            onPressed: _history.isEmpty ? null : _undo,
+                            icon: const Icon(LucideIcons.undo2, color: roomInk),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: Text(
+                          _editing ? l.room_decorate : l.room_title,
+                          key: ValueKey(_editing),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sheetTitleStyle(context, color: roomInk)
+                              .copyWith(
+                                shadows: const [
+                                  Shadow(
+                                    color: Color(0x80000000),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                _Floating(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: _coins,
-                    child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(end: _balance.toDouble()),
-                      duration: const Duration(milliseconds: 700),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, _) => RoomCoins(value: value.round(), size: 15),
+                    _Floating(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: _coins,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: _balance.toDouble()),
+                            duration: const Duration(milliseconds: 700),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, _) =>
+                                RoomCoins(value: value.round(), size: 15),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  ),
-                ),
-              ],
+                  ],
                 ),
               ),
             ),
@@ -855,7 +918,12 @@ class _RoomPageState extends State<RoomPage> {
                   ),
                   child: _toast == null
                       ? const SizedBox.shrink()
-                      : _Toast(key: ValueKey(_toast), text: _toast!, bad: _toastBad, icon: _toastIcon),
+                      : _Toast(
+                          key: ValueKey(_toast),
+                          text: _toast!,
+                          bad: _toastBad,
+                          icon: _toastIcon,
+                        ),
                 ),
               ),
             ),
@@ -869,7 +937,10 @@ class _RoomPageState extends State<RoomPage> {
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.15), end: Offset.zero).animate(animation),
+                  position: Tween(
+                    begin: const Offset(0, 0.15),
+                    end: Offset.zero,
+                  ).animate(animation),
                   child: child,
                 ),
               ),
@@ -884,49 +955,46 @@ class _RoomPageState extends State<RoomPage> {
             ),
           ),
           if (roomy)
-            Positioned(
-              right: 16,
-              top: padding.top + 68,
-              child: _fitButton(),
-            ),
+            Positioned(right: 16, top: padding.top + 68, child: _fitButton()),
         ],
       ),
     );
   }
 
   Widget _fitButton() => ListenableBuilder(
-        listenable: _zoom,
-        builder: (context, _) => AnimatedScale(
-          scale: _zoom.zoomed ? 1 : 0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutBack,
-          child: _Floating(
-            child: IconButton(
-              onPressed: _zoom.zoomed ? _zoom.fit : null,
-              icon: const Icon(LucideIcons.scan, size: 19, color: roomInk),
-            ),
-          ),
+    listenable: _zoom,
+    builder: (context, _) => AnimatedScale(
+      scale: _zoom.zoomed ? 1 : 0,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutBack,
+      child: _Floating(
+        child: IconButton(
+          onPressed: _zoom.zoomed ? _zoom.fit : null,
+          icon: const Icon(LucideIcons.scan, size: 19, color: roomInk),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _cornerBar(BuildContext context, bool shown) {
     final l = context.l10n;
     Widget small(IconData icon, String label, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: _Floating(
-            child: IconButton(
-              tooltip: label,
-              onPressed: onTap,
-              icon: Icon(icon, color: roomInk),
-            ),
-          ),
-        );
+      padding: const EdgeInsets.only(left: 8),
+      child: _Floating(
+        child: IconButton(
+          tooltip: label,
+          onPressed: onTap,
+          icon: Icon(icon, color: roomInk),
+        ),
+      ),
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         ListenableBuilder(
           listenable: _zoom,
-          builder: (context, child) => _zoom.zoomed ? child! : const SizedBox.shrink(),
+          builder: (context, child) =>
+              _zoom.zoomed ? child! : const SizedBox.shrink(),
           child: _fitButton(),
         ),
         if (shown) ...[
@@ -937,7 +1005,11 @@ class _RoomPageState extends State<RoomPage> {
           small(LucideIcons.paintbrush, l.room_decorate, _toggleEdit),
           small(LucideIcons.store, l.room_shop, _shop),
         ],
-        small(LucideIcons.ellipsis, l.room_show_buttons, () => setState(() => _shown = !shown)),
+        small(
+          LucideIcons.ellipsis,
+          l.room_show_buttons,
+          () => setState(() => _shown = !shown),
+        ),
       ],
     );
   }
@@ -986,16 +1058,29 @@ class _RoomPageState extends State<RoomPage> {
               decoration: BoxDecoration(
                 color: const Color(0xE61F1C27),
                 borderRadius: BorderRadius.circular(18),
-                boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x55000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
-                  Icon(LucideIcons.hand, size: 18, color: roomInk.withValues(alpha: 0.7)),
+                  Icon(
+                    LucideIcons.hand,
+                    size: 18,
+                    color: roomInk.withValues(alpha: 0.7),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       l.room_tap_hint,
-                      style: sheetBodyStyle(context, color: roomInk.withValues(alpha: 0.8)),
+                      style: sheetBodyStyle(
+                        context,
+                        color: roomInk.withValues(alpha: 0.8),
+                      ),
                     ),
                   ),
                 ],
@@ -1003,9 +1088,18 @@ class _RoomPageState extends State<RoomPage> {
             ),
           ),
           const SizedBox(width: 8),
-          _RoundAction(icon: LucideIcons.store, label: l.room_shop, onTap: _shop),
+          _RoundAction(
+            icon: LucideIcons.store,
+            label: l.room_shop,
+            onTap: _shop,
+          ),
           const SizedBox(width: 8),
-          _RoundAction(icon: LucideIcons.check, label: l.room_done, onTap: _toggleEdit, gold: true),
+          _RoundAction(
+            icon: LucideIcons.check,
+            label: l.room_done,
+            onTap: _toggleEdit,
+            gold: true,
+          ),
         ],
       );
     }
@@ -1019,7 +1113,13 @@ class _RoomPageState extends State<RoomPage> {
       decoration: BoxDecoration(
         color: const Color(0xEB1F1C27),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x55000000),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1045,14 +1145,22 @@ class _RoomPageState extends State<RoomPage> {
                       roomModelName(l, model.model),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: sheetHeadingStyle(context, size: 15, color: roomInk),
+                      style: sheetHeadingStyle(
+                        context,
+                        size: 15,
+                        color: roomInk,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       trying ? l.room_try_hint : l.room_drag_hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: sheetLabelStyle(context, size: 12, color: roomInk.withValues(alpha: 0.55)),
+                      style: sheetLabelStyle(
+                        context,
+                        size: 12,
+                        color: roomInk.withValues(alpha: 0.55),
+                      ),
                     ),
                   ],
                 ),
@@ -1065,20 +1173,32 @@ class _RoomPageState extends State<RoomPage> {
               children: [
                 if (turns)
                   _SmallAction(
-                    icon: wallSwitch ? LucideIcons.arrowLeftRight : LucideIcons.rotateCw,
+                    icon: wallSwitch
+                        ? LucideIcons.arrowLeftRight
+                        : LucideIcons.rotateCw,
                     label: wallSwitch ? l.room_other_wall : l.room_rotate,
                     onTap: _rotate,
                   ),
                 if (turns) const SizedBox(width: 6),
-                _SmallAction(icon: LucideIcons.x, label: l.cancel, onTap: () => _select(null)),
+                _SmallAction(
+                  icon: LucideIcons.x,
+                  label: l.cancel,
+                  onTap: () => _select(null),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Opacity(
                     opacity: afford ? 1 : 0.55,
                     child: _BigButton(
-                      icon: afford ? LucideIcons.shoppingBag : LucideIcons.coins,
-                      label: afford ? '${l.room_buy} · ${model.price}' : l.room_need('${model.price - _balance}'),
-                      onTap: afford ? _buyTrial : () => HapticFeedback.heavyImpact(),
+                      icon: afford
+                          ? LucideIcons.shoppingBag
+                          : LucideIcons.coins,
+                      label: afford
+                          ? '${l.room_buy} · ${model.price}'
+                          : l.room_need('${model.price - _balance}'),
+                      onTap: afford
+                          ? _buyTrial
+                          : () => HapticFeedback.heavyImpact(),
                       gold: true,
                     ),
                   ),
@@ -1086,37 +1206,51 @@ class _RoomPageState extends State<RoomPage> {
               ],
             )
           else
-          Row(
-            children: [
-              if (turns)
+            Row(
+              children: [
+                if (turns)
+                  Expanded(
+                    child: _SmallAction(
+                      icon: wallSwitch
+                          ? LucideIcons.arrowLeftRight
+                          : LucideIcons.rotateCw,
+                      label: wallSwitch ? l.room_other_wall : l.room_rotate,
+                      onTap: _rotate,
+                    ),
+                  ),
+                if (current.kind == RoomKind.photo)
+                  Expanded(
+                    child: _SmallAction(
+                      icon: LucideIcons.imagePlus,
+                      label: l.room_photo,
+                      onTap: _pickPhoto,
+                    ),
+                  ),
+                if (current.kind != RoomKind.curtain)
+                  Expanded(
+                    child: _SmallAction(
+                      icon: LucideIcons.replace,
+                      label: l.room_swap,
+                      onTap: _swap,
+                    ),
+                  ),
                 Expanded(
                   child: _SmallAction(
-                    icon: wallSwitch ? LucideIcons.arrowLeftRight : LucideIcons.rotateCw,
-                    label: wallSwitch ? l.room_other_wall : l.room_rotate,
-                    onTap: _rotate,
+                    icon: LucideIcons.packageOpen,
+                    label: l.room_put_away,
+                    onTap: _putAway,
                   ),
                 ),
-              if (current.kind == RoomKind.photo)
                 Expanded(
-                  child: _SmallAction(icon: LucideIcons.imagePlus, label: l.room_photo, onTap: _pickPhoto),
+                  child: _SmallAction(
+                    icon: LucideIcons.check,
+                    label: l.room_done,
+                    onTap: () => _select(null),
+                    gold: true,
+                  ),
                 ),
-              if (current.kind != RoomKind.curtain)
-                Expanded(
-                  child: _SmallAction(icon: LucideIcons.replace, label: l.room_swap, onTap: _swap),
-                ),
-              Expanded(
-                child: _SmallAction(icon: LucideIcons.packageOpen, label: l.room_put_away, onTap: _putAway),
-              ),
-              Expanded(
-                child: _SmallAction(
-                  icon: LucideIcons.check,
-                  label: l.room_done,
-                  onTap: () => _select(null),
-                  gold: true,
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -1124,7 +1258,11 @@ class _RoomPageState extends State<RoomPage> {
 }
 
 class _SwapSheet extends StatelessWidget {
-  const _SwapSheet({required this.current, required this.room, required this.balance});
+  const _SwapSheet({
+    required this.current,
+    required this.room,
+    required this.balance,
+  });
 
   final RoomPlaced current;
   final RoomController room;
@@ -1134,20 +1272,22 @@ class _SwapSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final mine = current.item;
-    final options = [
-      for (final item in roomItems)
-        if (item.id != mine.id &&
-            item.category == mine.category &&
-            item.kind.onWall == mine.kind.onWall)
-          item,
-    ]..sort((p, q) {
-        int rank(RoomItem i) => room.stored(i.id) > 0 ? 0 : (i.model == mine.model ? 1 : 2);
-        final a = rank(p);
-        final b = rank(q);
-        if (a != b) return a.compareTo(b);
-        final m = p.model.compareTo(q.model);
-        return m != 0 ? m : p.price.compareTo(q.price);
-      });
+    final options =
+        [
+          for (final item in roomItems)
+            if (item.id != mine.id &&
+                item.category == mine.category &&
+                item.kind.onWall == mine.kind.onWall)
+              item,
+        ]..sort((p, q) {
+          int rank(RoomItem i) =>
+              room.stored(i.id) > 0 ? 0 : (i.model == mine.model ? 1 : 2);
+          final a = rank(p);
+          final b = rank(q);
+          if (a != b) return a.compareTo(b);
+          final m = p.model.compareTo(q.model);
+          return m != 0 ? m : p.price.compareTo(q.price);
+        });
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.5,
@@ -1156,23 +1296,29 @@ class _SwapSheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Text(l.room_swap, style: sheetTitleStyle(context, color: roomInk)),
+              child: Text(
+                l.room_swap,
+                style: sheetTitleStyle(context, color: roomInk),
+              ),
             ),
             Expanded(
               child: FutureBuilder<void>(
-                future: RoomArt.loadAll([for (final o in options) o.looks.first.path]),
+                future: RoomArt.loadAll([
+                  for (final o in options) o.looks.first.path,
+                ]),
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 110,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 0.82,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 110,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 0.82,
+                        ),
                     itemCount: options.length,
                     itemBuilder: (context, i) {
                       final item = options[i];
@@ -1185,15 +1331,34 @@ class _SwapSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(14),
-                            onTap: ok ? () => Navigator.of(context).pop(item) : null,
+                            onTap: ok
+                                ? () => Navigator.of(context).pop(item)
+                                : null,
                             child: Padding(
                               padding: const EdgeInsets.all(6),
                               child: Column(
                                 children: [
-                                  Expanded(child: Center(child: RoomSprite(look: item.looks.first, size: 64))),
+                                  Expanded(
+                                    child: Center(
+                                      child: RoomSprite(
+                                        look: item.looks.first,
+                                        size: 64,
+                                      ),
+                                    ),
+                                  ),
                                   stored > 0
-                                      ? Text(l.room_owned, style: sheetLabelStyle(context, size: 11.5, color: roomAccent(context)))
-                                      : RoomCoins(value: item.price, size: 11.5),
+                                      ? Text(
+                                          l.room_owned,
+                                          style: sheetLabelStyle(
+                                            context,
+                                            size: 11.5,
+                                            color: roomAccent(context),
+                                          ),
+                                        )
+                                      : RoomCoins(
+                                          value: item.price,
+                                          size: 11.5,
+                                        ),
                                 ],
                               ),
                             ),
@@ -1226,7 +1391,13 @@ class _Toast extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xF21F1C27),
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x55000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1260,7 +1431,13 @@ class _Floating extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xCC1F1C27),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x55000000),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: child,
     );
@@ -1268,7 +1445,12 @@ class _Floating extends StatelessWidget {
 }
 
 class _BigButton extends StatelessWidget {
-  const _BigButton({required this.icon, required this.label, required this.onTap, this.gold = false});
+  const _BigButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.gold = false,
+  });
 
   final IconData icon;
   final String label;
@@ -1301,7 +1483,12 @@ class _BigButton extends StatelessWidget {
 }
 
 class _RoundAction extends StatelessWidget {
-  const _RoundAction({required this.icon, required this.label, required this.onTap, this.gold = false});
+  const _RoundAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.gold = false,
+  });
 
   final IconData icon;
   final String label;
@@ -1321,7 +1508,11 @@ class _RoundAction extends StatelessWidget {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Icon(icon, size: 21, color: gold ? roomOnAccent(context) : roomInk),
+            child: Icon(
+              icon,
+              size: 21,
+              color: gold ? roomOnAccent(context) : roomInk,
+            ),
           ),
         ),
       ),
@@ -1330,7 +1521,12 @@ class _RoundAction extends StatelessWidget {
 }
 
 class _SmallAction extends StatelessWidget {
-  const _SmallAction({required this.icon, required this.label, required this.onTap, this.gold = false});
+  const _SmallAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.gold = false,
+  });
 
   final IconData icon;
   final String label;
@@ -1354,14 +1550,22 @@ class _SmallAction extends StatelessWidget {
                 color: gold ? roomAccent(context) : roomCardHi,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 19, color: gold ? roomOnAccent(context) : roomInk),
+              child: Icon(
+                icon,
+                size: 19,
+                color: gold ? roomOnAccent(context) : roomInk,
+              ),
             ),
             const SizedBox(height: 4),
             FittedBox(
               child: Text(
                 label,
                 maxLines: 1,
-                style: sheetLabelStyle(context, size: 11.5, color: roomInk.withValues(alpha: 0.8)),
+                style: sheetLabelStyle(
+                  context,
+                  size: 11.5,
+                  color: roomInk.withValues(alpha: 0.8),
+                ),
               ),
             ),
           ],

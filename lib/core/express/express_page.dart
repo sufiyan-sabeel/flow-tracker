@@ -33,12 +33,9 @@ class _ExpressRevealState extends State<ExpressReveal>
   @override
   void initState() {
     super.initState();
-    Future.delayed(
-      Duration(milliseconds: 45 * widget.index.clamp(0, 8)),
-      () {
-        if (mounted) _enter.forward();
-      },
-    );
+    Future.delayed(Duration(milliseconds: 45 * widget.index.clamp(0, 8)), () {
+      if (mounted) _enter.forward();
+    });
   }
 
   @override
@@ -152,10 +149,7 @@ class ExpressScaffold extends StatelessWidget {
         ),
         actions: [
           for (final action in actions)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: action,
-            ),
+            Padding(padding: const EdgeInsets.only(right: 8), child: action),
           const SizedBox(width: 8),
         ],
       ),
@@ -173,15 +167,15 @@ class ExpressScaffold extends StatelessWidget {
               ),
               Expanded(
                 child: ScrollTopFade(
-          child: ListView(
-            padding: context.pagePadding(18, 14, 18, bottomPadding),
-            children: [
-              for (var i = 0; i < children.length; i++)
-                reveal
-                    ? ExpressReveal(index: i, child: children[i])
-                    : children[i],
-            ],
-          ),
+                  child: ListView(
+                    padding: context.pagePadding(18, 14, 18, bottomPadding),
+                    children: [
+                      for (var i = 0; i < children.length; i++)
+                        reveal
+                            ? ExpressReveal(index: i, child: children[i])
+                            : children[i],
+                    ],
+                  ),
                 ),
               ),
             ],

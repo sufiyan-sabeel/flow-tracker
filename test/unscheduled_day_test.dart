@@ -13,8 +13,8 @@ int get _today => AppClock.now().weekday;
 int get _otherWeekday => _today == 1 ? 2 : 1;
 
 Finder _button(String label) => find.byWidgetPredicate(
-      (widget) => widget is Semantics && widget.properties.label == label,
-    );
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
 
 Future<void> _tapCheck(WidgetTester tester) async {
   await tester.tap(_button('Mark Read as done'));
@@ -69,12 +69,7 @@ void main() {
   testWidgets('an already logged day does not warn again', (tester) async {
     await _pumpWith(
       tester,
-      testHabit(
-        id: 'a',
-        name: 'Read',
-        restDays: [_today],
-        done: lastDays(1),
-      ),
+      testHabit(id: 'a', name: 'Read', restDays: [_today], done: lastDays(1)),
     );
 
     await tester.tap(_button('Mark Read as not done'));

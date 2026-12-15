@@ -48,7 +48,9 @@ class _ExpressFocusStatsPageState extends State<ExpressFocusStatsPage> {
       for (final entry in stats.perHabit.entries)
         (
           name: habits.byId(entry.key)?.name ?? context.l10n.focus_free_session,
-          color: habits.byId(entry.key)?.color.shownIn(context) ?? context.tokens.muted,
+          color:
+              habits.byId(entry.key)?.color.shownIn(context) ??
+              context.tokens.muted,
           count: entry.value,
         ),
     ]..sort((a, b) => b.count.compareTo(a.count));
@@ -134,13 +136,13 @@ class _ExpressFocusStatsPageState extends State<ExpressFocusStatsPage> {
               offset: _offset,
               onOffset: (value) => setState(() => _offset = value),
               child: FocusRangeBars(
-              stats: stats,
-              range: _range,
-              color: accent,
-              stacks: widget.habitId == null
-                  ? focusStacks(context, stats, accent)
-                  : null,
-            ),
+                stats: stats,
+                range: _range,
+                color: accent,
+                stacks: widget.habitId == null
+                    ? focusStacks(context, stats, accent)
+                    : null,
+              ),
             ),
             if (focusChangeLine(context, stats) case final change?) ...[
               const SizedBox(height: 10),
@@ -258,9 +260,8 @@ class _ExpressFocusStatsPageState extends State<ExpressFocusStatsPage> {
             child: ExpressIconButton(
               icon: LucideIcons.history,
               tooltip: context.l10n.focus_history,
-              onPressed: () => AppNavigator.push(
-                FocusHistoryPage(habitId: widget.habitId),
-              ),
+              onPressed: () =>
+                  AppNavigator.push(FocusHistoryPage(habitId: widget.habitId)),
             ),
           ),
         ],

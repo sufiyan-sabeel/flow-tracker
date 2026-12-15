@@ -89,14 +89,21 @@ class IslandPill extends StatelessWidget {
               ],
             ),
           ),
-          Text(islandClock(context), style: label.copyWith(color: IslandKit.muted)),
+          Text(
+            islandClock(context),
+            style: label.copyWith(color: IslandKit.muted),
+          ),
           if (today.best > 0)
             Align(
               alignment: Alignment.centerRight,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(LucideIcons.flame, size: 14, color: IslandKit.fire),
+                  const Icon(
+                    LucideIcons.flame,
+                    size: 14,
+                    color: IslandKit.fire,
+                  ),
                   const SizedBox(width: 4),
                   Text('${today.best}', style: label),
                 ],
@@ -113,7 +120,9 @@ class IslandPill extends StatelessWidget {
         : context.watch<HabitsController>().byId(focus.habitId);
     final running = focus.isRunning;
     final waits = focusWaits(focus);
-    final tone = !focus.isBreak && habit != null ? habit.color.shownIn(context) : accent;
+    final tone = !focus.isBreak && habit != null
+        ? habit.color.shownIn(context)
+        : accent;
     final Widget lead = focus.isBreak
         ? _Bold(LucideIcons.coffee600, color: accent)
         : habit == null
@@ -136,7 +145,9 @@ class IslandPill extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             opacity: running || waits ? 1 : 0.55,
             child: Text(
-              focus.switchIn > 0 ? '${focus.switchIn}' : formatDuration(focus.displaySeconds),
+              focus.switchIn > 0
+                  ? '${focus.switchIn}'
+                  : formatDuration(focus.displaySeconds),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
@@ -151,7 +162,13 @@ class IslandPill extends StatelessWidget {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: KeyedSubtree(
-                key: ValueKey(waits ? 0 : running ? 1 : 2),
+                key: ValueKey(
+                  waits
+                      ? 0
+                      : running
+                      ? 1
+                      : 2,
+                ),
                 child: trailing,
               ),
             ),

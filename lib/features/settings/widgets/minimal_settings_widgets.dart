@@ -5,8 +5,7 @@ import 'package:flow_tracker/core/widgets/setting_info.dart';
 import 'package:flow_tracker/app/theme/app_tokens.dart';
 import 'package:flow_tracker/core/extensions/inset_extensions.dart';
 import 'package:flow_tracker/core/widgets/sheet_type.dart';
-export 'package:flow_tracker/core/minimal/minimal_kit.dart'
-    show MinimalTitle;
+export 'package:flow_tracker/core/minimal/minimal_kit.dart' show MinimalTitle;
 
 import 'package:flow_tracker/core/minimal/minimal_kit.dart';
 import 'package:flow_tracker/core/utils/responsive.dart';
@@ -29,13 +28,15 @@ class MinimalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(toolbarHeight: 52, leading: leading),
-      body: ScrollTopFade(child: ListView(
-        padding: context.pagePadding(22, 0, 22, 40),
-        children: [
-          MinimalTitle(title: title, subtitle: subtitle),
-          ...children,
-        ],
-      )),
+      body: ScrollTopFade(
+        child: ListView(
+          padding: context.pagePadding(22, 0, 22, 40),
+          children: [
+            MinimalTitle(title: title, subtitle: subtitle),
+            ...children,
+          ],
+        ),
+      ),
     );
   }
 }
@@ -247,8 +248,11 @@ Future<void> showOptionSheet(
                                   ),
                                 ),
                                 if (i == index)
-                                  Icon(LucideIcons.check,
-                                      size: 18, color: context.colors.primary),
+                                  Icon(
+                                    LucideIcons.check,
+                                    size: 18,
+                                    color: context.colors.primary,
+                                  ),
                               ],
                             ),
                           ),

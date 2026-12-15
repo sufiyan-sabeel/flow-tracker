@@ -67,10 +67,10 @@ class AppTheme {
         );
 
   static BorderSide cardEdge(bool isDark) => BorderSide(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.black.withValues(alpha: 0.05),
-      );
+    color: isDark
+        ? Colors.white.withValues(alpha: 0.06)
+        : Colors.black.withValues(alpha: 0.05),
+  );
 
   static Color adaptAccent(Color accent, bool isDark) {
     final luminance = accent.computeLuminance();
@@ -80,8 +80,9 @@ class AppTheme {
   }
 
   static SystemUiOverlayStyle systemBars(Brightness brightness) {
-    final icons =
-        brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    final icons = brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
 
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -96,14 +97,14 @@ class AppTheme {
   }
 
   static ButtonStyle _expressButton(Color foreground) => ButtonStyle(
-        shape: const WidgetStatePropertyAll(StadiumBorder()),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-        ),
-        textStyle: WidgetStatePropertyAll(
-          ExpressType.headline.at(15, weight: 800, color: foreground),
-        ),
-      );
+    shape: const WidgetStatePropertyAll(StadiumBorder()),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      ExpressType.headline.at(15, weight: 800, color: foreground),
+    ),
+  );
 
   static ColorScheme expressScheme(Brightness brightness, Color seed) {
     final dark = brightness == Brightness.dark;
@@ -115,18 +116,25 @@ class AppTheme {
 
     return base.copyWith(
       primary: accent,
-      onPrimary: accent.computeLuminance() > 0.179 ? Colors.black : Colors.white,
+      onPrimary: accent.computeLuminance() > 0.179
+          ? Colors.black
+          : Colors.white,
       surface: dark ? const Color(0xFF121212) : const Color(0xFFF2F2F2),
-      surfaceContainerLowest:
-          dark ? const Color(0xFF171717) : const Color(0xFFFFFFFF),
-      surfaceContainerLow:
-          dark ? const Color(0xFF1D1D1D) : const Color(0xFFF7F7F7),
-      surfaceContainer:
-          dark ? const Color(0xFF242424) : const Color(0xFFFFFFFF),
-      surfaceContainerHigh:
-          dark ? const Color(0xFF2C2C2C) : const Color(0xFFECECEC),
-      surfaceContainerHighest:
-          dark ? const Color(0xFF363636) : const Color(0xFFE0E0E0),
+      surfaceContainerLowest: dark
+          ? const Color(0xFF171717)
+          : const Color(0xFFFFFFFF),
+      surfaceContainerLow: dark
+          ? const Color(0xFF1D1D1D)
+          : const Color(0xFFF7F7F7),
+      surfaceContainer: dark
+          ? const Color(0xFF242424)
+          : const Color(0xFFFFFFFF),
+      surfaceContainerHigh: dark
+          ? const Color(0xFF2C2C2C)
+          : const Color(0xFFECECEC),
+      surfaceContainerHighest: dark
+          ? const Color(0xFF363636)
+          : const Color(0xFFE0E0E0),
       outlineVariant: dark ? const Color(0xFF383838) : const Color(0xFFDCDCDC),
     );
   }
@@ -195,12 +203,15 @@ class AppTheme {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
-      filledButtonTheme:
-          FilledButtonThemeData(style: _expressButton(scheme.onPrimary)),
-      outlinedButtonTheme:
-          OutlinedButtonThemeData(style: _expressButton(scheme.primary)),
-      textButtonTheme:
-          TextButtonThemeData(style: _expressButton(scheme.primary)),
+      filledButtonTheme: FilledButtonThemeData(
+        style: _expressButton(scheme.onPrimary),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _expressButton(scheme.primary),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: _expressButton(scheme.primary),
+      ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: scheme.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -228,31 +239,32 @@ class AppTheme {
     final accent = colors?.accent ?? adaptAccent(seed, isDark);
     final font = AppFont.of(minimal ? _fontFamily : classicFont);
 
-    final base = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: brightness,
-    ).copyWith(
-      primary: accent,
-      onPrimary: accent.computeLuminance() > 0.179 ? Colors.black : Colors.white,
-      surface: isDark
-          ? (minimal ? AppPalette.paperDark : AppPalette.darkSurface)
-          : (minimal ? const Color(0xFFFFFFFF) : const Color(0xFFFAFAFC)),
-      surfaceContainer: isDark
-          ? (minimal ? AppPalette.paperDarkCard : const Color(0xFF1A1A1A))
-          : (minimal ? const Color(0xFFF6F6F8) : const Color(0xFFF4F4F8)),
-      surfaceContainerHigh: isDark
-          ? (minimal ? const Color(0xFF1A1A1A) : const Color(0xFF1F1F22))
-          : (minimal ? const Color(0xFFEFEFF2) : const Color(0xFFEDEDF2)),
-      surfaceContainerHighest: isDark
-          ? (minimal ? AppPalette.paperDarkRaised : AppPalette.darkElevated)
-          : (minimal ? const Color(0xFFE9E9EC) : const Color(0xFFE4E4EC)),
-      outlineVariant: isDark
-          ? (minimal ? const Color(0xFF272727) : AppPalette.darkBorder)
-          : (minimal ? const Color(0xFFE4E4E8) : const Color(0xFFD9D9E0)),
-    );
+    final base = ColorScheme.fromSeed(seedColor: accent, brightness: brightness)
+        .copyWith(
+          primary: accent,
+          onPrimary: accent.computeLuminance() > 0.179
+              ? Colors.black
+              : Colors.white,
+          surface: isDark
+              ? (minimal ? AppPalette.paperDark : AppPalette.darkSurface)
+              : (minimal ? const Color(0xFFFFFFFF) : const Color(0xFFFAFAFC)),
+          surfaceContainer: isDark
+              ? (minimal ? AppPalette.paperDarkCard : const Color(0xFF1A1A1A))
+              : (minimal ? const Color(0xFFF6F6F8) : const Color(0xFFF4F4F8)),
+          surfaceContainerHigh: isDark
+              ? (minimal ? const Color(0xFF1A1A1A) : const Color(0xFF1F1F22))
+              : (minimal ? const Color(0xFFEFEFF2) : const Color(0xFFEDEDF2)),
+          surfaceContainerHighest: isDark
+              ? (minimal ? AppPalette.paperDarkRaised : AppPalette.darkElevated)
+              : (minimal ? const Color(0xFFE9E9EC) : const Color(0xFFE4E4EC)),
+          outlineVariant: isDark
+              ? (minimal ? const Color(0xFF272727) : AppPalette.darkBorder)
+              : (minimal ? const Color(0xFFE4E4E8) : const Color(0xFFD9D9E0)),
+        );
     final scheme = colors == null ? base : _paint(base, colors);
 
-    final cardColor = colors?.card ??
+    final cardColor =
+        colors?.card ??
         (isDark
             ? (minimal ? AppPalette.paperDarkCard : AppPalette.darkCard)
             : (minimal ? const Color(0xFFF6F6F8) : Colors.white));
@@ -298,18 +310,14 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         constraints: const BoxConstraints(maxWidth: phoneWidth),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(28),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dialogTheme: DialogThemeData(
         constraints: const BoxConstraints(minWidth: 280, maxWidth: paneWidth),
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: minimal
             ? MinimalType.display(22, color: scheme.onSurface)
             : TextStyle(
@@ -324,9 +332,7 @@ class AppTheme {
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardColor,

@@ -16,7 +16,9 @@ import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 String vacationSummary(BuildContext context, Habit habit) {
   if (habit.isOnVacation) return context.l10n.paused;
   final days = [...habit.restDays]
-    ..sort((a, b) => (a - Habit.weekStart + 7) % 7 - (b - Habit.weekStart + 7) % 7);
+    ..sort(
+      (a, b) => (a - Habit.weekStart + 7) % 7 - (b - Habit.weekStart + 7) % 7,
+    );
   if (days.isEmpty) return context.l10n.off;
   final labels = WeekdayLabels.shortMonFirst(
     Localizations.localeOf(context).languageCode,
@@ -89,15 +91,18 @@ class _VacationSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              on ? context.l10n.vacation_on_desc : context.l10n.vacation_off_desc,
+              on
+                  ? context.l10n.vacation_on_desc
+                  : context.l10n.vacation_off_desc,
               style: sheetBodyStyle(context, size: 13),
             ),
             if (on && habit.vacationEnd != null) ...[
               const SizedBox(height: 6),
               Text(
                 context.l10n.vacation_until(
-                  DateFormat.MMMEd(context.l10n.localeName)
-                      .format(habit.vacationEnd!),
+                  DateFormat.MMMEd(
+                    context.l10n.localeName,
+                  ).format(habit.vacationEnd!),
                 ),
                 style: sheetHeadingStyle(context, size: 13, color: accent),
               ),
@@ -120,9 +125,11 @@ class _VacationSheet extends StatelessWidget {
                           : context.l10n.count_days(days),
                       selected: false,
                       color: accent,
-                      onTap: () => context
-                          .read<HabitsController>()
-                          .setVacation(habit.id, true, days: days),
+                      onTap: () => context.read<HabitsController>().setVacation(
+                        habit.id,
+                        true,
+                        days: days,
+                      ),
                     ),
                 ],
               ),

@@ -261,8 +261,8 @@ class _BackgroundOption extends StatelessWidget {
     final outline = themed
         ? context.colors.outlineVariant
         : isDark
-            ? const Color(0xFF2C2C2E)
-            : const Color(0xFFD8D8E0);
+        ? const Color(0xFF2C2C2E)
+        : const Color(0xFFD8D8E0);
     final dotColor = isDark
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.black.withValues(alpha: 0.1);
@@ -275,16 +275,15 @@ class _BackgroundOption extends StatelessWidget {
             AspectRatio(
               aspectRatio: 1,
               child: Container(
-                decoration: (themed
-                        ? _themed(context.colors)
-                        : _preview(isDark))
-                    .copyWith(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: selected ? accent : outline,
-                    width: selected ? 2 : 1,
-                  ),
-                ),
+                decoration:
+                    (themed ? _themed(context.colors) : _preview(isDark))
+                        .copyWith(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: selected ? accent : outline,
+                            width: selected ? 2 : 1,
+                          ),
+                        ),
                 child: index == 2
                     ? CustomPaint(painter: _MiniDotsPainter(dotColor))
                     : null,
@@ -336,8 +335,9 @@ class _CustomBackgroundOption extends StatelessWidget {
               aspectRatio: 1,
               child: Container(
                 decoration: BoxDecoration(
-                  color:
-                      isDark ? const Color(0xFF161616) : const Color(0xFFEDEDF3),
+                  color: isDark
+                      ? const Color(0xFF161616)
+                      : const Color(0xFFEDEDF3),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: selected ? accent : outline,
@@ -352,8 +352,11 @@ class _CustomBackgroundOption extends StatelessWidget {
                 ),
                 child: hasImage
                     ? null
-                    : Icon(LucideIcons.imagePlus,
-                        size: 20, color: context.tokens.muted),
+                    : Icon(
+                        LucideIcons.imagePlus,
+                        size: 20,
+                        color: context.tokens.muted,
+                      ),
               ),
             ),
             const SizedBox(height: 6),
@@ -390,5 +393,6 @@ class _MiniDotsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MiniDotsPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_MiniDotsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

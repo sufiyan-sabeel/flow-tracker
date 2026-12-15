@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 int habitColumns(double width) => width >= 1320
     ? 3
     : width >= 700
-        ? 2
-        : 1;
+    ? 2
+    : 1;
 
 class GridSpot {
   const GridSpot({
@@ -20,11 +20,11 @@ class GridSpot {
   final bool end;
 
   BorderRadius corners(Radius edge, Radius joint) => BorderRadius.only(
-        topLeft: top && start ? edge : joint,
-        topRight: top && end ? edge : joint,
-        bottomLeft: bottom && start ? edge : joint,
-        bottomRight: bottom && end ? edge : joint,
-      );
+    topLeft: top && start ? edge : joint,
+    topRight: top && end ? edge : joint,
+    bottomLeft: bottom && start ? edge : joint,
+    bottomRight: bottom && end ? edge : joint,
+  );
 }
 
 class HabitGrid extends StatelessWidget {
@@ -47,7 +47,13 @@ class HabitGrid extends StatelessWidget {
   final int moreCount;
   final EdgeInsets padding;
   final double gap;
-  final Widget Function(BuildContext context, bool extra, int slot, GridSpot spot) cell;
+  final Widget Function(
+    BuildContext context,
+    bool extra,
+    int slot,
+    GridSpot spot,
+  )
+  cell;
 
   Widget _columns(BuildContext context, bool extra, int length) {
     return Row(
@@ -89,10 +95,7 @@ class HabitGrid extends StatelessWidget {
       children: [
         header,
         _columns(context, false, count),
-        if (fold != null) ...[
-          fold!,
-          _columns(context, true, moreCount),
-        ],
+        if (fold != null) ...[fold!, _columns(context, true, moreCount)],
       ],
     );
   }

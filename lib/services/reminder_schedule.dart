@@ -52,9 +52,11 @@ class ReminderSchedule {
     int? minutes,
   }) {
     if (done || due == null || minutes == null) return null;
-    final at = DateTime(due.year, due.month, due.day).add(
-      Duration(minutes: minutes),
-    );
+    final at = DateTime(
+      due.year,
+      due.month,
+      due.day,
+    ).add(Duration(minutes: minutes));
     return at.isAfter(now) ? at : null;
   }
 
@@ -84,7 +86,13 @@ class ReminderSchedule {
       final day = DateTime(from.year, from.month, from.day + offset);
       if (!due(day)) continue;
       for (final slot in slots) {
-        final at = DateTime(day.year, day.month, day.day, slot ~/ 60, slot % 60);
+        final at = DateTime(
+          day.year,
+          day.month,
+          day.day,
+          slot ~/ 60,
+          slot % 60,
+        );
         if (at.isBefore(from)) continue;
         moments.add(at);
         if (moments.length >= limit) return moments;

@@ -51,16 +51,18 @@ class StreakApp extends StatelessWidget {
               ? media
               : media.copyWith(disableAnimations: true),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppTheme.systemBars(Theme.of(context).brightness),
-          child: AppLockGate(
-            child: AppBackground(
-              child: _DesktopFrame(
-                shell: settings.onboardingDone,
-                child: SheetSwipeClose(child: child ?? const SizedBox.shrink()),
+            value: AppTheme.systemBars(Theme.of(context).brightness),
+            child: AppLockGate(
+              child: AppBackground(
+                child: _DesktopFrame(
+                  shell: settings.onboardingDone,
+                  child: SheetSwipeClose(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
         );
       },
       locale: settings.locale,

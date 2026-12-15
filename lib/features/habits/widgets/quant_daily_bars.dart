@@ -25,7 +25,8 @@ class QuantDailyBars extends StatelessWidget {
     final unit = habit.isTimeAmount || habit.unitLabel.isEmpty
         ? ''
         : ' ${habit.unitLabel}';
-    final dates = _sparseDays(today, span) ??
+    final dates =
+        _sparseDays(today, span) ??
         [for (var i = 0; i < span; i++) start.addDays(i)];
     final amounts = [
       for (final day in dates) habit.completions[day.dayKey]?.count ?? 0,

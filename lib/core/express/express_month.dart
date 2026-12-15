@@ -271,7 +271,9 @@ class _MonthCell extends StatelessWidget {
     final relapse = state == ExpressDayState.relapse;
     final future = state == ExpressDayState.future;
     final ink = done
-        ? (habit.color.shownIn(context).computeLuminance() > 0.55 ? Colors.black : Colors.white)
+        ? (habit.color.shownIn(context).computeLuminance() > 0.55
+              ? Colors.black
+              : Colors.white)
         : relapse
         ? Colors.white
         : state.mark != null
@@ -306,8 +308,7 @@ class _MonthCell extends StatelessWidget {
                   tabular: true,
                 ),
               ),
-              if (state.mark case final mark?)
-                mark.glyph(context, 10),
+              if (state.mark case final mark?) mark.glyph(context, 10),
               if (habit.kind == HabitKind.quantitative &&
                   !future &&
                   (habit.completions[date.dayKey]?.count ?? 0) > 0)

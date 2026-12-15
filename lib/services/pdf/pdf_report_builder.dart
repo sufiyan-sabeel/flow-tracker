@@ -137,10 +137,7 @@ class PdfReportBuilder {
         blocks.add(
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 10, bottom: 4),
-            child: pw.Text(
-              continuedNote ?? 'continued',
-              style: style.caption,
-            ),
+            child: pw.Text(continuedNote ?? 'continued', style: style.caption),
           ),
         );
       }
@@ -468,9 +465,7 @@ class PdfReportBuilder {
           children: [
             for (var j = 0; j < 3; j++) ...[
               if (j > 0) pw.SizedBox(width: 9),
-              pw.Expanded(
-                child: j < slice.length ? slice[j] : pw.SizedBox(),
-              ),
+              pw.Expanded(child: j < slice.length ? slice[j] : pw.SizedBox()),
             ],
           ],
         ),

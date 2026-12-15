@@ -35,8 +35,8 @@ class _TodayWeekStripState extends State<TodayWeekStrip> {
   DateTime get _earliest => widget.habits.isEmpty
       ? AppClock.today()
       : widget.habits
-          .map((habit) => habit.startedAt)
-          .reduce((a, b) => a.isBefore(b) ? a : b);
+            .map((habit) => habit.startedAt)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
 
   void _swipe(DragEndDetails details, DateTime first) {
     final velocity = details.primaryVelocity ?? 0;
@@ -73,40 +73,40 @@ class _TodayWeekStripState extends State<TodayWeekStrip> {
         child: _ExpressFrame(
           express: express,
           child: ClipRect(
-          child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 260),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (child, animation) {
-            final incoming = child.key == ValueKey(_back);
-            return SlideTransition(
-              position: Tween(
-                begin: Offset(incoming ? -_dir : _dir, 0),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            );
-          },
-          child: Row(
-            key: ValueKey(_back),
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: _Day(
-                    day: first.addDays(i),
-                    label: labels[i].replaceAll('.', ''),
-                    done: tallies[i].done,
-                    due: tallies[i].due,
-                    today: today,
-                    accent: accent,
-                    ink: ink,
-                    express: express,
-                    onTap: widget.onSelected,
-                  ),
-                ),
-            ],
-          ),
-          ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final incoming = child.key == ValueKey(_back);
+                return SlideTransition(
+                  position: Tween(
+                    begin: Offset(incoming ? -_dir : _dir, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                );
+              },
+              child: Row(
+                key: ValueKey(_back),
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: _Day(
+                        day: first.addDays(i),
+                        label: labels[i].replaceAll('.', ''),
+                        done: tallies[i].done,
+                        due: tallies[i].due,
+                        today: today,
+                        accent: accent,
+                        ink: ink,
+                        express: express,
+                        onTap: widget.onSelected,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -153,7 +153,12 @@ class _Day extends StatelessWidget {
   final bool express;
   final ValueChanged<DateTime> onTap;
 
-  Widget _expressDay(BuildContext context, bool isToday, bool complete, double ratio) {
+  Widget _expressDay(
+    BuildContext context,
+    bool isToday,
+    bool complete,
+    double ratio,
+  ) {
     final scheme = context.colors;
     final number = Text(
       '${day.day}',
@@ -163,10 +168,10 @@ class _Day extends StatelessWidget {
         color: complete
             ? ink
             : isToday
-                ? accent
-                : due > 0
-                    ? scheme.onSurface
-                    : context.tokens.muted,
+            ? accent
+            : due > 0
+            ? scheme.onSurface
+            : context.tokens.muted,
       ),
     );
     if (complete || isToday) {
@@ -235,35 +240,35 @@ class _Day extends StatelessWidget {
               if (express)
                 _expressDay(context, isToday, complete, ratio)
               else
-              SizedBox(
-                width: 38,
-                height: 38,
-                child: CustomPaint(
-                  painter: _RingPainter(
-                    ratio: ratio,
-                    complete: complete,
-                    accent: accent,
-                    track: scheme.onSurface.withValues(alpha: 0.12),
-                    outline: isToday ? accent : Colors.transparent,
-                  ),
-                  child: Center(
-                    child: Text(
-                            '${day.day}',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: isToday || complete
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: complete
-                                  ? ink
-                                  : isToday || due > 0
-                                      ? scheme.onSurface
-                                      : muted,
-                            ),
-                          ),
+                SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      ratio: ratio,
+                      complete: complete,
+                      accent: accent,
+                      track: scheme.onSurface.withValues(alpha: 0.12),
+                      outline: isToday ? accent : Colors.transparent,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${day.day}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: isToday || complete
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                          color: complete
+                              ? ink
+                              : isToday || due > 0
+                              ? scheme.onSurface
+                              : muted,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

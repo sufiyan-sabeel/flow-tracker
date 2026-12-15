@@ -140,12 +140,8 @@ class PdfStyle {
   pw.ThemeData get documentTheme =>
       pw.ThemeData.withFont(base: _base, bold: _bold);
 
-  pw.TextStyle get coverTitle => pw.TextStyle(
-    font: _bold,
-    fontSize: 30,
-    color: theme.ink,
-    lineSpacing: 3,
-  );
+  pw.TextStyle get coverTitle =>
+      pw.TextStyle(font: _bold, fontSize: 30, color: theme.ink, lineSpacing: 3);
 
   pw.TextStyle get wordmark => pw.TextStyle(
     font: _bold,
@@ -168,11 +164,8 @@ class PdfStyle {
     lineSpacing: 2,
   );
 
-  pw.TextStyle get h2 => pw.TextStyle(
-    font: _bold,
-    fontSize: 13,
-    color: theme.ink,
-  );
+  pw.TextStyle get h2 =>
+      pw.TextStyle(font: _bold, fontSize: 13, color: theme.ink);
 
   pw.TextStyle get body => pw.TextStyle(
     font: _base,
@@ -188,17 +181,11 @@ class PdfStyle {
     lineSpacing: 1.4,
   );
 
-  pw.TextStyle get table => pw.TextStyle(
-    font: _base,
-    fontSize: 8.5,
-    color: theme.ink,
-  );
+  pw.TextStyle get table =>
+      pw.TextStyle(font: _base, fontSize: 8.5, color: theme.ink);
 
-  pw.TextStyle get caption => pw.TextStyle(
-    font: _base,
-    fontSize: 8,
-    color: theme.muted,
-  );
+  pw.TextStyle get caption =>
+      pw.TextStyle(font: _base, fontSize: 8, color: theme.muted);
 
   pw.TextStyle get metaLabel => pw.TextStyle(
     font: _bold,
@@ -207,23 +194,14 @@ class PdfStyle {
     letterSpacing: 0.6,
   );
 
-  pw.TextStyle get footer => pw.TextStyle(
-    font: _base,
-    fontSize: 7.5,
-    color: theme.muted,
-  );
+  pw.TextStyle get footer =>
+      pw.TextStyle(font: _base, fontSize: 7.5, color: theme.muted);
 
-  pw.TextStyle get stat => pw.TextStyle(
-    font: _bold,
-    fontSize: 19,
-    color: theme.ink,
-  );
+  pw.TextStyle get stat =>
+      pw.TextStyle(font: _bold, fontSize: 19, color: theme.ink);
 
-  pw.TextStyle get accentStat => pw.TextStyle(
-    font: _bold,
-    fontSize: 20,
-    color: theme.accent,
-  );
+  pw.TextStyle get accentStat =>
+      pw.TextStyle(font: _bold, fontSize: 20, color: theme.accent);
 }
 
 /// Flutter-side view of a [PdfTheme], so the picker can draw the same colours

@@ -32,10 +32,7 @@ class SlotTransition extends StatelessWidget {
             heightFactor: height,
             child: Opacity(
               opacity: fade,
-              child: Transform.scale(
-                scale: 0.96 + 0.04 * fade,
-                child: child,
-              ),
+              child: Transform.scale(scale: 0.96 + 0.04 * fade, child: child),
             ),
           ),
         );

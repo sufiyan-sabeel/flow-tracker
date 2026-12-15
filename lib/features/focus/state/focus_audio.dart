@@ -7,18 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flow_tracker/core/utils/app_dirs.dart';
 
 class FocusTrack {
-  const FocusTrack({
-    required this.id,
-    required this.name,
-    required this.asset,
-  });
+  const FocusTrack({required this.id, required this.name, required this.asset});
 
   final String id;
   final String name;
   final bool asset;
 
-  Source get source =>
-      asset ? AssetSource('sounds/$id') : DeviceFileSource(id);
+  Source get source => asset ? AssetSource('sounds/$id') : DeviceFileSource(id);
 
   bool get loops => asset && loopingTracks.contains(id);
 
@@ -29,11 +24,7 @@ class FocusTrack {
     if (index <= 0) return null;
     final path = raw.substring(0, index);
     if (!File(path).existsSync()) return null;
-    return FocusTrack(
-      id: path,
-      name: raw.substring(index + 1),
-      asset: false,
-    );
+    return FocusTrack(id: path, name: raw.substring(index + 1), asset: false);
   }
 
   static const _folder = 'tracks';
@@ -42,8 +33,11 @@ class FocusTrack {
     final dir = Directory('${(await appDataDir()).path}/$folder');
     if (!dir.existsSync()) dir.createSync(recursive: true);
     final found = source.split('.').last.toLowerCase();
-    final extension = FocusAudio.trackExtensions.contains(found) ? found : 'mp3';
-    final dest = '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$extension';
+    final extension = FocusAudio.trackExtensions.contains(found)
+        ? found
+        : 'mp3';
+    final dest =
+        '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$extension';
     await File(source).copy(dest);
     return dest;
   }
@@ -123,9 +117,7 @@ class FocusAudio {
       await _start(_queue[index < 0 ? 0 : index]);
       return;
     }
-    final next = _shuffle
-        ? _pickRandom(index)
-        : (index + 1) % _queue.length;
+    final next = _shuffle ? _pickRandom(index) : (index + 1) % _queue.length;
     await _start(_queue[next]);
   }
 
@@ -171,7 +163,8 @@ class FocusAudio {
     _queue = tracks;
     _shuffle = shuffle;
     _repeatOne = repeatOne;
-    final start = from ??
+    final start =
+        from ??
         (shuffle ? tracks[_random.nextInt(tracks.length)] : tracks.first);
     await _start(start);
   }
@@ -251,7 +244,9 @@ class FocusAudio {
     if (Platform.isAndroid) {
       await _effects.setAudioContext(
         AudioContext(
-          android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+          android: const AudioContextAndroid(
+            audioFocus: AndroidAudioFocus.none,
+          ),
         ),
       );
     }

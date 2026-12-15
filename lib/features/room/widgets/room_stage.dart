@@ -179,12 +179,14 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
   void _layout(Size view, double ratio) {
     _ratio = ratio;
     final byWidth = (view.width - 12) / roomWidth;
-    final byHeight =
-        (view.height - widget.insets.vertical - 12) / roomHeight;
+    final byHeight = (view.height - widget.insets.vertical - 12) / roomHeight;
     final fit = byWidth < byHeight ? byWidth : byHeight;
     final physical = (fit * ratio).floorToDouble().clamp(1.0, 99.0);
     final base = physical / ratio;
-    if (view != _view || base != _base || _origin == null || widget.insets != _insets) {
+    if (view != _view ||
+        base != _base ||
+        _origin == null ||
+        widget.insets != _insets) {
       _view = view;
       _base = base;
       _insets = widget.insets;
@@ -200,7 +202,9 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
     _s0 = 1;
     _mode = _Mode.pan;
     final drag = widget.onDragStart;
-    if (d.pointerCount == 1 && drag != null && drag(_room(d.localFocalPoint), _tolerance)) {
+    if (d.pointerCount == 1 &&
+        drag != null &&
+        drag(_room(d.localFocalPoint), _tolerance)) {
       _mode = _Mode.drag;
     }
   }
@@ -246,7 +250,9 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
         final zoom = widget.zoom;
         if (zoom != null) {
           final zoomed = _zoom > 1.01;
-          WidgetsBinding.instance.addPostFrameCallback((_) => zoom._set(zoomed));
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => zoom._set(zoomed),
+          );
         }
         return ClipRect(
           child: GestureDetector(
@@ -256,7 +262,8 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
                 : (d) => widget.onTap!(_room(d.localPosition), _tolerance),
             onLongPressStart: widget.onLongPress == null
                 ? null
-                : (d) => widget.onLongPress!(_room(d.localPosition), _tolerance),
+                : (d) =>
+                      widget.onLongPress!(_room(d.localPosition), _tolerance),
             onScaleStart: _start,
             onScaleUpdate: _update,
             onScaleEnd: _end,
@@ -295,28 +302,32 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
                   ),
                 ),
                 if (widget.zoom == null)
-                Positioned(
-                  right: 16,
-                  top: widget.insets.top + 4,
-                  child: AnimatedScale(
-                    scale: _zoom > 1.01 ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutBack,
-                    child: Material(
-                      color: const Color(0xCC1F1C27),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: _zoom > 1.01 ? _fit : null,
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(LucideIcons.scan, size: 19, color: Color(0xFFF3EEE6)),
+                  Positioned(
+                    right: 16,
+                    top: widget.insets.top + 4,
+                    child: AnimatedScale(
+                      scale: _zoom > 1.01 ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutBack,
+                      child: Material(
+                        color: const Color(0xCC1F1C27),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: _zoom > 1.01 ? _fit : null,
+                          child: const SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              LucideIcons.scan,
+                              size: 19,
+                              color: Color(0xFFF3EEE6),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

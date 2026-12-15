@@ -37,12 +37,13 @@ class AppFont {
     if (!Platform.isAndroid) return null;
     try {
       final match = RegExp('oneuisans|samsungone', caseSensitive: false);
-      final files = Directory('/system/fonts')
-          .listSync()
-          .whereType<File>()
-          .where((f) => match.hasMatch(_name(f)))
-          .toList()
-        ..sort((a, b) => _rank(a).compareTo(_rank(b)));
+      final files =
+          Directory('/system/fonts')
+              .listSync()
+              .whereType<File>()
+              .where((f) => match.hasMatch(_name(f)))
+              .toList()
+            ..sort((a, b) => _rank(a).compareTo(_rank(b)));
       return files.isEmpty ? null : files.first;
     } catch (_) {
       return null;
@@ -55,7 +56,9 @@ class AppFont {
   static int _rank(File file) {
     final name = _name(file);
     var rank = 0;
-    if (RegExp('kr|jp|sc|tc|cn|hk').hasMatch(name.replaceAll('oneuisans', ''))) {
+    if (RegExp(
+      'kr|jp|sc|tc|cn|hk',
+    ).hasMatch(name.replaceAll('oneuisans', ''))) {
       rank += 4;
     }
     if (!name.contains('vf') && !name.contains('regular')) rank += 1;

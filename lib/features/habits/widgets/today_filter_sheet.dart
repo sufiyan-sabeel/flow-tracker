@@ -14,9 +14,7 @@ import 'package:flow_tracker/features/settings/state/settings_controller.dart';
 import 'package:flow_tracker/features/settings/widgets/settings_rows.dart';
 
 bool todayFiltered(SettingsController settings) =>
-    settings.todayOnly ||
-    settings.hideTracking ||
-    settings.hideClean;
+    settings.todayOnly || settings.hideTracking || settings.hideClean;
 
 Future<void> showTodayFilterSheet(
   BuildContext context, {
@@ -77,10 +75,12 @@ class _TodayFilterSheetState extends State<_TodayFilterSheet> {
     final modes = [context.l10n.week, context.l10n.month, context.l10n.year];
     final settings = context.watch<SettingsController>();
     final tracked = context.select<HabitsController, bool>(
-      (habits) => habits.habits.any((habit) => habit.tracking && !habit.isScale),
+      (habits) =>
+          habits.habits.any((habit) => habit.tracking && !habit.isScale),
     );
     final avoids = context.select<HabitsController, bool>(
-      (habits) => habits.habits.any((habit) => habit.kind == HabitKind.negative),
+      (habits) =>
+          habits.habits.any((habit) => habit.kind == HabitKind.negative),
     );
     return SafeArea(
       top: false,
@@ -240,7 +240,11 @@ class TodayAllDone extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(LucideIcons.circleCheckBig, size: 36, color: context.tokens.muted),
+          Icon(
+            LucideIcons.circleCheckBig,
+            size: 36,
+            color: context.tokens.muted,
+          ),
           const SizedBox(height: 12),
           Text(
             context.l10n.all_done_today,

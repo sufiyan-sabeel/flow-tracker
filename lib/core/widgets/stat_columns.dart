@@ -27,11 +27,7 @@ List<Widget> spanned(BuildContext context, List<Widget> items) {
   while (rest.isNotEmpty && rest.first is SizedBox) {
     lead.add(rest.removeAt(0));
   }
-  return [
-    ...items.take(cut),
-    ...lead,
-    StatColumns(cards: rest),
-  ];
+  return [...items.take(cut), ...lead, StatColumns(cards: rest)];
 }
 
 class StatColumns extends StatelessWidget {
@@ -61,8 +57,8 @@ class StatColumns extends StatelessWidget {
           final column = stay && last != null
               ? last
               : left.length <= right.length
-                  ? left
-                  : right;
+              ? left
+              : right;
           if (column.isEmpty) {
             while (group.isNotEmpty && group.first is SizedBox) {
               group.removeAt(0);

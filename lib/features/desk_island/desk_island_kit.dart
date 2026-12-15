@@ -26,10 +26,9 @@ class IslandKit {
   static const figures = [FontFeature.tabularFigures()];
 }
 
-List<Habit> islandFocusHabits(HabitsController habits) => focusOrder(habits.habits)
-    .where((h) => h.kind != HabitKind.negative)
-    .take(6)
-    .toList();
+List<Habit> islandFocusHabits(HabitsController habits) => focusOrder(
+  habits.habits,
+).where((h) => h.kind != HabitKind.negative).take(6).toList();
 
 int? parseClock(String raw) {
   final text = raw.trim().replaceAll(RegExp('[hH. ]'), ':');
@@ -57,7 +56,8 @@ int? parseClock(String raw) {
 }
 
 bool focusWaits(FocusController focus) =>
-    focus.isActive && (focus.isAwaiting || focus.switchIn > 0 || focus.isFinished);
+    focus.isActive &&
+    (focus.isAwaiting || focus.switchIn > 0 || focus.isFinished);
 
 void openInApp(Widget page) {
   AppNavigator.push(page, fade: true);
@@ -126,7 +126,11 @@ class IslandRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.value, required this.color, required this.stroke});
+  const _RingPainter({
+    required this.value,
+    required this.color,
+    required this.stroke,
+  });
 
   final double? value;
   final Color color;
@@ -209,7 +213,11 @@ class _IslandButtonState extends State<IslandButton> {
     }
     final ink = primary || tint == null ? Colors.white : tint;
     final off = widget.onTap == null;
-    final height = widget.compact ? 30.0 : widget.tall ? 44.0 : 38.0;
+    final height = widget.compact
+        ? 30.0
+        : widget.tall
+        ? 44.0
+        : 38.0;
     return Semantics(
       button: true,
       enabled: !off,
@@ -236,17 +244,25 @@ class _IslandButtonState extends State<IslandButton> {
                 duration: const Duration(milliseconds: 160),
                 height: height,
                 width: widget.expand ? double.infinity : null,
-                padding: EdgeInsets.symmetric(horizontal: widget.compact ? 11 : 16),
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.compact ? 11 : 16,
+                ),
                 decoration: BoxDecoration(
                   color: fill,
                   borderRadius: BorderRadius.circular(height / 2),
                 ),
                 child: Row(
-                  mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisSize: widget.expand
+                      ? MainAxisSize.max
+                      : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.icon != null) ...[
-                      Icon(widget.icon, size: widget.compact ? 14 : 16, color: ink),
+                      Icon(
+                        widget.icon,
+                        size: widget.compact ? 14 : 16,
+                        color: ink,
+                      ),
                       const SizedBox(width: 7),
                     ],
                     Flexible(
@@ -255,7 +271,11 @@ class _IslandButtonState extends State<IslandButton> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: widget.compact ? 12.5 : widget.tall ? 14.5 : 13.5,
+                          fontSize: widget.compact
+                              ? 12.5
+                              : widget.tall
+                              ? 14.5
+                              : 13.5,
                           fontWeight: FontWeight.w700,
                           color: ink,
                         ),
@@ -350,11 +370,7 @@ class _IslandIconButtonState extends State<IslandIconButton> {
 }
 
 class IslandHover extends StatefulWidget {
-  const IslandHover({
-    super.key,
-    required this.builder,
-    this.onTap,
-  });
+  const IslandHover({super.key, required this.builder, this.onTap});
 
   final Widget Function(BuildContext context, bool hover) builder;
   final VoidCallback? onTap;
@@ -369,7 +385,9 @@ class _IslandHoverState extends State<IslandHover> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+      cursor: widget.onTap == null
+          ? MouseCursor.defer
+          : SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
@@ -382,10 +400,12 @@ class _IslandHoverState extends State<IslandHover> {
 }
 
 BoxDecoration islandTile(bool hover) => BoxDecoration(
-      color: hover ? IslandKit.tileHover : IslandKit.tile,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.white.withValues(alpha: hover ? 0.08 : 0.04)),
-    );
+  color: hover ? IslandKit.tileHover : IslandKit.tile,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(
+    color: Colors.white.withValues(alpha: hover ? 0.08 : 0.04),
+  ),
+);
 
 class IslandEnter extends StatelessWidget {
   const IslandEnter({super.key, required this.index, required this.child});
@@ -404,7 +424,10 @@ class IslandEnter extends StatelessWidget {
       child: child,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, 10 * (1 - t)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, 10 * (1 - t)),
+          child: child,
+        ),
       ),
     );
   }
@@ -474,7 +497,9 @@ class _IslandFadeState extends State<IslandFade> {
             ).createShader(rect);
           },
           child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            behavior: ScrollConfiguration.of(
+              context,
+            ).copyWith(scrollbars: false),
             child: PrimaryScrollController(
               controller: _scroll,
               child: RawScrollbar(
@@ -502,13 +527,12 @@ class _SoftScroll extends ScrollController {
     ScrollPhysics physics,
     ScrollContext context,
     ScrollPosition? oldPosition,
-  ) =>
-      _SoftPosition(
-        physics: physics,
-        context: context,
-        oldPosition: oldPosition,
-        initialPixels: initialScrollOffset,
-      );
+  ) => _SoftPosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+    initialPixels: initialScrollOffset,
+  );
 }
 
 class _SoftPosition extends ScrollPositionWithSingleContext {

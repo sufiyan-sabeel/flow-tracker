@@ -16,14 +16,14 @@ class SecondChancesCard extends StatelessWidget {
   final Habit habit;
 
   void _explain(BuildContext context) => showAppConfirmDialog(
-        context,
-        title: context.l10n.second_chances,
-        message: context.l10n.chances_info,
-        confirmLabel: context.l10n.chances_ok,
-        icon: LucideIcons.heartHandshake,
-        danger: false,
-        single: true,
-      );
+    context,
+    title: context.l10n.second_chances,
+    message: context.l10n.chances_info,
+    confirmLabel: context.l10n.chances_ok,
+    icon: LucideIcons.heartHandshake,
+    danger: false,
+    single: true,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +38,9 @@ class SecondChancesCard extends StatelessWidget {
     final note = saved.isEmpty
         ? null
         : context.l10n.chance_used(
-            DateFormat.MMMd(Localizations.localeOf(context).toString())
-                .format(saved.last),
+            DateFormat.MMMd(
+              Localizations.localeOf(context).toString(),
+            ).format(saved.last),
           );
 
     final row = Row(
@@ -50,7 +51,9 @@ class SecondChancesCard extends StatelessWidget {
             child: Icon(
               i < left ? Icons.favorite_rounded : Icons.favorite_border_rounded,
               size: 18,
-              color: i < left ? accent : context.tokens.muted.withValues(alpha: 0.5),
+              color: i < left
+                  ? accent
+                  : context.tokens.muted.withValues(alpha: 0.5),
             ),
           ),
         const SizedBox(width: 8),
@@ -87,8 +90,13 @@ class SecondChancesCard extends StatelessWidget {
         child: settings.isExpressStyle
             ? ExpressCard(padding: padding, child: row)
             : settings.isMinimalStyle
-            ? Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: row)
-            : Card(child: Padding(padding: padding, child: row)),
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: row,
+              )
+            : Card(
+                child: Padding(padding: padding, child: row),
+              ),
       ),
     );
   }

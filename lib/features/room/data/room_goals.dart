@@ -23,31 +23,20 @@ const Map<RoomGoalKind, List<(int, int)>> roomGoalTiers = {
     (2500, 2000),
     (5000, 4000),
   ],
-  RoomGoalKind.perfect: [
-    (3, 30),
-    (7, 70),
-    (30, 250),
-    (100, 800),
-    (365, 3000),
-  ],
-  RoomGoalKind.focus: [
-    (1, 20),
-    (10, 100),
-    (50, 400),
-    (100, 800),
-    (500, 4000),
-  ],
-  RoomGoalKind.todos: [
-    (10, 20),
-    (50, 80),
-    (200, 300),
-    (1000, 1500),
-  ],
+  RoomGoalKind.perfect: [(3, 30), (7, 70), (30, 250), (100, 800), (365, 3000)],
+  RoomGoalKind.focus: [(1, 20), (10, 100), (50, 400), (100, 800), (500, 4000)],
+  RoomGoalKind.todos: [(10, 20), (50, 80), (200, 300), (1000, 1500)],
 };
 
 List<RoomGoal> roomGoals(RoomGoalKind kind) => kind == RoomGoalKind.streak
-    ? [for (final (days, reward) in CoinLedger.steps) RoomGoal(kind, days, reward)]
-    : [for (final (target, reward) in roomGoalTiers[kind]!) RoomGoal(kind, target, reward)];
+    ? [
+        for (final (days, reward) in CoinLedger.steps)
+          RoomGoal(kind, days, reward),
+      ]
+    : [
+        for (final (target, reward) in roomGoalTiers[kind]!)
+          RoomGoal(kind, target, reward),
+      ];
 
 int roomBestStreak(List<Habit> habits) {
   var best = 0;
@@ -58,7 +47,8 @@ int roomBestStreak(List<Habit> habits) {
   return best;
 }
 
-int roomGoalValue(RoomGoalKind kind, CoinLedger ledger, int bestStreak) => switch (kind) {
+int roomGoalValue(RoomGoalKind kind, CoinLedger ledger, int bestStreak) =>
+    switch (kind) {
       RoomGoalKind.streak => bestStreak,
       RoomGoalKind.checks => ledger.checks,
       RoomGoalKind.perfect => ledger.perfectDays,
@@ -78,7 +68,7 @@ int roomGoalBonus(CoinLedger ledger) {
 }
 
 List<RoomGoal> roomGoalsDone(CoinLedger ledger, int bestStreak) => [
-      for (final kind in RoomGoalKind.values)
-        for (final goal in roomGoals(kind))
-          if (roomGoalValue(kind, ledger, bestStreak) >= goal.target) goal,
-    ];
+  for (final kind in RoomGoalKind.values)
+    for (final goal in roomGoals(kind))
+      if (roomGoalValue(kind, ledger, bestStreak) >= goal.target) goal,
+];

@@ -9,7 +9,9 @@ import 'package:flow_tracker/app/theme/app_theme.dart';
 
 TextStyle statNumber(BuildContext context, double size, {Color? color}) =>
     TextStyle(
-      fontFamily: AppFont.of(AppTheme.isClassic(context) ? AppTheme.classicFont : 'Figtree'),
+      fontFamily: AppFont.of(
+        AppTheme.isClassic(context) ? AppTheme.classicFont : 'Figtree',
+      ),
       fontSize: size,
       fontWeight: FontWeight.w900,
       height: 1,
@@ -19,10 +21,10 @@ TextStyle statNumber(BuildContext context, double size, {Color? color}) =>
     );
 
 TextStyle statLabel(BuildContext context) => TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      color: context.tokens.muted,
-    );
+  fontSize: 11,
+  fontWeight: FontWeight.w600,
+  color: context.tokens.muted,
+);
 
 class AnimatedStatNumber extends StatelessWidget {
   const AnimatedStatNumber({super.key, required this.value, this.style});
@@ -47,10 +49,8 @@ class AnimatedStatNumber extends StatelessWidget {
       tween: Tween(begin: 0.92, end: 1),
       duration: const Duration(milliseconds: 620),
       curve: Curves.easeOutBack,
-      builder: (context, scale, child) => Transform.scale(
-        scale: scale,
-        child: child,
-      ),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: numeric),
         duration: const Duration(milliseconds: 800),
@@ -243,11 +243,11 @@ class _StatHeader extends StatelessWidget {
     final direction = Directionality.of(context);
     final base = DefaultTextStyle.of(context).style;
     TextStyle style(double size) => TextStyle(
-          fontSize: size,
-          height: 1.25,
-          fontWeight: FontWeight.w800,
-          color: textColor,
-        );
+      fontSize: size,
+      height: 1.25,
+      fontWeight: FontWeight.w800,
+      color: textColor,
+    );
     bool fits(double size, double width) {
       final painter = TextPainter(
         text: TextSpan(text: title, style: base.merge(style(size))),

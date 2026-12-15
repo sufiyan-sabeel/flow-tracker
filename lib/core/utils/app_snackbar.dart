@@ -13,14 +13,13 @@ class AppSnackbar {
     String message, {
     Duration? duration,
     bool sticky = false,
-  }) =>
-      _show(
-        context,
-        message,
-        _Kind.success,
-        duration: duration,
-        sticky: sticky,
-      );
+  }) => _show(
+    context,
+    message,
+    _Kind.success,
+    duration: duration,
+    sticky: sticky,
+  );
 
   static void action(
     BuildContext context,
@@ -28,15 +27,14 @@ class AppSnackbar {
     required String label,
     required VoidCallback onPressed,
     Duration? duration,
-  }) =>
-      _show(
-        context,
-        message,
-        _Kind.info,
-        label: label,
-        onPressed: onPressed,
-        duration: duration,
-      );
+  }) => _show(
+    context,
+    message,
+    _Kind.info,
+    label: label,
+    onPressed: onPressed,
+    duration: duration,
+  );
 
   static void error(BuildContext context, String message) =>
       _show(context, message, _Kind.error);
@@ -46,8 +44,7 @@ class AppSnackbar {
     String message, {
     VoidCallback? onTap,
     bool sticky = false,
-  }) =>
-      _show(context, message, _Kind.info, onTap: onTap, sticky: sticky);
+  }) => _show(context, message, _Kind.info, onTap: onTap, sticky: sticky);
 
   static void warning(BuildContext context, String message) =>
       _show(context, message, _Kind.warning);
@@ -90,30 +87,30 @@ class AppSnackbar {
               }
             },
             child: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+              children: [
+                Icon(icon, color: Colors.white, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              if (sticky)
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () =>
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                  child: const Padding(
-                    padding: EdgeInsets.only(left: 12),
-                    child: Icon(LucideIcons.x, color: Colors.white, size: 20),
+                if (sticky)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+                    child: const Padding(
+                      padding: EdgeInsets.only(left: 12),
+                      child: Icon(LucideIcons.x, color: Colors.white, size: 20),
+                    ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           ),
           backgroundColor: color,
           behavior: SnackBarBehavior.floating,

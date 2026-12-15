@@ -74,25 +74,17 @@ class _ScaleStatsPageState extends State<ScaleStatsPage> {
     final minimal = settings.isMinimalStyle;
     final summary = _ScaleSummary(habit, _spans[_range]);
     final tint = habit.color.shownIn(context);
-    final labels = [
-      context.l10n.week,
-      context.l10n.month,
-      context.l10n.year,
-    ];
+    final labels = [context.l10n.week, context.l10n.month, context.l10n.year];
     void pick(int index) => setState(() => _range = index);
 
     final selector = express
         ? ExpressTabs(labels: labels, index: _range, onChanged: pick)
         : minimal
-            ? MinimalSegmented(options: labels, index: _range, onChanged: pick)
-            : Align(
-                alignment: Alignment.centerLeft,
-                child: Segmented(
-                  options: labels,
-                  index: _range,
-                  onChanged: pick,
-                ),
-              );
+        ? MinimalSegmented(options: labels, index: _range, onChanged: pick)
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: Segmented(options: labels, index: _range, onChanged: pick),
+          );
 
     Widget section(
       String title,
@@ -110,7 +102,10 @@ class _ScaleStatsPageState extends State<ScaleStatsPage> {
         );
       }
       if (minimal) {
-        return MinimalSection(title: title, child: MinimalCard(child: child));
+        return MinimalSection(
+          title: title,
+          child: MinimalCard(child: child),
+        );
       }
       return StatCard(title: title, icon: icon, color: tint, child: child);
     }
@@ -195,9 +190,10 @@ class _ScaleStatsPageState extends State<ScaleStatsPage> {
   }
 }
 
-String _decimal(BuildContext context, double value) =>
-    NumberFormat('0.0', Localizations.localeOf(context).toString())
-        .format(value);
+String _decimal(BuildContext context, double value) => NumberFormat(
+  '0.0',
+  Localizations.localeOf(context).toString(),
+).format(value);
 
 class _AverageHero extends StatelessWidget {
   const _AverageHero({required this.summary, required this.express});
@@ -241,7 +237,9 @@ class _AverageHero extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  empty ? '-' : '${_decimal(context, summary.average)} / $scaleLevels',
+                  empty
+                      ? '-'
+                      : '${_decimal(context, summary.average)} / $scaleLevels',
                   style: big,
                 ),
               ),
@@ -298,8 +296,9 @@ class _FaceBars extends StatelessWidget {
                     color: muted.withValues(alpha: 0.14),
                     alignment: AlignmentDirectional.centerStart,
                     child: FractionallySizedBox(
-                      widthFactor:
-                          most == 0 ? 0 : summary.faces[level - 1] / most,
+                      widthFactor: most == 0
+                          ? 0
+                          : summary.faces[level - 1] / most,
                       child: Container(color: scaleColor(level)),
                     ),
                   ),
@@ -342,7 +341,9 @@ class _WeekdayFaces extends StatelessWidget {
             builder: (context) {
               final weekday = (weekStart - 1 + i) % 7 + 1;
               final average = summary.weekdayAverage(weekday);
-              final name = DateFormat.E(locale).format(DateTime(2024, 1, weekday));
+              final name = DateFormat.E(
+                locale,
+              ).format(DateTime(2024, 1, weekday));
               return Expanded(
                 child: Column(
                   children: [

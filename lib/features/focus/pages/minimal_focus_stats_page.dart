@@ -55,7 +55,9 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
       for (final entry in stats.perHabit.entries)
         (
           name: habits.byId(entry.key)?.name ?? context.l10n.focus_free_session,
-          color: habits.byId(entry.key)?.color.shownIn(context) ?? context.tokens.muted,
+          color:
+              habits.byId(entry.key)?.color.shownIn(context) ??
+              context.tokens.muted,
           seconds: entry.value,
         ),
     ]..sort((a, b) => b.seconds.compareTo(a.seconds));
@@ -73,9 +75,8 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
           IconButton(
             tooltip: context.l10n.focus_history,
             icon: const Icon(LucideIcons.history, size: 20),
-            onPressed: () => AppNavigator.push(
-              FocusHistoryPage(habitId: widget.habitId),
-            ),
+            onPressed: () =>
+                AppNavigator.push(FocusHistoryPage(habitId: widget.habitId)),
           ),
           const SizedBox(width: 6),
         ],
@@ -157,15 +158,16 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
                             const SizedBox(height: 14),
                             PeriodSwipe(
                               offset: _offset,
-                              onOffset: (value) => setState(() => _offset = value),
+                              onOffset: (value) =>
+                                  setState(() => _offset = value),
                               child: FocusRangeBars(
-                              stats: stats,
-                              range: _range,
-                              color: accent,
-                              stacks: widget.habitId == null
-                                  ? focusStacks(context, stats, accent)
-                                  : null,
-                            ),
+                                stats: stats,
+                                range: _range,
+                                color: accent,
+                                stacks: widget.habitId == null
+                                    ? focusStacks(context, stats, accent)
+                                    : null,
+                              ),
                             ),
                             if (focusChangeLine(context, stats)
                                 case final change?) ...[
@@ -200,7 +202,9 @@ class _MinimalFocusStatsPageState extends State<MinimalFocusStatsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
                                 child: Text(
                                   context.l10n.focus_busiest(
                                     focusHour(context, stats.busiestHour),

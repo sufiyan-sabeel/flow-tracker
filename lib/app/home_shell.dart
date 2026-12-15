@@ -75,16 +75,16 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   Map<AppShortcut, VoidCallback> get shortcuts => {
-        for (var i = 0; i < 5; i++)
-          AppShortcut.values[AppShortcut.tab1.index + i]: () => _goTo(i),
-        AppShortcut.nextTab: () => _step(1),
-        AppShortcut.previousTab: () => _step(-1),
-        AppShortcut.settings: () {
-          if (_tabsNow.contains(_Tab.settings)) {
-            _select(_tabsNow, _Tab.settings);
-          }
-        },
-      };
+    for (var i = 0; i < 5; i++)
+      AppShortcut.values[AppShortcut.tab1.index + i]: () => _goTo(i),
+    AppShortcut.nextTab: () => _step(1),
+    AppShortcut.previousTab: () => _step(-1),
+    AppShortcut.settings: () {
+      if (_tabsNow.contains(_Tab.settings)) {
+        _select(_tabsNow, _Tab.settings);
+      }
+    },
+  };
 
   void _goTo(int index) {
     if (index < _tabsNow.length) _select(_tabsNow, _tabsNow[index]);
@@ -238,12 +238,7 @@ class _HomeShellState extends State<HomeShell>
     return false;
   }
 
-  Widget _rail(
-    BuildContext context,
-    List<_Tab> tabs,
-    _Tab current,
-    int style,
-  ) {
+  Widget _rail(BuildContext context, List<_Tab> tabs, _Tab current, int style) {
     final index = tabs.indexOf(current);
     final compact = isCompactRail(context);
     if (style == 2) {
@@ -293,16 +288,17 @@ class _HomeShellState extends State<HomeShell>
   }
 
   Widget _guard(List<_Tab> tabs, _Tab current, Widget child) => PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _back(tabs, current);
-        },
-        child: child,
-      );
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _back(tabs, current);
+    },
+    child: child,
+  );
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _leftAt ??= DateTime.now();
       unawaited(AutoSync.pause());
     }
@@ -372,39 +368,11 @@ class _HomeShellState extends State<HomeShell>
         tabs,
         current,
         _SplitScaffold(
-        full: current == _Tab.stats,
-        single: !wide,
-        tablet: isTablet(context),
-        rail: _rail(context, tabs, current, settings.appStyle),
-        page: FadeThrough(
-          animation: _swap,
-          child: IndexedStack(
-            index: tabs.indexOf(current),
-            children: [
-              for (final tab in tabs)
-                TickerMode(
-                  enabled: tab == current,
-                  child: _visited.contains(tab)
-                      ? _framed(context, tab)
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-        ),
-      ),
-      );
-    }
-
-    return _guard(
-      tabs,
-      current,
-      Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Stack(
-        children: [
-          NotificationListener<ScrollUpdateNotification>(
-            onNotification: _onScroll,
-            child: FadeThrough(
+          full: current == _Tab.stats,
+          single: !wide,
+          tablet: isTablet(context),
+          rail: _rail(context, tabs, current, settings.appStyle),
+          page: FadeThrough(
             animation: _swap,
             child: IndexedStack(
               index: tabs.indexOf(current),
@@ -413,93 +381,121 @@ class _HomeShellState extends State<HomeShell>
                   TickerMode(
                     enabled: tab == current,
                     child: _visited.contains(tab)
-                        ? _pageOf(tab)
+                        ? _framed(context, tab)
                         : const SizedBox.shrink(),
                   ),
               ],
             ),
           ),
-          ),
-          if (!express)
+        ),
+      );
+    }
+
+    return _guard(
+      tabs,
+      current,
+      Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          children: [
+            NotificationListener<ScrollUpdateNotification>(
+              onNotification: _onScroll,
+              child: FadeThrough(
+                animation: _swap,
+                child: IndexedStack(
+                  index: tabs.indexOf(current),
+                  children: [
+                    for (final tab in tabs)
+                      TickerMode(
+                        enabled: tab == current,
+                        child: _visited.contains(tab)
+                            ? _pageOf(tab)
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (!express)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: EdgeBlur(
+                  top: false,
+                  height: 104 + MediaQuery.viewPaddingOf(context).bottom,
+                  sigma: 12,
+                  shade: 0.6,
+                ),
+              ),
             Positioned(
               left: 0,
               right: 0,
-              bottom: 0,
-              child: EdgeBlur(
-                top: false,
-                height: 104 + MediaQuery.viewPaddingOf(context).bottom,
-                sigma: 12,
-                shade: 0.6,
+              bottom: MediaQuery.viewPaddingOf(context).bottom + 12,
+              child: Center(
+                child: express
+                    ? ExpressNavBar(
+                        items: [
+                          for (final tab in tabs)
+                            ExpressNavItem(
+                              icon: _iconOf(tab),
+                              label: _labelOf(context, tab),
+                            ),
+                        ],
+                        index: tabs.indexOf(current),
+                        onSelect: (i) => _select(tabs, tabs[i]),
+                      )
+                    : ClassicNavBar(
+                        items: [
+                          for (final tab in tabs)
+                            (icon: _iconOf(tab), label: _labelOf(context, tab)),
+                        ],
+                        index: tabs.indexOf(current),
+                        onSelect: (i) => _select(tabs, tabs[i]),
+                        compact: _compact,
+                      ),
               ),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: MediaQuery.viewPaddingOf(context).bottom + 12,
-            child: Center(
-              child: express
-                  ? ExpressNavBar(
-                      items: [
-                        for (final tab in tabs)
-                          ExpressNavItem(
-                            icon: _iconOf(tab),
-                            label: _labelOf(context, tab),
-                          ),
-                      ],
-                      index: tabs.indexOf(current),
-                      onSelect: (i) => _select(tabs, tabs[i]),
-                    )
-                  : ClassicNavBar(
-                      items: [
-                        for (final tab in tabs)
-                          (icon: _iconOf(tab), label: _labelOf(context, tab)),
-                      ],
-                      index: tabs.indexOf(current),
-                      onSelect: (i) => _select(tabs, tabs[i]),
-                      compact: _compact,
-                    ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 }
 
 Widget _framed(BuildContext context, _Tab tab) =>
     tab == _Tab.settings && isTablet(context)
-        ? Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: _pageOf(tab),
-            ),
-          )
-        : _pageOf(tab);
+    ? Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: _pageOf(tab),
+        ),
+      )
+    : _pageOf(tab);
 
 Widget _pageOf(_Tab tab) => switch (tab) {
-      _Tab.today => const HomePage(),
-      _Tab.todos => const TodosPage(),
-      _Tab.plan => const DayTimelinePage(),
-      _Tab.stats => const StatisticsPage(),
-      _Tab.settings => const SettingsPage(),
-    };
+  _Tab.today => const HomePage(),
+  _Tab.todos => const TodosPage(),
+  _Tab.plan => const DayTimelinePage(),
+  _Tab.stats => const StatisticsPage(),
+  _Tab.settings => const SettingsPage(),
+};
 
 IconData _iconOf(_Tab tab) => switch (tab) {
-      _Tab.today => LucideIcons.house,
-      _Tab.todos => LucideIcons.listChecks,
-      _Tab.plan => LucideIcons.calendarClock,
-      _Tab.stats => LucideIcons.chartColumn,
-      _Tab.settings => LucideIcons.settings,
-    };
+  _Tab.today => LucideIcons.house,
+  _Tab.todos => LucideIcons.listChecks,
+  _Tab.plan => LucideIcons.calendarClock,
+  _Tab.stats => LucideIcons.chartColumn,
+  _Tab.settings => LucideIcons.settings,
+};
 
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
-      _Tab.today => context.l10n.today,
-      _Tab.todos => context.l10n.todos,
-      _Tab.plan => context.l10n.plan_tab,
-      _Tab.stats => context.l10n.stats,
-      _Tab.settings => context.l10n.settings,
-    };
+  _Tab.today => context.l10n.today,
+  _Tab.todos => context.l10n.todos,
+  _Tab.plan => context.l10n.plan_tab,
+  _Tab.stats => context.l10n.stats,
+  _Tab.settings => context.l10n.settings,
+};
 
 class _StableMedia extends StatefulWidget {
   const _StableMedia({required this.child});
@@ -591,8 +587,9 @@ class _SplitScaffoldState extends State<_SplitScaffold> {
             ValueListenableBuilder<bool>(
               valueListenable: AppNavigator.paneOpen,
               builder: (context, open, pane) {
-                final width =
-                    isCompactRail(context) ? compactPaneWidth : paneWidth;
+                final width = isCompactRail(context)
+                    ? compactPaneWidth
+                    : paneWidth;
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 320),
                   curve: Curves.easeOutCubic,
@@ -659,7 +656,9 @@ class _Line extends StatelessWidget {
           ? minimalLineColor(context)
           : settings.isExpressStyle
           ? expressHairlineColor(context)
-          : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.32),
+          : Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.32),
     );
   }
 }
@@ -687,10 +686,10 @@ class _DetailPane extends StatelessWidget {
 
 class _PaneWatch extends NavigatorObserver {
   void _sync() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        final open = navigator?.canPop() ?? false;
-        AppNavigator.paneOpen.value = open;
-        if (!open) AppNavigator.paneItem.value = null;
-      });
+    final open = navigator?.canPop() ?? false;
+    AppNavigator.paneOpen.value = open;
+    if (!open) AppNavigator.paneItem.value = null;
+  });
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _sync();
@@ -699,10 +698,12 @@ class _PaneWatch extends NavigatorObserver {
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _sync();
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _sync();
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _sync();
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _sync();
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _sync();
 }
 
 class _DetailPlaceholder extends StatelessWidget {
@@ -800,7 +801,12 @@ class _NavRail extends StatelessWidget {
       child: SafeArea(
         right: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(compact ? 12 : 14, 22, compact ? 12 : 14, 18),
+          padding: EdgeInsets.fromLTRB(
+            compact ? 12 : 14,
+            22,
+            compact ? 12 : 14,
+            18,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -837,8 +843,9 @@ class _RailBrand extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(left: compact ? 0 : 6),
       child: Row(
-        mainAxisAlignment:
-            compact ? MainAxisAlignment.center : MainAxisAlignment.start,
+        mainAxisAlignment: compact
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(9),
@@ -850,23 +857,23 @@ class _RailBrand extends StatelessWidget {
             ),
           ),
           if (!compact) ...[
-          const SizedBox(width: 10),
-          Text(
-            'Streak',
-            style: settings.isExpressStyle
-                ? ExpressType.headline.at(
-                    17,
-                    weight: 800,
-                    color: scheme.onSurface,
-                  )
-                : settings.isMinimalStyle
-                ? MinimalType.title(17, weight: 700, color: scheme.onSurface)
-                : TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
-                  ),
-          ),
+            const SizedBox(width: 10),
+            Text(
+              'Streak',
+              style: settings.isExpressStyle
+                  ? ExpressType.headline.at(
+                      17,
+                      weight: 800,
+                      color: scheme.onSurface,
+                    )
+                  : settings.isMinimalStyle
+                  ? MinimalType.title(17, weight: 700, color: scheme.onSurface)
+                  : TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: scheme.onSurface,
+                    ),
+            ),
           ],
         ],
       ),
@@ -919,23 +926,25 @@ class _RailItem extends StatelessWidget {
                     child: Icon(icon, size: 19, color: tint),
                   )
                 : Row(
-              children: [
-                Icon(icon, size: 19, color: tint),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      color: tint,
-                    ),
+                    children: [
+                      Icon(icon, size: 19, color: tint),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: tint,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

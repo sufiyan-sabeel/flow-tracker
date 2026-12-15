@@ -48,7 +48,9 @@ class FocusPill extends StatelessWidget {
             Icon(LucideIcons.timer, size: 16, color: ink),
             const SizedBox(width: 6),
             Text(
-              active ? formatDuration(focus.displaySeconds) : context.l10n.focus,
+              active
+                  ? formatDuration(focus.displaySeconds)
+                  : context.l10n.focus,
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
@@ -64,7 +66,11 @@ class FocusPill extends StatelessWidget {
     if (compact && !active) {
       return IconButton(
         onPressed: open,
-        icon: Icon(LucideIcons.timer, size: 22, color: context.colors.onSurface),
+        icon: Icon(
+          LucideIcons.timer,
+          size: 22,
+          color: context.colors.onSurface,
+        ),
       );
     }
 
@@ -131,9 +137,10 @@ Future<void> pushFocus(BuildContext context, FocusPage start) async {
     final same = start.startTodoId.isNotEmpty
         ? focus.todoId == start.startTodoId
         : start.startHabitId == null ||
-            (focus.todoId.isEmpty && focus.habitId == start.startHabitId);
+              (focus.todoId.isEmpty && focus.habitId == start.startHabitId);
     if (!same) {
-      final name = context.read<TodosController>().byId(focus.todoId)?.title ??
+      final name =
+          context.read<TodosController>().byId(focus.todoId)?.title ??
           context.read<HabitsController>().byId(focus.habitId)?.name ??
           (focus.label.isEmpty ? context.l10n.focus_free_session : focus.label);
       final open = await showAppConfirmDialog(

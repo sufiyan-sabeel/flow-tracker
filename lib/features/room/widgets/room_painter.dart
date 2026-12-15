@@ -81,7 +81,10 @@ RoomPlaced? roomHit(
   if (prefer != null && tolerance > 0) {
     final chosen = layout.byUid(prefer);
     if (chosen != null &&
-        chosen.bounds(layout.hostOf(chosen)).inflate(tolerance / 2).contains(p)) {
+        chosen
+            .bounds(layout.hostOf(chosen))
+            .inflate(tolerance / 2)
+            .contains(p)) {
       return chosen;
     }
   }
@@ -97,8 +100,12 @@ RoomPlaced? roomHit(
     if (item.kind == RoomKind.rug) continue;
     final box = item.bounds(layout.hostOf(item));
     if (!box.inflate(tolerance).contains(p)) continue;
-    final dx = p.dx < box.left ? box.left - p.dx : (p.dx > box.right ? p.dx - box.right : 0.0);
-    final dy = p.dy < box.top ? box.top - p.dy : (p.dy > box.bottom ? p.dy - box.bottom : 0.0);
+    final dx = p.dx < box.left
+        ? box.left - p.dx
+        : (p.dx > box.right ? p.dx - box.right : 0.0);
+    final dy = p.dy < box.top
+        ? box.top - p.dy
+        : (p.dy > box.bottom ? p.dy - box.bottom : 0.0);
     final d = dx * dx + dy * dy + box.width * box.height / 400;
     if (d < bestDistance) {
       bestDistance = d;
@@ -142,19 +149,22 @@ class RoomPainter extends CustomPainter {
     '...#...',
   ];
 
-  static const List<String> _zed = [
-    '####',
-    '..#.',
-    '.#..',
-    '####',
-  ];
+  static const List<String> _zed = ['####', '..#.', '.#..', '####'];
 
-  void _glyph(Canvas canvas, List<String> rows, Offset at, Map<String, Color> colors) {
+  void _glyph(
+    Canvas canvas,
+    List<String> rows,
+    Offset at,
+    Map<String, Color> colors,
+  ) {
     for (var y = 0; y < rows.length; y++) {
       for (var x = 0; x < rows[y].length; x++) {
         final color = colors[rows[y][x]];
         if (color == null) continue;
-        canvas.drawRect(Rect.fromLTWH(at.dx + x, at.dy + y, 1, 1), Paint()..color = color);
+        canvas.drawRect(
+          Rect.fromLTWH(at.dx + x, at.dy + y, 1, 1),
+          Paint()..color = color,
+        );
       }
     }
   }
@@ -179,15 +189,27 @@ class RoomPainter extends CustomPainter {
     final top = Offset(at.dx.roundToDouble(), at.dy.roundToDouble() + head);
     if (scene.mood > 0) {
       final rise = (phase ~/ 7).toDouble();
-      _glyph(canvas, _heart, top + Offset((mid - 3.5).roundToDouble(), -9 - rise), const {
-        '#': Color(0xFF3B1E2A),
-        'x': Color(0xFFFF6F86),
-      });
+      _glyph(
+        canvas,
+        _heart,
+        top + Offset((mid - 3.5).roundToDouble(), -9 - rise),
+        const {'#': Color(0xFF3B1E2A), 'x': Color(0xFFFF6F86)},
+      );
     } else {
       final rise = (phase ~/ 9).toDouble();
-      _glyph(canvas, _zed, top + Offset((mid + 2).roundToDouble(), -6 - rise), const {'#': Color(0xA6E9E4F5)});
+      _glyph(
+        canvas,
+        _zed,
+        top + Offset((mid + 2).roundToDouble(), -6 - rise),
+        const {'#': Color(0xA6E9E4F5)},
+      );
       if (phase >= 10) {
-        _glyph(canvas, _zed, top + Offset((mid + 7).roundToDouble(), -12 - rise), const {'#': Color(0xFFE9E4F5)});
+        _glyph(
+          canvas,
+          _zed,
+          top + Offset((mid + 7).roundToDouble(), -12 - rise),
+          const {'#': Color(0xFFE9E4F5)},
+        );
       }
     }
   }
@@ -245,7 +267,12 @@ class RoomPainter extends CustomPainter {
         final edge = scene.selectedValid
             ? const Color(0xFFFFFFFF)
             : const Color(0xFFFF4D42);
-        for (final d in const [Offset(-1, 0), Offset(1, 0), Offset(0, -1), Offset(0, 1)]) {
+        for (final d in const [
+          Offset(-1, 0),
+          Offset(1, 0),
+          Offset(0, -1),
+          Offset(0, 1),
+        ]) {
           _tint(canvas, item, at + d, t, edge);
         }
       }
@@ -253,7 +280,10 @@ class RoomPainter extends CustomPainter {
       if (item.kind == RoomKind.pet && scene.mood != 0 && !scene.editing) {
         _mood(canvas, item, at, t);
       }
-      if (dropped != null && t - dropped >= 0 && t - dropped < 6 && !item.kind.onWall) {
+      if (dropped != null &&
+          t - dropped >= 0 &&
+          t - dropped < 6 &&
+          !item.kind.onWall) {
         _dust(canvas, item, host, t - dropped);
       }
       if (item.kind == RoomKind.photo) _photo(canvas, item, at);
@@ -266,9 +296,19 @@ class RoomPainter extends CustomPainter {
         return;
       }
       if (item.kind == RoomKind.lamp) {
-        _glow(canvas, RoomArt.glowCone, at + Offset(item.art.w / 2 - 18.5, 1), 0.6);
+        _glow(
+          canvas,
+          RoomArt.glowCone,
+          at + Offset(item.art.w / 2 - 18.5, 1),
+          0.6,
+        );
       } else if (item.kind == RoomKind.glow) {
-        _glow(canvas, RoomArt.glowRound, at + Offset(item.art.w / 2 - 14, -10), 0.7);
+        _glow(
+          canvas,
+          RoomArt.glowRound,
+          at + Offset(item.art.w / 2 - 14, -10),
+          0.7,
+        );
       }
     }
 
@@ -295,12 +335,17 @@ class RoomPainter extends CustomPainter {
     }
     if (scene.editing && scene.hints.isEmpty) _grid(canvas);
     _hints(canvas, false);
-    final picked = scene.selected == null ? null : layout.byUid(scene.selected!);
-    if (picked != null && !picked.kind.onWall && picked.kind != RoomKind.curtain) {
+    final picked = scene.selected == null
+        ? null
+        : layout.byUid(scene.selected!);
+    if (picked != null &&
+        !picked.kind.onWall &&
+        picked.kind != RoomKind.curtain) {
       _footprint(canvas, picked, layout.hostOf(picked));
     }
     for (final item in order) {
-      if ((item.kind.isSolid || item.kind.isSmall) && !nook.contains(item)) draw(item);
+      if ((item.kind.isSolid || item.kind.isSmall) && !nook.contains(item))
+        draw(item);
     }
     _hints(canvas, true);
     if (weather == RoomWeather.rain || (_night && !_toned)) {
@@ -322,13 +367,20 @@ class RoomPainter extends CustomPainter {
       roomPoint(item.u, item.v + item.b),
     ];
     final center = corners.reduce((a, b) => a + b) / 4;
-    final paint = Paint()..color = Color.fromRGBO(240, 232, 220, 0.75 * (1 - step / 6));
+    final paint = Paint()
+      ..color = Color.fromRGBO(240, 232, 220, 0.75 * (1 - step / 6));
     for (final corner in corners) {
       final dir = corner - center;
       final len = dir.distance == 0 ? 1.0 : dir.distance;
-      final p = corner + dir / len * (1.0 + step * 1.6) - Offset(0, lift + step * 0.4);
+      final p =
+          corner +
+          dir / len * (1.0 + step * 1.6) -
+          Offset(0, lift + step * 0.4);
       final size = step < 3 ? 2.0 : 1.0;
-      canvas.drawRect(Rect.fromLTWH(p.dx.roundToDouble(), p.dy.roundToDouble(), size, size), paint);
+      canvas.drawRect(
+        Rect.fromLTWH(p.dx.roundToDouble(), p.dy.roundToDouble(), size, size),
+        paint,
+      );
     }
   }
 
@@ -347,7 +399,10 @@ class RoomPainter extends CustomPainter {
         roomPoint(u, v + 1) + lift,
       ], true);
     }
-    canvas.drawPath(path, Paint()..color = Color(lifted ? 0x2EFFFFFF : 0x24FFFFFF));
+    canvas.drawPath(
+      path,
+      Paint()..color = Color(lifted ? 0x2EFFFFFF : 0x24FFFFFF),
+    );
   }
 
   void _grid(Canvas canvas) {
@@ -370,12 +425,15 @@ class RoomPainter extends CustomPainter {
   void _footprint(Canvas canvas, RoomPlaced item, RoomPlaced? host) {
     final lift = item.liftOn(host).toDouble();
     final path = Path()
-      ..addPolygon([
-        roomPoint(item.u, item.v),
-        roomPoint(item.u + item.a, item.v),
-        roomPoint(item.u + item.a, item.v + item.b),
-        roomPoint(item.u, item.v + item.b),
-      ].map((p) => p.translate(0, -lift)).toList(), true);
+      ..addPolygon(
+        [
+          roomPoint(item.u, item.v),
+          roomPoint(item.u + item.a, item.v),
+          roomPoint(item.u + item.a, item.v + item.b),
+          roomPoint(item.u, item.v + item.b),
+        ].map((p) => p.translate(0, -lift)).toList(),
+        true,
+      );
     final color = scene.selectedValid
         ? const Color(0xFF4ADE80)
         : const Color(0xFFFF3B30);
@@ -419,7 +477,11 @@ class RoomPainter extends CustomPainter {
   void _image(Canvas canvas, String path, Offset at) {
     final image = _art(path);
     if (image == null) return;
-    canvas.drawImage(image, Offset(at.dx.roundToDouble(), at.dy.roundToDouble()), _pixel);
+    canvas.drawImage(
+      image,
+      Offset(at.dx.roundToDouble(), at.dy.roundToDouble()),
+      _pixel,
+    );
   }
 
   void _item(Canvas canvas, RoomPlaced item, Offset at, int t, [Paint? paint]) {
@@ -427,7 +489,12 @@ class RoomPainter extends CustomPainter {
     final image = _art(art.path);
     if (image == null) return;
     final frame = roomFrame(item, t);
-    final src = Rect.fromLTWH(frame * art.w.toDouble(), 0, art.w.toDouble(), art.h.toDouble());
+    final src = Rect.fromLTWH(
+      frame * art.w.toDouble(),
+      0,
+      art.w.toDouble(),
+      art.h.toDouble(),
+    );
     final x = at.dx.roundToDouble();
     final y = at.dy.roundToDouble();
     if (art.flip) {
@@ -437,7 +504,12 @@ class RoomPainter extends CustomPainter {
       canvas.drawImageRect(image, src, Offset.zero & src.size, paint ?? _pixel);
       canvas.restore();
     } else {
-      canvas.drawImageRect(image, src, Offset(x, y) & src.size, paint ?? _pixel);
+      canvas.drawImageRect(
+        image,
+        src,
+        Offset(x, y) & src.size,
+        paint ?? _pixel,
+      );
     }
   }
 
@@ -472,12 +544,26 @@ class RoomPainter extends CustomPainter {
     final height = art.h - width / 2;
     canvas.save();
     canvas.translate(x, art.leftWall ? y + width / 2 : y);
-    canvas.transform(Float64List.fromList([
-      1, slope, 0, 0,
-      0, 1, 0, 0,
-      0, 0, 1, 0,
-      0, 0, 0, 1,
-    ]));
+    canvas.transform(
+      Float64List.fromList([
+        1,
+        slope,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+      ]),
+    );
     final target = Size(width, height);
     final imageSize = Size(photo.width.toDouble(), photo.height.toDouble());
     final fit = applyBoxFit(BoxFit.cover, imageSize, target);
@@ -491,10 +577,26 @@ class RoomPainter extends CustomPainter {
         ..blendMode = BlendMode.srcIn
         ..colorFilter = _night && _toned
             ? const ColorFilter.matrix([
-                0.45, 0, 0, 0, 0,
-                0, 0.4, 0, 0, 0,
-                0, 0, 0.36, 0, 0,
-                0, 0, 0, 1, 0,
+                0.45,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.4,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.36,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
               ])
             : null,
     );

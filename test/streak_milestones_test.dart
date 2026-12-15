@@ -29,8 +29,14 @@ void main() {
   });
 
   test('tells 30, 100, 365 and every 1000 after', () {
-    expect(told([0, 29, 30, 31, 99, 100, 364, 365, 1999, 2000, 3000]),
-        [30, 100, 365, 1000, 2000, 3000]);
+    expect(told([0, 29, 30, 31, 99, 100, 364, 365, 1999, 2000, 3000]), [
+      30,
+      100,
+      365,
+      1000,
+      2000,
+      3000,
+    ]);
   });
 
   test('unchecking and checking again does not repeat it', () {

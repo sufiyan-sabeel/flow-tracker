@@ -169,10 +169,10 @@ class HomeWidgetService {
     if (!hasHomeWidgets) return;
     try {
       await prepare();
-      final icons = await WidgetIconService.resolve(
-        [..._ordered(habits).map((h) => h.icon), _allHabitsIcon],
-        render: renderIcons,
-      );
+      final icons = await WidgetIconService.resolve([
+        ..._ordered(habits).map((h) => h.icon),
+        _allHabitsIcon,
+      ], render: renderIcons);
       await HomeWidget.saveWidgetData<String>(
         'habits_data',
         _encode(habits, icons),
@@ -195,11 +195,7 @@ class HomeWidgetService {
       await prepare();
       await HomeWidget.saveWidgetData<String>(
         'widget_style',
-        json.encode({
-          'bgColor': bgColor,
-          'opacity': opacity,
-          'border': border,
-        }),
+        json.encode({'bgColor': bgColor, 'opacity': opacity, 'border': border}),
       );
       for (final provider in _providers) {
         await HomeWidget.updateWidget(androidName: provider, iOSName: provider);
@@ -329,29 +325,25 @@ class HomeWidgetService {
         'counts': window
             .map((d) => habit.completions[d.dayKey]?.count ?? 0.0)
             .toList(),
-        'scheduled': window
-            .map((d) => scheduledOn(habit, d))
-            .toList(),
+        'scheduled': window.map((d) => scheduledOn(habit, d)).toList(),
         'heatmap': _levelsOf(habit, today),
         'earlier': {
           'completions': earlier.map(habit.isCompletedOn).toList(),
           'counts': earlier
               .map((d) => habit.completions[d.dayKey]?.count ?? 0.0)
               .toList(),
-          'scheduled': earlier
-              .map((d) => scheduledOn(habit, d))
-              .toList(),
+          'scheduled': earlier.map((d) => scheduledOn(habit, d)).toList(),
         },
       };
     }).toList();
 
     final narrow = _narrowWeekdays();
     Map<String, Object> dayOf(DateTime date) => {
-          'key': date.dayKey,
-          'label': narrow[date.weekday % 7],
-          'short': _dateLabel('ccc', date),
-          'isToday': date.dayKey == today.dayKey,
-        };
+      'key': date.dayKey,
+      'label': narrow[date.weekday % 7],
+      'short': _dateLabel('ccc', date),
+      'isToday': date.dayKey == today.dayKey,
+    };
     final days = window.map(dayOf).toList();
 
     final counted = listed.where((h) => !h.tracking).toList();
@@ -395,11 +387,13 @@ class HomeWidgetService {
         'ratio': weight == 0
             ? 0.0
             : finished.fold<int>(0, (sum, h) => sum + h.difficultyWeight) /
-                weight,
+                  weight,
         'total': due.length,
         'bestStreak': bestStreak,
-        'perfectStreak':
-            HabitStats.perfectStreakOf(counted, AppClock.today()).current,
+        'perfectStreak': HabitStats.perfectStreakOf(
+          counted,
+          AppClock.today(),
+        ).current,
         'weekDone': weekDone,
       },
       'timestamp': DateTime.now().millisecondsSinceEpoch,
@@ -424,13 +418,11 @@ class HomeWidgetService {
 
   static List<int> _heatmapLevels(Iterable<Habit> habits, DateTime today) {
     final midnight = today.atMidnight;
-    final tracked =
-        habits.where((h) => h.kind != HabitKind.negative).toList();
+    final tracked = habits.where((h) => h.kind != HabitKind.negative).toList();
 
     return _heatmapDays(midnight).map((day) {
       if (day.isAfter(midnight)) return -1;
-      final active =
-          tracked.where((h) => !day.isBefore(h.startedAt)).toList();
+      final active = tracked.where((h) => !day.isBefore(h.startedAt)).toList();
       if (active.isEmpty) return 0;
       final done = active.where((h) => h.isCompletedOn(day)).length;
       if (done == 0) return 0;

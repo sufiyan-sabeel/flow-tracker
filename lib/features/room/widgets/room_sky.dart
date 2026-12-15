@@ -10,10 +10,10 @@ import 'package:flow_tracker/features/room/widgets/room_painter.dart';
 enum RoomSkyMode { day, night, rain }
 
 RoomSkyMode roomSkyMode(RoomWeather weather) => switch (weather) {
-      RoomWeather.day => RoomSkyMode.day,
-      RoomWeather.night => RoomSkyMode.night,
-      RoomWeather.rain => RoomSkyMode.rain,
-    };
+  RoomWeather.day => RoomSkyMode.day,
+  RoomWeather.night => RoomSkyMode.night,
+  RoomWeather.rain => RoomSkyMode.rain,
+};
 
 class _Look {
   const _Look({
@@ -68,10 +68,10 @@ const Map<RoomSkyMode, _Look> _looks = {
 const String roomMoon = 'assets/room/sky/moon.png';
 
 List<String> get roomSkyAssets => [
-      roomMoon,
-      'assets/room/sky/branch.png',
-      'assets/room/sky/branch_night.png',
-    ];
+  roomMoon,
+  'assets/room/sky/branch.png',
+  'assets/room/sky/branch_night.png',
+];
 
 class RoomSkyArt {
   RoomSkyArt._();
@@ -89,14 +89,12 @@ class RoomSkyArt {
   static void prepare(RoomSkyMode mode) {
     final key = '$mode';
     if (_loading.containsKey(key)) return;
-    _loading[key] = Future.wait([
-      _build(mode),
-      RoomArt.loadAll(roomSkyAssets),
-    ]).then((_) {
-      for (final l in List.of(_listeners)) {
-        l();
-      }
-    });
+    _loading[key] = Future.wait([_build(mode), RoomArt.loadAll(roomSkyAssets)])
+        .then((_) {
+          for (final l in List.of(_listeners)) {
+            l();
+          }
+        });
   }
 
   static Future<void> _build(RoomSkyMode mode) async {
@@ -140,7 +138,13 @@ class RoomSkyArt {
         }
       }
       final done = Completer<ui.Image>();
-      ui.decodeImageFromPixels(data, cw, ch, ui.PixelFormat.rgba8888, done.complete);
+      ui.decodeImageFromPixels(
+        data,
+        cw,
+        ch,
+        ui.PixelFormat.rgba8888,
+        done.complete,
+      );
       _clouds['$mode$index'] = await done.future;
     }
   }
@@ -176,11 +180,8 @@ class _Field {
 }
 
 class RoomSkyPainter extends CustomPainter {
-  RoomSkyPainter({
-    required this.mode,
-    required this.clock,
-    required this.pixel,
-  }) : super(repaint: clock);
+  RoomSkyPainter({required this.mode, required this.clock, required this.pixel})
+    : super(repaint: clock);
 
   final RoomSkyMode mode;
   final ValueNotifier<double> clock;
@@ -200,7 +201,12 @@ class RoomSkyPainter extends CustomPainter {
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      Rect.fromLTWH(x * pixel, y * pixel, image.width * pixel, image.height * pixel),
+      Rect.fromLTWH(
+        x * pixel,
+        y * pixel,
+        image.width * pixel,
+        image.height * pixel,
+      ),
       _nearest,
     );
   }
@@ -216,7 +222,10 @@ class RoomSkyPainter extends CustomPainter {
     final canvas = Canvas(recorder);
     canvas.drawRect(Offset.zero & size, Paint()..color = look.sky);
 
-    final moon = Offset((cols * 0.18).roundToDouble(), (rows * 0.1).roundToDouble() + 4);
+    final moon = Offset(
+      (cols * 0.18).roundToDouble(),
+      (rows * 0.1).roundToDouble() + 4,
+    );
     if (mode == RoomSkyMode.night) {
       final cx = moon.dx + 7;
       final cy = moon.dy + 8;
@@ -236,7 +245,8 @@ class RoomSkyPainter extends CustomPainter {
     final far = Color.lerp(look.haze, look.ground, 0.45)!;
     final farTop = <int>[];
     for (var x = 0; x < cols; x++) {
-      final hill = (math.sin(x / 23.0) * 4 + math.sin(x / 9.0 + 1.3) * 1.5).round();
+      final hill = (math.sin(x / 23.0) * 4 + math.sin(x / 9.0 + 1.3) * 1.5)
+          .round();
       farTop.add(horizon - 9 + hill);
       _px(canvas, x, horizon - 9 + hill, far, 1, rows);
     }
@@ -252,7 +262,8 @@ class RoomSkyPainter extends CustomPainter {
       _px(canvas, x, top - 1, far, 1, 2);
     }
     for (var x = 0; x < cols; x++) {
-      final hill = (math.sin(x / 31.0 + 2.0) * 3 + math.sin(x / 13.0) * 1.2).round();
+      final hill = (math.sin(x / 31.0 + 2.0) * 3 + math.sin(x / 13.0) * 1.2)
+          .round();
       final top = horizon + hill;
       _px(canvas, x, top, look.groundEdge);
       _px(canvas, x, top + 1, look.ground, 1, rows);
@@ -362,11 +373,16 @@ class RoomSkyPainter extends CustomPainter {
       final image = RoomSkyArt.cloud(mode, i % 5);
       if (image == null) continue;
       final random = math.Random(41 + i * 13);
-      final speed = (mode == RoomSkyMode.rain ? 1.6 : 0.9) + random.nextDouble() * 1.4;
+      final speed =
+          (mode == RoomSkyMode.rain ? 1.6 : 0.9) + random.nextDouble() * 1.4;
       final span = cols + image.width + 30;
-      final cx = (random.nextDouble() * span + t * speed) % span - image.width - 15;
+      final cx =
+          (random.nextDouble() * span + t * speed) % span - image.width - 15;
       final band = mode == RoomSkyMode.rain ? 0.42 : 0.62;
-      final cy = (horizon - 24) * (i / math.max(1, count - 1)) * band + random.nextInt(8) - 4;
+      final cy =
+          (horizon - 24) * (i / math.max(1, count - 1)) * band +
+          random.nextInt(8) -
+          4;
       _sprite(canvas, image, cx.floor(), cy.floor());
     }
   }
@@ -389,7 +405,8 @@ class RoomSkyPainter extends CustomPainter {
     const color = Color(0xFF4C4E63);
     for (var b = 0; b < flock; b++) {
       final x = (cols + 6 + b * 7 - travel).round();
-      final y = (y0 + (b.isOdd ? 3 : 0) + b + math.sin(t * 1.3 + b) * 1.2).round();
+      final y = (y0 + (b.isOdd ? 3 : 0) + b + math.sin(t * 1.3 + b) * 1.2)
+          .round();
       final frame = _bird[((t * 4).floor() + b) % 2];
       for (var r = 0; r < frame.length; r++) {
         for (var c = 0; c < frame[r].length; c++) {
@@ -427,7 +444,14 @@ class RoomSkyPainter extends CustomPainter {
     final random = math.Random(5);
     for (final (count, length, speed, ground, color, splash) in [
       (150, 2, 75.0, horizon + 3, const Color(0x66B5B8CE), null),
-      (110, 4, 135.0, horizon + 9, const Color(0xB3C9CCDF), const Color(0xCC9599AD)),
+      (
+        110,
+        4,
+        135.0,
+        horizon + 9,
+        const Color(0xB3C9CCDF),
+        const Color(0xCC9599AD),
+      ),
     ]) {
       final fall = ground + 12;
       for (var i = 0; i < count; i++) {
@@ -443,7 +467,8 @@ class RoomSkyPainter extends CustomPainter {
           continue;
         }
         if (splash == null) continue;
-        final step = ((top + length - floor) / (fall - floor + length) * 4).floor();
+        final step = ((top + length - floor) / (fall - floor + length) * 4)
+            .floor();
         if (step > 2) continue;
         final spread = step + 1;
         final lift = step == 0 ? 1 : 2;
@@ -455,5 +480,6 @@ class RoomSkyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(RoomSkyPainter old) => old.mode != mode || old.pixel != pixel;
+  bool shouldRepaint(RoomSkyPainter old) =>
+      old.mode != mode || old.pixel != pixel;
 }

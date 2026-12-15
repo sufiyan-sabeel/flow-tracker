@@ -294,9 +294,7 @@ List<Habit> focusOrder(List<Habit> habits) {
     return (focused ? 0 : 2) + (done ? 1 : 0);
   }
 
-  return [
-    for (var r = 0; r < 4; r++) ...habits.where((h) => rank(h) == r),
-  ];
+  return [for (var r = 0; r < 4; r++) ...habits.where((h) => rank(h) == r)];
 }
 
 Future<String?> showFocusHabitPicker(

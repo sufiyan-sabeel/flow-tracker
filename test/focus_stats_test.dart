@@ -8,15 +8,14 @@ FocusSession _session({
   required String habitId,
   required DateTime startedAt,
   required int minutes,
-}) =>
-    FocusSession(
-      id: '$habitId-${startedAt.toIso8601String()}',
-      habitId: habitId,
-      targetMinutes: minutes,
-      seconds: minutes * 60,
-      completed: true,
-      startedAt: startedAt,
-    );
+}) => FocusSession(
+  id: '$habitId-${startedAt.toIso8601String()}',
+  habitId: habitId,
+  targetMinutes: minutes,
+  seconds: minutes * 60,
+  completed: true,
+  startedAt: startedAt,
+);
 
 FocusStats _stats(
   List<FocusSession> sessions, {
@@ -24,25 +23,20 @@ FocusStats _stats(
   int weekStart = DateTime.monday,
   String? habitId,
   int offset = 0,
-}) =>
-    FocusStats.compute(
-      sessions: sessions,
-      range: range,
-      now: _now,
-      weekStart: weekStart,
-      habitId: habitId,
-      offset: offset,
-    );
+}) => FocusStats.compute(
+  sessions: sessions,
+  range: range,
+  now: _now,
+  weekStart: weekStart,
+  habitId: habitId,
+  offset: offset,
+);
 
 void main() {
   test('today, week, month and total are separate windows', () {
     final stats = _stats([
       _session(habitId: 'a', startedAt: _now, minutes: 30),
-      _session(
-        habitId: 'a',
-        startedAt: DateTime(2026, 8, 10, 9),
-        minutes: 60,
-      ),
+      _session(habitId: 'a', startedAt: DateTime(2026, 8, 10, 9), minutes: 60),
       _session(habitId: 'a', startedAt: DateTime(2026, 8, 3, 9), minutes: 45),
       _session(habitId: 'a', startedAt: DateTime(2026, 6, 1, 9), minutes: 20),
     ]);
@@ -59,10 +53,9 @@ void main() {
     final monFirst = _stats([
       _session(habitId: 'a', startedAt: sunday, minutes: 25),
     ]);
-    final sunFirst = _stats(
-      [_session(habitId: 'a', startedAt: sunday, minutes: 25)],
-      weekStart: DateTime.sunday,
-    );
+    final sunFirst = _stats([
+      _session(habitId: 'a', startedAt: sunday, minutes: 25),
+    ], weekStart: DateTime.sunday);
 
     expect(monFirst.weekSeconds, 0);
     expect(sunFirst.weekSeconds, 25 * 60);
@@ -83,14 +76,11 @@ void main() {
   });
 
   test('the year range buckets by month', () {
-    final stats = _stats(
-      [
-        _session(habitId: 'a', startedAt: DateTime(2026, 2, 3, 9), minutes: 50),
-        _session(habitId: 'a', startedAt: _now, minutes: 10),
-        _session(habitId: 'a', startedAt: DateTime(2025, 8, 3, 9), minutes: 90),
-      ],
-      range: FocusRange.year,
-    );
+    final stats = _stats([
+      _session(habitId: 'a', startedAt: DateTime(2026, 2, 3, 9), minutes: 50),
+      _session(habitId: 'a', startedAt: _now, minutes: 10),
+      _session(habitId: 'a', startedAt: DateTime(2025, 8, 3, 9), minutes: 90),
+    ], range: FocusRange.year);
 
     expect(stats.series.length, 12);
     expect(stats.series[1], 50 * 60);
@@ -113,13 +103,10 @@ void main() {
   });
 
   test('filtering by habit ignores every other session', () {
-    final stats = _stats(
-      [
-        _session(habitId: 'a', startedAt: _now, minutes: 30),
-        _session(habitId: 'b', startedAt: _now, minutes: 90),
-      ],
-      habitId: 'a',
-    );
+    final stats = _stats([
+      _session(habitId: 'a', startedAt: _now, minutes: 30),
+      _session(habitId: 'b', startedAt: _now, minutes: 90),
+    ], habitId: 'a');
 
     expect(stats.totalSeconds, 30 * 60);
     expect(stats.sessionCount, 1);
@@ -161,10 +148,9 @@ void main() {
   });
 
   test('a period with nothing in it reports zeros, not the whole history', () {
-    final stats = _stats(
-      [_session(habitId: 'a', startedAt: _now, minutes: 30)],
-      offset: -3,
-    );
+    final stats = _stats([
+      _session(habitId: 'a', startedAt: _now, minutes: 30),
+    ], offset: -3);
 
     expect(stats.rangeSeconds, 0);
     expect(stats.rangeCount, 0);

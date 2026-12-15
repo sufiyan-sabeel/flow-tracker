@@ -83,7 +83,12 @@ class _RoomEntryState extends State<RoomEntry> {
                         builder: (context, box) {
                           final pixel = box.maxHeight / 120;
                           const focus = Offset(150, 100);
-                          final origin = Offset(box.maxWidth * 0.68, box.maxHeight * 0.48) - focus * pixel;
+                          final origin =
+                              Offset(
+                                box.maxWidth * 0.68,
+                                box.maxHeight * 0.48,
+                              ) -
+                              focus * pixel;
                           return CustomPaint(
                             painter: RoomPainter(
                               scene: RoomScene(
@@ -107,7 +112,11 @@ class _RoomEntryState extends State<RoomEntry> {
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
-                        colors: [back, back.withValues(alpha: 0.85), back.withValues(alpha: 0)],
+                        colors: [
+                          back,
+                          back.withValues(alpha: 0.85),
+                          back.withValues(alpha: 0),
+                        ],
                         stops: const [0.3, 0.5, 0.85],
                       ),
                     ),
@@ -121,11 +130,19 @@ class _RoomEntryState extends State<RoomEntry> {
                     children: [
                       Row(
                         children: [
-                          const Icon(LucideIcons.coins, size: 15, color: Color(0xFFE8B931)),
+                          const Icon(
+                            LucideIcons.coins,
+                            size: 15,
+                            color: Color(0xFFE8B931),
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             '$balance',
-                            style: sheetHeadingStyle(context, size: 15, color: ink),
+                            style: sheetHeadingStyle(
+                              context,
+                              size: 15,
+                              color: ink,
+                            ),
                           ),
                         ],
                       ),
@@ -137,7 +154,11 @@ class _RoomEntryState extends State<RoomEntry> {
                             context.l10n.room_title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: sheetTitleStyle(context, size: 20, color: ink),
+                            style: sheetTitleStyle(
+                              context,
+                              size: 20,
+                              color: ink,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Text(

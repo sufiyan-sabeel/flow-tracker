@@ -24,12 +24,12 @@ Color scaleColor(int level) => _scaleColors[(level.clamp(1, scaleLevels)) - 1];
 int scaleLevelOf(double count) => count.round().clamp(0, scaleLevels);
 
 String scaleLabel(BuildContext context, int level) => switch (level) {
-      1 => context.l10n.scale_1,
-      2 => context.l10n.scale_2,
-      3 => context.l10n.scale_3,
-      4 => context.l10n.scale_4,
-      _ => context.l10n.scale_5,
-    };
+  1 => context.l10n.scale_1,
+  2 => context.l10n.scale_2,
+  3 => context.l10n.scale_3,
+  4 => context.l10n.scale_4,
+  _ => context.l10n.scale_5,
+};
 
 class ScaleFacePainter extends CustomPainter {
   const ScaleFacePainter({required this.level, required this.empty});
@@ -117,12 +117,12 @@ class ScaleFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: Size.square(size),
-        painter: ScaleFacePainter(
-          level: level,
-          empty: context.tokens.muted.withValues(alpha: 0.6),
-        ),
-      );
+    size: Size.square(size),
+    painter: ScaleFacePainter(
+      level: level,
+      empty: context.tokens.muted.withValues(alpha: 0.6),
+    ),
+  );
 }
 
 class ScaleFaceRow extends StatelessWidget {
@@ -163,8 +163,7 @@ class ScaleFaceRow extends StatelessWidget {
                         duration: const Duration(milliseconds: 220),
                         curve: Curves.easeOutBack,
                         child: AnimatedOpacity(
-                          opacity:
-                              selected == 0 || level == selected ? 1 : 0.4,
+                          opacity: selected == 0 || level == selected ? 1 : 0.4,
                           duration: const Duration(milliseconds: 180),
                           child: ScaleFace(level: level, size: size),
                         ),
@@ -262,10 +261,10 @@ Future<void> pickScaleLevel(
   final level = await showScalePicker(context, habit: habit, date: day);
   if (level == null || !context.mounted) return;
   await context.read<HabitsController>().setProgress(
-        habit.id,
-        day,
-        level.toDouble(),
-      );
+    habit.id,
+    day,
+    level.toDouble(),
+  );
 }
 
 class ScaleChart extends StatelessWidget {
@@ -378,14 +377,21 @@ class _ScaleLinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const pad = 9.0;
     final height = size.height - pad * 2;
-    double y(int level) => pad + height * (scaleLevels - level) / (scaleLevels - 1);
+    double y(int level) =>
+        pad + height * (scaleLevels - level) / (scaleLevels - 1);
     const side = 5.0;
-    final step = levels.length > 1 ? (size.width - side * 2) / (levels.length - 1) : 0.0;
+    final step = levels.length > 1
+        ? (size.width - side * 2) / (levels.length - 1)
+        : 0.0;
     final gridPaint = Paint()
       ..color = grid
       ..strokeWidth = 1;
     for (var level = 1; level <= scaleLevels; level++) {
-      canvas.drawLine(Offset(0, y(level)), Offset(size.width, y(level)), gridPaint);
+      canvas.drawLine(
+        Offset(0, y(level)),
+        Offset(size.width, y(level)),
+        gridPaint,
+      );
     }
     final stroke = Paint()
       ..style = PaintingStyle.stroke

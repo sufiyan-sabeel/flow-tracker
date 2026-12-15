@@ -15,7 +15,11 @@ import 'package:flow_tracker/features/statistics/data/habit_stats.dart';
 const todayWideWidth = 660.0;
 
 class TodayHeaderSwitch extends StatelessWidget {
-  const TodayHeaderSwitch({super.key, required this.wide, required this.narrow});
+  const TodayHeaderSwitch({
+    super.key,
+    required this.wide,
+    required this.narrow,
+  });
 
   final Widget? wide;
   final Widget narrow;

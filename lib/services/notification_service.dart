@@ -71,12 +71,14 @@ class NotificationService {
       habit.kind == HabitKind.negative || habit.isScale
       ? _categoryNegative
       : takesAmount(habit)
-          ? _categoryAmount
-          : _categoryHabit;
+      ? _categoryAmount
+      : _categoryHabit;
 
   List<DarwinNotificationCategory> _categories(AppLocalizations strings) {
-    final done =
-        DarwinNotificationAction.plain(actionDone, strings.notif_action_done);
+    final done = DarwinNotificationAction.plain(
+      actionDone,
+      strings.notif_action_done,
+    );
     final snooze = DarwinNotificationAction.plain(
       actionSnooze,
       strings.notif_action_snooze,
@@ -130,7 +132,11 @@ class NotificationService {
     final action = split < 0 ? null : payload.substring(0, split);
     if (!NotificationActions.handles(action)) return (payload, null, null);
     final input = response.data[_amountInput];
-    return (payload.substring(split + 1), action, input is String ? input : null);
+    return (
+      payload.substring(split + 1),
+      action,
+      input is String ? input : null,
+    );
   }
 
   static String _windowsArguments(String action, Habit habit) =>
@@ -155,8 +161,12 @@ class NotificationService {
       return;
     }
     if (NotificationActions.handles(actionId)) {
-      NotificationActions.apply(actionId!, id, input, response.id)
-          .then((_) => onHabitsChanged?.call());
+      NotificationActions.apply(
+        actionId!,
+        id,
+        input,
+        response.id,
+      ).then((_) => onHabitsChanged?.call());
       return;
     }
     openFromPayload(id);
@@ -233,13 +243,15 @@ class NotificationService {
       onDidReceiveBackgroundNotificationResponse: notificationActionEntrypoint,
     );
 
-    final launch =
-        Platform.isLinux ? null : await _plugin.getNotificationAppLaunchDetails();
+    final launch = Platform.isLinux
+        ? null
+        : await _plugin.getNotificationAppLaunchDetails();
     final opened = launch?.didNotificationLaunchApp ?? false
         ? launch!.notificationResponse
         : null;
-    final (launchId, launchAction, launchInput) =
-        opened == null ? (null, null, null) : _read(opened);
+    final (launchId, launchAction, launchInput) = opened == null
+        ? (null, null, null)
+        : _read(opened);
     final launchedByAction = NotificationActions.handles(launchAction);
     final launchedToMute = launchAction == actionMilestonesOff;
     if (!launchedByAction && !launchedToMute) pendingHabitId = launchId;
@@ -247,13 +259,16 @@ class NotificationService {
     if (Platform.isAndroid) {
       await _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(const AndroidNotificationChannel(
-            _channelId,
-            _channelName,
-            description: 'Reminders to keep your streaks alive',
-            importance: Importance.max,
-          ));
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(
+            const AndroidNotificationChannel(
+              _channelId,
+              _channelName,
+              description: 'Reminders to keep your streaks alive',
+              importance: Importance.max,
+            ),
+          );
     }
 
     if (isPortable) await _plugin.cancelAll();
@@ -283,7 +298,8 @@ class NotificationService {
       try {
         return await _plugin
                 .resolvePlatformSpecificImplementation<
-                    MacOSFlutterLocalNotificationsPlugin>()
+                  MacOSFlutterLocalNotificationsPlugin
+                >()
                 ?.requestPermissions(alert: true, badge: true, sound: true) ??
             false;
       } catch (e) {
@@ -363,7 +379,9 @@ class NotificationService {
 
   Locale _localeOf(String tag) {
     final parts = tag.split(RegExp('[_-]'));
-    return parts.length > 1 ? Locale(parts.first, parts[1]) : Locale(parts.first);
+    return parts.length > 1
+        ? Locale(parts.first, parts[1])
+        : Locale(parts.first);
   }
 
   String _bodyFor(Habit habit, Reminder? reminder, AppLocalizations strings) {
@@ -389,7 +407,11 @@ class NotificationService {
   }
 
   String _comebackBody(
-      Habit habit, Reminder reminder, ComebackTone tone, AppLocalizations strings) {
+    Habit habit,
+    Reminder reminder,
+    ComebackTone tone,
+    AppLocalizations strings,
+  ) {
     final message = reminder.message.trim();
     var body = message.isNotEmpty
         ? message
@@ -407,10 +429,14 @@ class NotificationService {
   }
 
   Future<Set<int>> _scheduleAfterMiss(
-      Habit habit, Reminder reminder, AppLocalizations strings) async {
+    Habit habit,
+    Reminder reminder,
+    AppLocalizations strings,
+  ) async {
     final ids = <int>{};
     if (!habit.canFollowMisses) return ids;
-    final followsHabit = habit.kind != HabitKind.negative &&
+    final followsHabit =
+        habit.kind != HabitKind.negative &&
         habit.interval == HabitInterval.everyXDays;
     final now = tz.TZDateTime.now(tz.local);
     final today = AppClock.today();
@@ -499,7 +525,8 @@ class NotificationService {
     try {
       final shown = await _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.getActiveNotifications();
       final mine = _idsOf(habit);
       final ids = [
@@ -507,33 +534,42 @@ class NotificationService {
           if (mine.contains(notification.id)) notification.id!,
       ];
       if (ids.isEmpty) return;
-      await const MethodChannel('streak/app_icon')
-          .invokeMethod('dismissNotifications', {'ids': ids});
+      await const MethodChannel(
+        'streak/app_icon',
+      ).invokeMethod('dismissNotifications', {'ids': ids});
     } catch (e) {
       debugPrint('Could not dismiss the reminders of ${habit.name}: $e');
     }
   }
 
   Set<int> _idsOf(Habit habit) => {
-        for (final reminder in habit.reminders) ...{
-          for (var slot = 0; slot < ReminderSchedule.slotsPerReminder; slot++)
-            for (var week = 1; week <= ReminderSchedule.quietWeeks; week++)
-              ReminderSchedule.quietId(
-                _notificationId(habit.id, reminder.id, slot),
-                week,
-              ),
-        },
-        _snoozeId(habit.id),
-      };
+    for (final reminder in habit.reminders) ...{
+      for (var slot = 0; slot < ReminderSchedule.slotsPerReminder; slot++)
+        for (var week = 1; week <= ReminderSchedule.quietWeeks; week++)
+          ReminderSchedule.quietId(
+            _notificationId(habit.id, reminder.id, slot),
+            week,
+          ),
+    },
+    _snoozeId(habit.id),
+  };
 
-  Future<Set<int>> _scheduleHourly(Habit habit, Reminder reminder, String body,
-      AppLocalizations strings) async {
+  Future<Set<int>> _scheduleHourly(
+    Habit habit,
+    Reminder reminder,
+    String body,
+    AppLocalizations strings,
+  ) async {
     final ids = <int>{};
-    final daily = reminder.days.length == 7 &&
+    final daily =
+        reminder.days.length == 7 &&
         Iterable<int>.generate(7, (i) => i + 1).every(habit.ringsOnWeekday);
     final days = daily
         ? const [1]
-        : [for (final day in reminder.days) if (habit.ringsOnWeekday(day)) day];
+        : [
+            for (final day in reminder.days)
+              if (habit.ringsOnWeekday(day)) day,
+          ];
     final cap = ReminderSchedule.hourlyCap(days.length);
     final slots = ReminderSchedule.hourlySlots(
       hour: reminder.hour,
@@ -559,23 +595,29 @@ class NotificationService {
                 hour: slots[slot] ~/ 60,
                 minute: slots[slot] % 60,
               );
-        ids.addAll(await _scheduleRepeating(
-          _notificationId(habit.id, reminder.id, index * cap + slot),
-          habit,
-          body,
-          strings,
-          next,
-          from,
-          daily: daily,
-          reminder: reminder,
-        ));
+        ids.addAll(
+          await _scheduleRepeating(
+            _notificationId(habit.id, reminder.id, index * cap + slot),
+            habit,
+            body,
+            strings,
+            next,
+            from,
+            daily: daily,
+            reminder: reminder,
+          ),
+        );
       }
     }
     return ids;
   }
 
-  Future<Set<int>> _scheduleWeekly(Habit habit, Reminder reminder, String body,
-      AppLocalizations strings) async {
+  Future<Set<int>> _scheduleWeekly(
+    Habit habit,
+    Reminder reminder,
+    String body,
+    AppLocalizations strings,
+  ) async {
     final ids = <int>{};
     final now = tz.TZDateTime.now(tz.local);
     final from = _firstMoment(habit);
@@ -594,15 +636,17 @@ class NotificationService {
               hour: reminder.hour,
               minute: reminder.minute,
             );
-      ids.addAll(await _scheduleRepeating(
-        _notificationId(habit.id, reminder.id, day),
-        habit,
-        body,
-        strings,
-        next,
-        from,
-        daily: daily,
-      ));
+      ids.addAll(
+        await _scheduleRepeating(
+          _notificationId(habit.id, reminder.id, day),
+          habit,
+          body,
+          strings,
+          next,
+          from,
+          daily: daily,
+        ),
+      );
     }
     return ids;
   }
@@ -665,7 +709,11 @@ class NotificationService {
     }
     final ids = <int>{};
     var week = 0;
-    for (var turn = 1; week < ReminderSchedule.quietWeeks && turn <= 70; turn++) {
+    for (
+      var turn = 1;
+      week < ReminderSchedule.quietWeeks && turn <= 70;
+      turn++
+    ) {
       final at = tz.TZDateTime.from(
         DateTime(
           next.year,
@@ -692,8 +740,12 @@ class NotificationService {
     return ids;
   }
 
-  Future<Set<int>> _scheduleOnHabitDays(Habit habit, Reminder reminder,
-      String body, AppLocalizations strings) async {
+  Future<Set<int>> _scheduleOnHabitDays(
+    Habit habit,
+    Reminder reminder,
+    String body,
+    AppLocalizations strings,
+  ) async {
     final slots = reminder.isHourly
         ? ReminderSchedule.hourlySlots(
             hour: reminder.hour,
@@ -724,8 +776,12 @@ class NotificationService {
     return ids;
   }
 
-  Future<Set<int>> _scheduleInterval(Habit habit, Reminder reminder, String body,
-      AppLocalizations strings) async {
+  Future<Set<int>> _scheduleInterval(
+    Habit habit,
+    Reminder reminder,
+    String body,
+    AppLocalizations strings,
+  ) async {
     final every = reminder.everyDays;
     final now = tz.TZDateTime.now(tz.local);
     final todayEpoch = DateTime(now.year, now.month, now.day).epochDay;
@@ -766,13 +822,16 @@ class NotificationService {
     return ids;
   }
 
-  static final _windowsSound =
-      WindowsNotificationAudio.preset(sound: WindowsNotificationSound.reminder);
+  static final _windowsSound = WindowsNotificationAudio.preset(
+    sound: WindowsNotificationSound.reminder,
+  );
 
   Future<List<WindowsImage>> _windowsLogo(Habit? habit) async {
     if (habit == null) return const [];
-    final logo =
-        await WidgetIconService.badge(habit.icon, habit.color.toARGB32());
+    final logo = await WidgetIconService.badge(
+      habit.icon,
+      habit.color.toARGB32(),
+    );
     if (logo == null) return const [];
     return [
       WindowsImage(
@@ -815,22 +874,22 @@ class NotificationService {
                 ),
             ]
           : [
-        if (habit.kind != HabitKind.negative)
-          WindowsAction(
-            content: strings.notif_action_done,
-            arguments: _windowsArguments(actionDone, habit),
-          ),
-        if (amount)
-          WindowsAction(
-            content: strings.notif_action_add,
-            arguments: _windowsArguments(actionAdd, habit),
-            inputId: _amountInput,
-          ),
-        WindowsAction(
-          content: strings.notif_action_snooze,
-          arguments: _windowsArguments(actionSnooze, habit),
-        ),
-      ],
+              if (habit.kind != HabitKind.negative)
+                WindowsAction(
+                  content: strings.notif_action_done,
+                  arguments: _windowsArguments(actionDone, habit),
+                ),
+              if (amount)
+                WindowsAction(
+                  content: strings.notif_action_add,
+                  arguments: _windowsArguments(actionAdd, habit),
+                  inputId: _amountInput,
+                ),
+              WindowsAction(
+                content: strings.notif_action_snooze,
+                arguments: _windowsArguments(actionSnooze, habit),
+              ),
+            ],
     );
   }
 
@@ -846,8 +905,10 @@ class NotificationService {
 
   Future<void> dropUnusedSoundChannels(Iterable<Habit> habits) async {
     if (!Platform.isAndroid) return;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android == null) return;
     final used = {
       for (final habit in habits)
@@ -870,59 +931,59 @@ class NotificationService {
     final sound = await _soundOf(habit);
     final own = sound != null;
     return NotificationDetails(
-        windows: await _windowsDetails(habit, strings),
-        android: AndroidNotificationDetails(
-          own ? _soundChannelId(habit.soundUri) : _channelId,
-          own ? '$_channelName \u00b7 ${habit.soundName}' : _channelName,
-          channelDescription: 'Reminders to keep your streaks alive',
-          sound: own ? UriAndroidNotificationSound(sound) : null,
-          importance: Importance.high,
-          priority: Priority.high,
-          color: habit.color,
-          playSound: true,
-          icon: 'ic_stat_notify',
-          styleInformation: BigTextStyleInformation(body),
-          largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-          timeoutAfter: reminder != null && reminder.isHourly
-              ? reminder.everyMinutes * Duration.millisecondsPerMinute
-              : null,
-          actions: [
-            if (habit.kind != HabitKind.negative && !habit.isScale)
-              AndroidNotificationAction(
-                actionDone,
-                strings.notif_action_done,
-                showsUserInterface: false,
-                cancelNotification: true,
-              ),
-            if (takesAmount(habit) && !habit.isScale)
-              AndroidNotificationAction(
-                actionAdd,
-                strings.notif_action_add,
-                showsUserInterface: false,
-                cancelNotification: true,
-                inputs: [
-                  AndroidNotificationActionInput(
-                    label: strings.notif_action_add_hint,
-                  ),
-                ],
-              ),
+      windows: await _windowsDetails(habit, strings),
+      android: AndroidNotificationDetails(
+        own ? _soundChannelId(habit.soundUri) : _channelId,
+        own ? '$_channelName \u00b7 ${habit.soundName}' : _channelName,
+        channelDescription: 'Reminders to keep your streaks alive',
+        sound: own ? UriAndroidNotificationSound(sound) : null,
+        importance: Importance.high,
+        priority: Priority.high,
+        color: habit.color,
+        playSound: true,
+        icon: 'ic_stat_notify',
+        styleInformation: BigTextStyleInformation(body),
+        largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+        timeoutAfter: reminder != null && reminder.isHourly
+            ? reminder.everyMinutes * Duration.millisecondsPerMinute
+            : null,
+        actions: [
+          if (habit.kind != HabitKind.negative && !habit.isScale)
             AndroidNotificationAction(
-              actionSnooze,
-              strings.notif_action_snooze,
+              actionDone,
+              strings.notif_action_done,
               showsUserInterface: false,
               cancelNotification: true,
             ),
-          ],
-        ),
-        iOS: DarwinNotificationDetails(
-          categoryIdentifier: _categoryFor(habit),
-          threadIdentifier: habit.id,
-        ),
-        macOS: DarwinNotificationDetails(
-          categoryIdentifier: _categoryFor(habit),
-          threadIdentifier: habit.id,
-        ),
-      );
+          if (takesAmount(habit) && !habit.isScale)
+            AndroidNotificationAction(
+              actionAdd,
+              strings.notif_action_add,
+              showsUserInterface: false,
+              cancelNotification: true,
+              inputs: [
+                AndroidNotificationActionInput(
+                  label: strings.notif_action_add_hint,
+                ),
+              ],
+            ),
+          AndroidNotificationAction(
+            actionSnooze,
+            strings.notif_action_snooze,
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        ],
+      ),
+      iOS: DarwinNotificationDetails(
+        categoryIdentifier: _categoryFor(habit),
+        threadIdentifier: habit.id,
+      ),
+      macOS: DarwinNotificationDetails(
+        categoryIdentifier: _categoryFor(habit),
+        threadIdentifier: habit.id,
+      ),
+    );
   }
 
   Future<void> snooze(Habit habit) async {
@@ -1083,36 +1144,36 @@ class NotificationService {
 
     final strings = await localizations();
     final details = NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: 'Reminders to keep your streaks alive',
-          importance: Importance.high,
-          priority: Priority.high,
-          styleInformation: BigTextStyleInformation(todo.body),
-          actions: [
-            AndroidNotificationAction(
-              actionTodoDone,
-              strings.notif_action_done,
-              showsUserInterface: false,
-              cancelNotification: true,
-            ),
-          ],
-        ),
-        iOS: const DarwinNotificationDetails(categoryIdentifier: _categoryTodo),
-        macOS: const DarwinNotificationDetails(categoryIdentifier: _categoryTodo),
-        windows: Platform.isWindows
-            ? WindowsNotificationDetails(
-                audio: _windowsSound,
-                actions: [
-                  WindowsAction(
-                    content: strings.notif_action_done,
-                    arguments: '$actionTodoDone:$_todoPayload${todo.id}',
-                  ),
-                ],
-              )
-            : null,
-      );
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: 'Reminders to keep your streaks alive',
+        importance: Importance.high,
+        priority: Priority.high,
+        styleInformation: BigTextStyleInformation(todo.body),
+        actions: [
+          AndroidNotificationAction(
+            actionTodoDone,
+            strings.notif_action_done,
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        ],
+      ),
+      iOS: const DarwinNotificationDetails(categoryIdentifier: _categoryTodo),
+      macOS: const DarwinNotificationDetails(categoryIdentifier: _categoryTodo),
+      windows: Platform.isWindows
+          ? WindowsNotificationDetails(
+              audio: _windowsSound,
+              actions: [
+                WindowsAction(
+                  content: strings.notif_action_done,
+                  arguments: '$actionTodoDone:$_todoPayload${todo.id}',
+                ),
+              ],
+            )
+          : null,
+    );
     final payload = '$_todoPayload${todo.id}';
     final before = todo.remindBefore;
     if (before != null && before > 0) {
@@ -1190,7 +1251,8 @@ class NotificationService {
     if (_keepsPayloads) {
       await _cancelMany([
         for (final MapEntry(:key, :value) in _payloads.entries)
-          if (value == habitId && !keep.contains(int.parse(key))) int.parse(key),
+          if (value == habitId && !keep.contains(int.parse(key)))
+            int.parse(key),
       ]);
       return;
     }
@@ -1251,7 +1313,10 @@ class NotificationService {
 
   static const _toasts = MethodChannel('streak/toasts');
 
-  Future<List<int>?> _sweep({List<int> drop = const [], bool all = false}) async {
+  Future<List<int>?> _sweep({
+    List<int> drop = const [],
+    bool all = false,
+  }) async {
     try {
       return await _toasts.invokeListMethod<int>('sweep', {
         'drop': drop,
@@ -1299,7 +1364,9 @@ class NotificationService {
       await LocalStore.writeSetting('todoRemindersArmedOn', '');
       return;
     }
-    for (final MapEntry(:key, :value) in LocalStore.settingMap(_payloadsKey).entries) {
+    for (final MapEntry(:key, :value) in LocalStore.settingMap(
+      _payloadsKey,
+    ).entries) {
       if (value is String) _payloads[key] = value;
     }
   }
@@ -1310,7 +1377,8 @@ class NotificationService {
   static const _windowsReadyId = -987653;
 
   Future<void> _introduceToWindows() async {
-    if (_knownToWindows || LocalStore.setting('windowsToastsReady', false)) return;
+    if (_knownToWindows || LocalStore.setting('windowsToastsReady', false))
+      return;
     _knownToWindows = true;
     try {
       final strings = await localizations();
@@ -1352,7 +1420,8 @@ class NotificationService {
     _payloads.removeWhere((id, _) => !ids.contains(id));
     if (_payloads.length != before) await _savePayloads();
     return [
-      for (final id in live) PendingNotificationRequest(id, null, null, _payloads['$id']),
+      for (final id in live)
+        PendingNotificationRequest(id, null, null, _payloads['$id']),
     ];
   }
 
@@ -1399,8 +1468,9 @@ class NotificationActions {
 
       final today = AppClock.today();
       final text = input?.trim() ?? '';
-      final amount =
-          habit.isTimeAmount ? clockMinutes(text) : double.tryParse(text);
+      final amount = habit.isTimeAmount
+          ? clockMinutes(text)
+          : double.tryParse(text);
 
       final Map<String, Completion> completions;
       final level = actionId.startsWith(NotificationService.actionScale)
@@ -1424,8 +1494,11 @@ class NotificationActions {
       } else if (habit.blocksManualCheck(today)) {
         return;
       } else if (NotificationService.takesAmount(habit)) {
-        completions =
-            CompletionOps.addProgress(habit, today, habit.incrementAmount);
+        completions = CompletionOps.addProgress(
+          habit,
+          today,
+          habit.incrementAmount,
+        );
       } else {
         completions = CompletionOps.toggle(habit, today);
       }
@@ -1484,10 +1557,19 @@ class NotificationActions {
     await _creditTodo(todos, before, done);
   }
 
-  static Future<void> _creditTodo(List<Todo> todos, Todo? before, Todo after) async {
+  static Future<void> _creditTodo(
+    List<Todo> todos,
+    Todo? before,
+    Todo after,
+  ) async {
     await LocalStore.reloadHabits();
     final habits = LocalStore.readHabits();
-    final touched = TodoCredit.apply(habits, todos, before: before, after: after);
+    final touched = TodoCredit.apply(
+      habits,
+      todos,
+      before: before,
+      after: after,
+    );
     if (touched.isEmpty) return;
     for (final id in touched) {
       await LocalStore.writeHabit(habits[id]!);

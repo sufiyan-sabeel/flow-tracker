@@ -10,12 +10,9 @@ import 'package:flow_tracker/services/desktop_window.dart';
 
 class RoomTicker {
   RoomTicker() {
-    _timer = Timer.periodic(
-      const Duration(milliseconds: 125),
-      (_) {
-        if (!DesktopWindow.away.value) tick.value++;
-      },
-    );
+    _timer = Timer.periodic(const Duration(milliseconds: 125), (_) {
+      if (!DesktopWindow.away.value) tick.value++;
+    });
   }
 
   final ValueNotifier<int> tick = ValueNotifier(0);
@@ -80,8 +77,10 @@ class RoomCanvas extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final ratio = MediaQuery.devicePixelRatioOf(context);
-        final fit = (box.maxWidth / roomWidth)
-            .clamp(0.0, box.maxHeight.isFinite ? box.maxHeight / roomHeight : 99.0);
+        final fit = (box.maxWidth / roomWidth).clamp(
+          0.0,
+          box.maxHeight.isFinite ? box.maxHeight / roomHeight : 99.0,
+        );
         final physical = (fit * ratio).floorToDouble().clamp(1.0, 99.0);
         final scale = physical / ratio;
         Offset room(Offset local) => local / scale;
@@ -89,10 +88,15 @@ class RoomCanvas extends StatelessWidget {
         return Center(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapUp: onTap == null ? null : (d) => onTap!(room(d.localPosition)),
-            onPanStart: drag ? (d) => onDragStart!(room(d.localPosition)) : null,
-            onPanUpdate:
-                drag ? (d) => onDragUpdate?.call(room(d.localPosition)) : null,
+            onTapUp: onTap == null
+                ? null
+                : (d) => onTap!(room(d.localPosition)),
+            onPanStart: drag
+                ? (d) => onDragStart!(room(d.localPosition))
+                : null,
+            onPanUpdate: drag
+                ? (d) => onDragUpdate?.call(room(d.localPosition))
+                : null,
             onPanEnd: drag ? (_) => onDragEnd?.call() : null,
             onPanCancel: drag ? () => onDragEnd?.call() : null,
             child: CustomPaint(
@@ -107,7 +111,12 @@ class RoomCanvas extends StatelessWidget {
 }
 
 class RoomSprite extends StatelessWidget {
-  const RoomSprite({super.key, required this.look, this.size = 64, this.fill = false});
+  const RoomSprite({
+    super.key,
+    required this.look,
+    this.size = 64,
+    this.fill = false,
+  });
 
   final RoomLook look;
   final double size;
@@ -158,5 +167,6 @@ class _SpritePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SpritePainter old) => old.look != look || old.fill != fill;
+  bool shouldRepaint(_SpritePainter old) =>
+      old.look != look || old.fill != fill;
 }

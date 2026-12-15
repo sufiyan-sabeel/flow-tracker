@@ -14,9 +14,11 @@ class FlameMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(painter: _FlamePainter(lit: lit, color: color)),
-      );
+    dimension: size,
+    child: CustomPaint(
+      painter: _FlamePainter(lit: lit, color: color),
+    ),
+  );
 }
 
 class _FlamePainter extends CustomPainter {
@@ -74,16 +76,14 @@ class _FlamePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FlamePainter old) =>
-      old.lit != lit || old.color != color;
+  bool shouldRepaint(_FlamePainter old) => old.lit != lit || old.color != color;
 }
 
 Path _parse(String data) {
   final path = Path();
-  final tokens = RegExp(r'[MLCZ]|-?\d*\.?\d+')
-      .allMatches(data)
-      .map((m) => m.group(0)!)
-      .toList();
+  final tokens = RegExp(
+    r'[MLCZ]|-?\d*\.?\d+',
+  ).allMatches(data).map((m) => m.group(0)!).toList();
   var i = 0;
   var command = 'M';
   double next() => double.parse(tokens[i++]);

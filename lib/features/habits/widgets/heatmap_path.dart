@@ -9,9 +9,9 @@ bool heatmapPathOn(BuildContext context) =>
     context.watch<SettingsController>().heatmapPath;
 
 Color heatmapPathColor(BuildContext context, Color habit) => Color.alphaBlend(
-      habit.withValues(alpha: 0.55),
-      context.colors.surfaceContainerHighest,
-    );
+  habit.withValues(alpha: 0.55),
+  context.colors.surfaceContainerHighest,
+);
 
 Widget withHeatmapPath({
   required bool on,
@@ -121,10 +121,7 @@ class _HeatmapPathPainter extends CustomPainter {
       final entry = byRows
           ? Offset(to.dx, to.dy - half)
           : Offset(to.dx - half, to.dy);
-      final middle = Offset(
-        (turn.dx + back.dx) / 2,
-        (turn.dy + back.dy) / 2,
-      );
+      final middle = Offset((turn.dx + back.dx) / 2, (turn.dy + back.dy) / 2);
       canvas.drawPath(
         Path()
           ..moveTo(exit.dx, exit.dy)

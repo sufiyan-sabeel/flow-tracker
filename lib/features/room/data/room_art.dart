@@ -50,7 +50,8 @@ class RoomArt {
   static final Map<String, ui.Image> _toned = {};
   static final Map<String, Future<void>> _toneJobs = {};
 
-  static ui.Image? toned(String path, bool night) => _toned['${night ? 'n' : 'd'}$path'];
+  static ui.Image? toned(String path, bool night) =>
+      _toned['${night ? 'n' : 'd'}$path'];
 
   static bool toneReady(Iterable<String> paths, bool night) {
     var ready = true;
@@ -75,9 +76,13 @@ class RoomArt {
     ]);
   }
 
-  static Uint8List _curve(double k, double gamma, [double floor = 0]) => Uint8List.fromList([
+  static Uint8List _curve(double k, double gamma, [double floor = 0]) =>
+      Uint8List.fromList([
         for (var x = 0; x < 256; x++)
-          math.max(k * 255 * math.pow(x / 255, gamma), floor * x).round().clamp(0, 255),
+          math
+              .max(k * 255 * math.pow(x / 255, gamma), floor * x)
+              .round()
+              .clamp(0, 255),
       ]);
 
   static final List<Uint8List> _nightCurves = [
@@ -93,7 +98,9 @@ class RoomArt {
   ];
 
   static Future<void> _tone(String key, ui.Image source, bool night) async {
-    final data = await source.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final data = await source.toByteData(
+      format: ui.ImageByteFormat.rawStraightRgba,
+    );
     if (data == null) return;
     final luts = night ? _nightCurves : _dayCurves;
     final bytes = Uint8List.fromList(data.buffer.asUint8List());
@@ -104,7 +111,13 @@ class RoomArt {
       bytes[i + 2] = luts[2][bytes[i + 2]];
     }
     final done = Completer<ui.Image>();
-    ui.decodeImageFromPixels(bytes, source.width, source.height, ui.PixelFormat.rgba8888, done.complete);
+    ui.decodeImageFromPixels(
+      bytes,
+      source.width,
+      source.height,
+      ui.PixelFormat.rgba8888,
+      done.complete,
+    );
     _toned[key] = await done.future;
   }
 
@@ -162,24 +175,24 @@ class RoomArt {
   static const String glowCone = 'assets/room/room/glow_cone.png';
 
   static List<String> get scene => [
-        skyDay,
-        skyNight,
-        rain,
-        filterNight,
-        filterRain,
-        glowRound,
-        glowCone,
-      ];
+    skyDay,
+    skyNight,
+    rain,
+    filterNight,
+    filterRain,
+    glowRound,
+    glowCone,
+  ];
 
   static List<String> get shop => [
-        for (final item in roomItems)
-          for (final look in item.looks) look.path,
-        ...styles,
-        ...scene,
-      ];
+    for (final item in roomItems)
+      for (final look in item.looks) look.path,
+    ...styles,
+    ...scene,
+  ];
 
   static List<String> get styles => [
-        for (var i = 0; i < roomWalls; i++) ...[wall(i), wallFront(i)],
-        for (var i = 0; i < roomFloors; i++) floor(i),
-      ];
+    for (var i = 0; i < roomWalls; i++) ...[wall(i), wallFront(i)],
+    for (var i = 0; i < roomFloors; i++) floor(i),
+  ];
 }

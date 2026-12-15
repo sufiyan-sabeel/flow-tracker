@@ -51,10 +51,12 @@ void main() {
 
   test('two changes on the same day keep the first list', () {
     final before = _habit([DateTime.tuesday]);
-    final mid =
-        before.copyWith(restDays: [DateTime.friday]).rememberRestDays(before);
-    final after =
-        mid.copyWith(restDays: [DateTime.sunday]).rememberRestDays(mid);
+    final mid = before
+        .copyWith(restDays: [DateTime.friday])
+        .rememberRestDays(before);
+    final after = mid
+        .copyWith(restDays: [DateTime.sunday])
+        .rememberRestDays(mid);
     expect(after.pastRestDays.values.single, [DateTime.tuesday]);
   });
 
@@ -68,8 +70,9 @@ void main() {
 
   test('a brand new habit has no history to keep', () {
     final fresh = _habit([DateTime.tuesday], ago: 0);
-    final after =
-        fresh.copyWith(restDays: [DateTime.sunday]).rememberRestDays(fresh);
+    final after = fresh
+        .copyWith(restDays: [DateTime.sunday])
+        .rememberRestDays(fresh);
     expect(after.pastRestDays, isEmpty);
   });
 

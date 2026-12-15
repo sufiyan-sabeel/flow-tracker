@@ -89,10 +89,8 @@ class _PdfExportPageState extends State<PdfExportPage> {
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _PdfPreviewPage(
-          title: options.type.label,
-          bytes: bytes,
-        ),
+        builder: (_) =>
+            _PdfPreviewPage(title: options.type.label, bytes: bytes),
       ),
     );
   });

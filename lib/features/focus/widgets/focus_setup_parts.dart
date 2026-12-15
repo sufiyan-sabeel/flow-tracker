@@ -113,9 +113,9 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
-      decoration: focusPanel(context).copyWith(
-        borderRadius: BorderRadius.circular(99),
-      ),
+      decoration: focusPanel(
+        context,
+      ).copyWith(borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

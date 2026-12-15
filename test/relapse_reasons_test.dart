@@ -7,7 +7,11 @@ import 'package:flow_tracker/features/habits/widgets/miss_reasons.dart';
 import 'support/app_harness.dart';
 
 Habit _avoid() {
-  final habit = testHabit(id: 'scroll', name: 'Doomscrolling', kind: HabitKind.negative);
+  final habit = testHabit(
+    id: 'scroll',
+    name: 'Doomscrolling',
+    kind: HabitKind.negative,
+  );
   final slip = AppClock.today().addDays(-2);
   return habit.copyWith(completions: CompletionOps.logRelapse(habit, slip));
 }
@@ -23,7 +27,11 @@ void main() {
   });
 
   test('a relapse logged today can get a reason too', () {
-    final base = testHabit(id: 'scroll', name: 'Doomscrolling', kind: HabitKind.negative);
+    final base = testHabit(
+      id: 'scroll',
+      name: 'Doomscrolling',
+      kind: HabitKind.negative,
+    );
     final habit = base.copyWith(
       completions: CompletionOps.logRelapse(base, AppClock.today()),
     );
@@ -31,15 +39,18 @@ void main() {
     expect(canMissOn(habit, AppClock.today()), isTrue);
   });
 
-  test('relapse reasons are counted, and a cleared relapse drops its reason', () {
-    final slip = AppClock.today().addDays(-2).dayKey;
-    var habit = _avoid().copyWith(missReasons: {slip: 'Stress'});
+  test(
+    'relapse reasons are counted, and a cleared relapse drops its reason',
+    () {
+      final slip = AppClock.today().addDays(-2).dayKey;
+      var habit = _avoid().copyWith(missReasons: {slip: 'Stress'});
 
-    expect(missedTally(habit), {'Stress': 1});
+      expect(missedTally(habit), {'Stress': 1});
 
-    habit = habit.copyWith(completions: const {});
-    expect(missedTally(habit), isEmpty);
-  });
+      habit = habit.copyWith(completions: const {});
+      expect(missedTally(habit), isEmpty);
+    },
+  );
 
   test('positive habits still work as before', () {
     final habit = testHabit(id: 'read', name: 'Read');

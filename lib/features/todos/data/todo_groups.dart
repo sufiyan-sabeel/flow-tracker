@@ -25,7 +25,10 @@ List<TodoSection> groupPending(
   for (final todo in todos) {
     if (todo.done) continue;
     buckets
-        .putIfAbsent(todo.pinned ? TodoGroup.pinned : _groupOf(todo, today), () => [])
+        .putIfAbsent(
+          todo.pinned ? TodoGroup.pinned : _groupOf(todo, today),
+          () => [],
+        )
         .add(todo);
   }
   for (final bucket in buckets.values) {
@@ -44,7 +47,9 @@ List<TodoSection> groupPending(
 
 List<Todo> sortCompleted(List<Todo> todos) {
   final list = todos.where((t) => t.done).toList()
-    ..sort((a, b) => (b.doneAt ?? b.createdAt).compareTo(a.doneAt ?? a.createdAt));
+    ..sort(
+      (a, b) => (b.doneAt ?? b.createdAt).compareTo(a.doneAt ?? a.createdAt),
+    );
   return list;
 }
 

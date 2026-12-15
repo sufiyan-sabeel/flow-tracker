@@ -20,19 +20,17 @@ const int roomStarterWall = 3;
 const int roomStarterFloor = 1;
 
 List<RoomPlaced> roomStarter() => [
-      RoomPlaced(uid: 'b1', id: 'bed_small_navy', u: 0, v: 6),
-      RoomPlaced(uid: 'b2', id: 'desk_wood', u: 0, v: 17),
-      RoomPlaced(uid: 'b3', id: 'chair_gray', look: 2, u: 0, v: 13),
-      RoomPlaced(uid: 'b4', id: 'keyboard_dark', u: 1, v: 17),
-      RoomPlaced(uid: 'b5', id: 'monitor_dark', u: 1, v: 19),
-      RoomPlaced(uid: 'b6', id: 'tower_dark', u: 5, v: 17),
-    ];
+  RoomPlaced(uid: 'b1', id: 'bed_small_navy', u: 0, v: 6),
+  RoomPlaced(uid: 'b2', id: 'desk_wood', u: 0, v: 17),
+  RoomPlaced(uid: 'b3', id: 'chair_gray', look: 2, u: 0, v: 13),
+  RoomPlaced(uid: 'b4', id: 'keyboard_dark', u: 1, v: 17),
+  RoomPlaced(uid: 'b5', id: 'monitor_dark', u: 1, v: 19),
+  RoomPlaced(uid: 'b6', id: 'tower_dark', u: 5, v: 17),
+];
 
 Map<String, int> _ownedCounts(Object? placed, Object? owned) {
   if (placed == null) {
-    return {
-      for (final item in roomStarter()) item.id: 1,
-    };
+    return {for (final item in roomStarter()) item.id: 1};
   }
   return {
     if (owned is Map)
@@ -42,7 +40,8 @@ Map<String, int> _ownedCounts(Object? placed, Object? owned) {
 }
 
 Future<bool> mergeRoomPurchases(Map<String, Object?> theirs) async {
-  if (theirs['roomPlaced'] == null && theirs['roomStyles'] == null) return false;
+  if (theirs['roomPlaced'] == null && theirs['roomStyles'] == null)
+    return false;
   final placed = LocalStore.setting<List<dynamic>?>('roomPlaced', null);
   final ours = _ownedCounts(placed, LocalStore.settingMap('roomOwned'));
   final other = _ownedCounts(theirs['roomPlaced'], theirs['roomOwned']);
@@ -58,9 +57,13 @@ Future<bool> mergeRoomPurchases(Map<String, Object?> theirs) async {
   }
   final starters = ['w$roomStarterWall', 'f$roomStarterFloor'];
   final styles = {
-    ...LocalStore.setting<List<dynamic>>('roomStyles', starters).whereType<String>(),
+    ...LocalStore.setting<List<dynamic>>(
+      'roomStyles',
+      starters,
+    ).whereType<String>(),
   };
-  for (final key in (theirs['roomStyles'] as List? ?? const []).whereType<String>()) {
+  for (final key
+      in (theirs['roomStyles'] as List? ?? const []).whereType<String>()) {
     if (styles.add(key)) {
       price += roomStylePrice;
       changed = true;
@@ -68,44 +71,49 @@ Future<bool> mergeRoomPurchases(Map<String, Object?> theirs) async {
   }
   if (!changed) return false;
   if (placed == null) {
-    await LocalStore.writeSetting('roomPlaced', [for (final item in roomStarter()) item.toJson()]);
+    await LocalStore.writeSetting('roomPlaced', [
+      for (final item in roomStarter()) item.toJson(),
+    ]);
   }
   await LocalStore.writeSetting('roomOwned', ours);
   await LocalStore.writeSetting('roomStyles', styles.toList());
-  await LocalStore.writeSetting('roomSpent', LocalStore.setting('roomSpent', 0) + price);
+  await LocalStore.writeSetting(
+    'roomSpent',
+    LocalStore.setting('roomSpent', 0) + price,
+  );
   return true;
 }
 
 List<RoomPlaced> roomShowcase() => [
-      RoomPlaced(uid: 'h1', id: 'rug_olive', u: 1, v: 1),
-      RoomPlaced(uid: 'h2', id: 'rug_moss', u: 16, v: 4),
-      RoomPlaced(uid: 'h3', id: 'bed_green', u: 0, v: 6),
-      RoomPlaced(uid: 'h4', id: 'nightstand', look: 1, u: 0, v: 2),
-      RoomPlaced(uid: 'h5', id: 'lamp_desk_green', look: 1, u: 1, v: 3),
-      RoomPlaced(uid: 'h6', id: 'sofa_gold', look: 1, u: 17, v: 6),
-      RoomPlaced(uid: 'h7', id: 'table_dark', u: 22, v: 7),
-      RoomPlaced(uid: 'h8', id: 'pouf_gold', u: 20, v: 14),
-      RoomPlaced(uid: 'h9', id: 'wardrobe', u: 18, v: 19),
-      RoomPlaced(uid: 'h10', id: 'drawers', u: 21, v: 19),
-      RoomPlaced(uid: 'h11', id: 'photo_stand', u: 22, v: 19),
-      RoomPlaced(uid: 'h12', id: 'dresser_tall', u: 29, v: 19),
-      RoomPlaced(uid: 'h13', id: 'lamp_floor_cream', u: 26, v: 19),
-      RoomPlaced(uid: 'h14', id: 'desk_hutch_green', u: 1, v: 17),
-      RoomPlaced(uid: 'h15', id: 'chair_wood', look: 1, u: 3, v: 14),
-      RoomPlaced(uid: 'h16', id: 'keyboard_dark', u: 4, v: 17),
-      RoomPlaced(uid: 'h17', id: 'monitor_dark', u: 2, v: 19),
-      RoomPlaced(uid: 'h18', id: 'tower_dark', u: 7, v: 17),
-      RoomPlaced(uid: 'h19', id: 'bench_green', u: 8, v: 20),
-      RoomPlaced(uid: 'h20', id: 'book_red', u: 13, v: 20),
-      RoomPlaced(uid: 'h21', id: 'frame_night', look: 1, u: 0, v: 2, z: 37),
-      RoomPlaced(uid: 'h22', id: 'frame_sunset', look: 1, u: 0, v: 6, z: 39),
-      RoomPlaced(uid: 'h23', id: 'frame_oval', look: 1, u: 0, v: 12, z: 51),
-      RoomPlaced(uid: 'h24', id: 'frame_field', look: 1, u: 0, v: 15, z: 38),
-      RoomPlaced(uid: 'h25', id: 'frame_round_dark', u: 0, z: 41),
-      RoomPlaced(uid: 'h26', id: 'frame_gold', u: 4, z: 41),
-      RoomPlaced(uid: 'h27', id: 'clock_brown', u: 23, z: 43),
-      RoomPlaced(uid: 'h28', id: 'frame_tree', u: 28, z: 38),
-    ];
+  RoomPlaced(uid: 'h1', id: 'rug_olive', u: 1, v: 1),
+  RoomPlaced(uid: 'h2', id: 'rug_moss', u: 16, v: 4),
+  RoomPlaced(uid: 'h3', id: 'bed_green', u: 0, v: 6),
+  RoomPlaced(uid: 'h4', id: 'nightstand', look: 1, u: 0, v: 2),
+  RoomPlaced(uid: 'h5', id: 'lamp_desk_green', look: 1, u: 1, v: 3),
+  RoomPlaced(uid: 'h6', id: 'sofa_gold', look: 1, u: 17, v: 6),
+  RoomPlaced(uid: 'h7', id: 'table_dark', u: 22, v: 7),
+  RoomPlaced(uid: 'h8', id: 'pouf_gold', u: 20, v: 14),
+  RoomPlaced(uid: 'h9', id: 'wardrobe', u: 18, v: 19),
+  RoomPlaced(uid: 'h10', id: 'drawers', u: 21, v: 19),
+  RoomPlaced(uid: 'h11', id: 'photo_stand', u: 22, v: 19),
+  RoomPlaced(uid: 'h12', id: 'dresser_tall', u: 29, v: 19),
+  RoomPlaced(uid: 'h13', id: 'lamp_floor_cream', u: 26, v: 19),
+  RoomPlaced(uid: 'h14', id: 'desk_hutch_green', u: 1, v: 17),
+  RoomPlaced(uid: 'h15', id: 'chair_wood', look: 1, u: 3, v: 14),
+  RoomPlaced(uid: 'h16', id: 'keyboard_dark', u: 4, v: 17),
+  RoomPlaced(uid: 'h17', id: 'monitor_dark', u: 2, v: 19),
+  RoomPlaced(uid: 'h18', id: 'tower_dark', u: 7, v: 17),
+  RoomPlaced(uid: 'h19', id: 'bench_green', u: 8, v: 20),
+  RoomPlaced(uid: 'h20', id: 'book_red', u: 13, v: 20),
+  RoomPlaced(uid: 'h21', id: 'frame_night', look: 1, u: 0, v: 2, z: 37),
+  RoomPlaced(uid: 'h22', id: 'frame_sunset', look: 1, u: 0, v: 6, z: 39),
+  RoomPlaced(uid: 'h23', id: 'frame_oval', look: 1, u: 0, v: 12, z: 51),
+  RoomPlaced(uid: 'h24', id: 'frame_field', look: 1, u: 0, v: 15, z: 38),
+  RoomPlaced(uid: 'h25', id: 'frame_round_dark', u: 0, z: 41),
+  RoomPlaced(uid: 'h26', id: 'frame_gold', u: 4, z: 41),
+  RoomPlaced(uid: 'h27', id: 'clock_brown', u: 23, z: 43),
+  RoomPlaced(uid: 'h28', id: 'frame_tree', u: 28, z: 38),
+];
 
 class RoomController extends ChangeNotifier {
   RoomController() {
@@ -148,8 +156,10 @@ class RoomController extends ChangeNotifier {
       }
     }
     _styles.addAll(
-      LocalStore.setting<List<dynamic>>('roomStyles', const ['w$roomStarterWall', 'f$roomStarterFloor'])
-          .whereType<String>(),
+      LocalStore.setting<List<dynamic>>('roomStyles', const [
+        'w$roomStarterWall',
+        'f$roomStarterFloor',
+      ]).whereType<String>(),
     );
     _spent = LocalStore.setting('roomSpent', 0);
     _wall = LocalStore.setting('roomWall', roomStarterWall);
@@ -188,7 +198,8 @@ class RoomController extends ChangeNotifier {
 
   int owned(String id) => _owned[id] ?? 0;
 
-  int placedCount(String id) => _placed.where((p) => p.id == id && p.uid != roomTrial).length;
+  int placedCount(String id) =>
+      _placed.where((p) => p.id == id && p.uid != roomTrial).length;
 
   int stored(String id) => owned(id) - placedCount(id);
 
@@ -203,7 +214,8 @@ class RoomController extends ChangeNotifier {
     List<Todo> todos,
     int doneTodos,
   ) {
-    final key = sessions.fold(0, (sum, s) => sum + s.seconds) * 100000 +
+    final key =
+        sessions.fold(0, (sum, s) => sum + s.seconds) * 100000 +
         sessions.length * 1000 +
         doneTodos;
     if (identical(habits, _habitsKey) && key == _focusKey) return _ledger;
@@ -282,7 +294,11 @@ class RoomController extends ChangeNotifier {
     if (!quiet && _placed.length != before) notifyListeners();
   }
 
-  List<(int, int, int, int)> _candidates(RoomItem item, int look, {bool? left}) {
+  List<(int, int, int, int)> _candidates(
+    RoomItem item,
+    int look, {
+    bool? left,
+  }) {
     final out = <(int, int, int, int)>[];
     if (item.kind == RoomKind.curtain) return [(0, 8, 24, 0)];
     final sides = left == null ? [true, false] : [left];
@@ -339,7 +355,10 @@ class RoomController extends ChangeNotifier {
     List<RoomPlaced>? others,
   }) {
     final item = probe.item;
-    final trial = RoomLayout([...(others ?? _placed.where((p) => p != probe)), probe]);
+    final trial = RoomLayout([
+      ...(others ?? _placed.where((p) => p != probe)),
+      probe,
+    ]);
     final keep = (probe.look, probe.u, probe.v, probe.z);
     final scored = <((int, int, int, int), double)>[];
     for (final c in _candidates(item, probe.look, left: left)) {
@@ -389,7 +408,11 @@ class RoomController extends ChangeNotifier {
       if (model.category != item.category || model.kind != item.kind) continue;
       fresh
         ..look = item.kind.onWall || item.hugsWall
-            ? item.lookFor(left: model.kind.onWall ? home.leftWall : model.backLeft(home.look))
+            ? item.lookFor(
+                left: model.kind.onWall
+                    ? home.leftWall
+                    : model.backLeft(home.look),
+              )
             : home.look % item.looks.length
         ..u = home.u
         ..v = home.v
@@ -444,9 +467,17 @@ class RoomController extends ChangeNotifier {
 
   Future<bool> nudge(RoomPlaced item) async {
     final near = item.bounds(layout.hostOf(item)).center;
-    final done = _fit(item, near, left: item.kind.onWall || item.item.hugsWall
-        ? (item.kind.onWall ? item.leftWall : item.item.backLeft(item.look))
-        : false) != null;
+    final done =
+        _fit(
+          item,
+          near,
+          left: item.kind.onWall || item.item.hugsWall
+              ? (item.kind.onWall
+                    ? item.leftWall
+                    : item.item.backLeft(item.look))
+              : false,
+        ) !=
+        null;
     if (done) await save();
     return done;
   }
@@ -456,12 +487,19 @@ class RoomController extends ChangeNotifier {
     if (!free && balance < next.price) return null;
     final fresh = RoomPlaced(uid: 'p${_serial + 1}', id: next.id);
     final near = old.bounds(layout.hostOf(old)).center;
-    final others = [for (final p in _placed) if (p != old) p];
+    final others = [
+      for (final p in _placed)
+        if (p != old) p,
+    ];
     final bool? side = old.kind.onWall
         ? old.leftWall
-        : (old.item.hugsWall && next.hugsWall ? old.item.backLeft(old.look) : null);
+        : (old.item.hugsWall && next.hugsWall
+              ? old.item.backLeft(old.look)
+              : null);
     fresh
-      ..look = side == null ? old.look % next.looks.length : next.lookFor(left: side)
+      ..look = side == null
+          ? old.look % next.looks.length
+          : next.lookFor(left: side)
       ..u = old.u
       ..v = old.v
       ..z = old.z;
@@ -488,9 +526,9 @@ class RoomController extends ChangeNotifier {
   }
 
   List<RoomPlaced> snapshot() => [
-        for (final item in _placed)
-          if (item.uid != roomTrial) item.copy(),
-      ];
+    for (final item in _placed)
+      if (item.uid != roomTrial) item.copy(),
+  ];
 
   Future<void> restore(List<RoomPlaced> items) async {
     _placed
@@ -504,7 +542,11 @@ class RoomController extends ChangeNotifier {
     await save();
   }
 
-  Future<void> carry(RoomPlaced host, RoomPlaced before, List<RoomPlaced> guests) async {
+  Future<void> carry(
+    RoomPlaced host,
+    RoomPlaced before,
+    List<RoomPlaced> guests,
+  ) async {
     if (guests.isEmpty) {
       await save();
       return;
@@ -525,12 +567,20 @@ class RoomController extends ChangeNotifier {
           fv = 1 - ou;
         }
       }
-      if (wasLeft != nowLeft && g.kind != RoomKind.pet && g.item.looks.length > 1) {
+      if (wasLeft != nowLeft &&
+          g.kind != RoomKind.pet &&
+          g.item.looks.length > 1) {
         g.look = g.item.lookFor(left: nowLeft);
       }
       g
-        ..u = (host.u + fu * host.a - g.a / 2).round().clamp(host.u, host.u + host.a - g.a)
-        ..v = (host.v + fv * host.b - g.b / 2).round().clamp(host.v, host.v + host.b - g.b);
+        ..u = (host.u + fu * host.a - g.a / 2).round().clamp(
+          host.u,
+          host.u + host.a - g.a,
+        )
+        ..v = (host.v + fv * host.b - g.b / 2).round().clamp(
+          host.v,
+          host.v + host.b - g.b,
+        );
     }
     for (final g in guests) {
       if (layout.valid(g)) continue;
@@ -551,13 +601,10 @@ class RoomController extends ChangeNotifier {
 
   Future<void> save() async {
     notifyListeners();
-    await LocalStore.writeSetting(
-      'roomPlaced',
-      [
-        for (final item in _placed)
-          if (item.uid != roomTrial) item.toJson(),
-      ],
-    );
+    await LocalStore.writeSetting('roomPlaced', [
+      for (final item in _placed)
+        if (item.uid != roomTrial) item.toJson(),
+    ]);
     await LocalStore.writeSetting('roomOwned', Map<String, int>.from(_owned));
     await LocalStore.writeSetting('roomSerial', _serial);
   }

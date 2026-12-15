@@ -20,32 +20,31 @@ Habit _habit(
   HabitInterval interval = HabitInterval.daily,
   List<int> weekdays = const [],
   bool tracking = false,
-}) =>
-    Habit(
-      id: 'h',
-      name: 'h',
-      color: const Color(0xFF00FF00),
-      order: 0,
-      kind: kind,
-      interval: interval,
-      scheduleWeekdays: weekdays,
-      tracking: tracking,
-      createdAt: _ago(daysOld),
-      completions: {
-        for (var i = daysOld; i >= (today ? 0 : 1); i--)
-          if (!missed.contains(i)) _ago(i).dayKey: _mark(i),
-      },
-    );
+}) => Habit(
+  id: 'h',
+  name: 'h',
+  color: const Color(0xFF00FF00),
+  order: 0,
+  kind: kind,
+  interval: interval,
+  scheduleWeekdays: weekdays,
+  tracking: tracking,
+  createdAt: _ago(daysOld),
+  completions: {
+    for (var i = daysOld; i >= (today ? 0 : 1); i--)
+      if (!missed.contains(i)) _ago(i).dayKey: _mark(i),
+  },
+);
 
 Habit _avoid(int daysOld, Set<int> relapses) => Habit(
-      id: 'a',
-      name: 'a',
-      color: const Color(0xFF00FF00),
-      order: 0,
-      kind: HabitKind.negative,
-      createdAt: _ago(daysOld),
-      completions: {for (final i in relapses) _ago(i).dayKey: _mark(i)},
-    );
+  id: 'a',
+  name: 'a',
+  color: const Color(0xFF00FF00),
+  order: 0,
+  kind: HabitKind.negative,
+  createdAt: _ago(daysOld),
+  completions: {for (final i in relapses) _ago(i).dayKey: _mark(i)},
+);
 
 void main() {
   tearDown(() => Habit.secondChances = false);
@@ -78,7 +77,10 @@ void main() {
       10,
       {2},
       interval: HabitInterval.weekdays,
-      weekdays: [for (var d = 1; d <= 7; d++) if (d != off) d],
+      weekdays: [
+        for (var d = 1; d <= 7; d++)
+          if (d != off) d,
+      ],
     );
     expect(habit.dueBefore(_today), _ago(2));
     expect(habit.comebackOn(_today), ComebackTone.gentle);
@@ -142,9 +144,11 @@ void main() {
   test('followsMisses needs an after-miss reminder', () {
     final plain = _habit(10, {1});
     expect(plain.followsMisses, isFalse);
-    final armed = plain.copyWith(reminders: const [
-      Reminder(id: 'r', hour: 21, minute: 0, days: [1], afterMiss: true),
-    ]);
+    final armed = plain.copyWith(
+      reminders: const [
+        Reminder(id: 'r', hour: 21, minute: 0, days: [1], afterMiss: true),
+      ],
+    );
     expect(armed.followsMisses, isTrue);
   });
 }

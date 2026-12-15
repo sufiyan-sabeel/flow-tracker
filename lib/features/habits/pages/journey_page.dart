@@ -27,16 +27,12 @@ class JourneyShot {
 }
 
 List<JourneyShot> journeyShots(NotesController notes, String habitId) => [
-      for (final note in notes.photoNotes(habitId))
-        for (final path in note.photos) JourneyShot(path: path, note: note),
-    ];
+  for (final note in notes.photoNotes(habitId))
+    for (final path in note.photos) JourneyShot(path: path, note: note),
+];
 
 class JourneyPage extends StatelessWidget {
-  const JourneyPage({
-    super.key,
-    required this.habitId,
-    required this.accent,
-  });
+  const JourneyPage({super.key, required this.habitId, required this.accent});
 
   final String habitId;
   final Color accent;
@@ -49,31 +45,30 @@ class JourneyPage extends StatelessWidget {
     final express = style.isExpressStyle;
     final minimal = style.isMinimalStyle;
     final body = shots.isEmpty
-          ? AppEmptyState(
-              icon: LucideIcons.images,
-              title: context.l10n.journey_empty,
-              message: context.l10n.journey_empty_sub,
-            )
-          : GridView.builder(
-              padding: context.pagePadding(14, 14, 14, 28),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-              ),
-              itemCount: shots.length,
-              itemBuilder: (_, index) => Entrance(
+        ? AppEmptyState(
+            icon: LucideIcons.images,
+            title: context.l10n.journey_empty,
+            message: context.l10n.journey_empty_sub,
+          )
+        : GridView.builder(
+            padding: context.pagePadding(14, 14, 14, 28),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+            ),
+            itemCount: shots.length,
+            itemBuilder: (_, index) => Entrance(
+              index: index,
+              delay: _entrance,
+              offset: 10,
+              child: _Thumb(
+                shot: shots[index],
                 index: index,
-                delay: _entrance,
-                offset: 10,
-                child: _Thumb(
-                  shot: shots[index],
-                  index: index,
-                  onTap: () => showJourneyViewer(context, shots, index),
-                ),
+                onTap: () => showJourneyViewer(context, shots, index),
               ),
-            );
+            ),
+          );
 
     return Scaffold(
       appBar: express
@@ -122,10 +117,11 @@ class _Thumb extends StatelessWidget {
                 ? Image.file(
                     File(shot.path),
                     fit: BoxFit.cover,
-                    cacheWidth: (MediaQuery.sizeOf(context).width /
-                            3 *
-                            MediaQuery.devicePixelRatioOf(context))
-                        .round(),
+                    cacheWidth:
+                        (MediaQuery.sizeOf(context).width /
+                                3 *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .round(),
                   )
                 : Icon(
                     LucideIcons.imageOff,
@@ -143,10 +139,6 @@ Future<void> showJourneyViewer(
   BuildContext context,
   List<JourneyShot> shots,
   int index,
-) =>
-    showPhotoViewer(
-      context,
-      [for (final shot in shots) noteShot(context, shot.note, shot.path)],
-      index,
-    );
-
+) => showPhotoViewer(context, [
+  for (final shot in shots) noteShot(context, shot.note, shot.path),
+], index);

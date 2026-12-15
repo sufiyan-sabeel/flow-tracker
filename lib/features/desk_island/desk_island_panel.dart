@@ -66,8 +66,10 @@ class IslandPanel extends StatelessWidget {
     final l10n = context.l10n;
     final tabs = [
       (IslandTab.today, LucideIcons.listChecks, l10n.today),
-      if (settings.focusEnabled) (IslandTab.focus, LucideIcons.timer, l10n.focus),
-      if (settings.todosEnabled) (IslandTab.tasks, LucideIcons.squareCheckBig, l10n.todos),
+      if (settings.focusEnabled)
+        (IslandTab.focus, LucideIcons.timer, l10n.focus),
+      if (settings.todosEnabled)
+        (IslandTab.tasks, LucideIcons.squareCheckBig, l10n.todos),
     ];
     final shown = tabs.any((t) => t.$1 == tab) ? tab : IslandTab.today;
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -81,7 +83,11 @@ class IslandPanel extends StatelessWidget {
     final Widget body = switch (shown) {
       IslandTab.today => _TodayTab(accent: accent, onLeave: onLeave),
       IslandTab.focus => _FocusTab(accent: accent, onLeave: onLeave),
-      IslandTab.tasks => _TasksTab(accent: accent, onTyping: onTyping, onLeave: onLeave),
+      IslandTab.tasks => _TasksTab(
+        accent: accent,
+        onTyping: onTyping,
+        onLeave: onLeave,
+      ),
     };
 
     return Padding(
@@ -173,7 +179,11 @@ class _TabChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             color: Colors.white.withValues(
-              alpha: selected ? 0.12 : hover ? 0.07 : 0,
+              alpha: selected
+                  ? 0.12
+                  : hover
+                  ? 0.07
+                  : 0,
             ),
           ),
           child: Row(
@@ -183,7 +193,11 @@ class _TabChip extends StatelessWidget {
                 scale: selected ? 1.06 : 1,
                 duration: Express.normal,
                 curve: Express.bouncy,
-                child: Icon(icon, size: 17, color: selected ? Colors.white : IslandKit.muted),
+                child: Icon(
+                  icon,
+                  size: 17,
+                  color: selected ? Colors.white : IslandKit.muted,
+                ),
               ),
               ClipRect(
                 child: AnimatedSize(
@@ -249,7 +263,10 @@ class _Locked extends StatelessWidget {
 
 int _nextLength(int minutes) {
   const lengths = [25, 45, 60, 90];
-  return lengths.firstWhere((length) => length > minutes, orElse: () => lengths.first);
+  return lengths.firstWhere(
+    (length) => length > minutes,
+    orElse: () => lengths.first,
+  );
 }
 
 void _startFocus(BuildContext context, Habit? habit) {
@@ -337,7 +354,10 @@ class _TodayTab extends StatelessWidget {
                     Text(
                       today.perfect
                           ? l10n.all_done_today
-                          : l10n.x_of_y_completed('${today.done}', '${today.total}'),
+                          : l10n.x_of_y_completed(
+                              '${today.done}',
+                              '${today.total}',
+                            ),
                       style: const TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
@@ -347,7 +367,11 @@ class _TodayTab extends StatelessWidget {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        const Icon(LucideIcons.flame, size: 13, color: IslandKit.fire),
+                        const Icon(
+                          LucideIcons.flame,
+                          size: 13,
+                          color: IslandKit.fire,
+                        ),
                         const SizedBox(width: 5),
                         Text(
                           '${l10n.best_streak}: ${today.best}',
@@ -372,19 +396,23 @@ class _TodayTab extends StatelessWidget {
               ? Center(
                   child: Text(
                     l10n.no_habits_yet,
-                    style: const TextStyle(fontSize: 13.5, color: IslandKit.muted),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: IslandKit.muted,
+                    ),
                   ),
                 )
               : IslandFade(
                   child: GridView.builder(
                     primary: true,
                     padding: EdgeInsets.zero,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisExtent: 58,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisExtent: 58,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
                     itemCount: today.due.length,
                     itemBuilder: (context, i) {
                       final habit = today.due[i];
@@ -412,7 +440,9 @@ class _WeekStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final habits = context.watch<HabitsController>().habits.where((h) => !h.tracking);
+    final habits = context.watch<HabitsController>().habits.where(
+      (h) => !h.tracking,
+    );
     final today = AppClock.today();
     final locale = Localizations.localeOf(context).toLanguageTag();
     String letter(DateTime day) {
@@ -425,13 +455,17 @@ class _WeekStrip extends StatelessWidget {
 
     double ratio(DateTime day) {
       final due = habits
-          .where((h) =>
-              !h.isPausedOn(day) &&
-              h.isScheduledOn(day) &&
-              !day.isBefore(h.createdAt.atMidnight))
+          .where(
+            (h) =>
+                !h.isPausedOn(day) &&
+                h.isScheduledOn(day) &&
+                !day.isBefore(h.createdAt.atMidnight),
+          )
           .toList();
       if (due.isEmpty) return 0;
-      final done = due.where((h) => h.isCompletedOn(day) || h.isCoveredOn(day)).length;
+      final done = due
+          .where((h) => h.isCompletedOn(day) || h.isCoveredOn(day))
+          .length;
       return done / due.length;
     }
 
@@ -468,7 +502,9 @@ class _WeekStrip extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: value >= 1
                                     ? IslandKit.rest
-                                    : accent.withValues(alpha: 0.55 + 0.45 * value),
+                                    : accent.withValues(
+                                        alpha: 0.55 + 0.45 * value,
+                                      ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
                             ),
@@ -497,7 +533,11 @@ class _WeekStrip extends StatelessWidget {
 }
 
 class _HabitTile extends StatelessWidget {
-  const _HabitTile({required this.habit, required this.onTap, required this.onOpen});
+  const _HabitTile({
+    required this.habit,
+    required this.onTap,
+    required this.onOpen,
+  });
 
   final Habit habit;
   final VoidCallback onTap;
@@ -519,7 +559,11 @@ class _HabitTile extends StatelessWidget {
 
     final Widget mark;
     if (negative) {
-      mark = const Icon(LucideIcons.arrowUpRight, size: 15, color: IslandKit.muted);
+      mark = const Icon(
+        LucideIcons.arrowUpRight,
+        size: 15,
+        color: IslandKit.muted,
+      );
     } else if (blocked) {
       mark = Icon(LucideIcons.play, size: 13, color: color);
     } else if (done) {
@@ -583,7 +627,11 @@ class _HabitTile extends StatelessWidget {
                               ),
                             )
                           else ...[
-                            const Icon(LucideIcons.flame, size: 11, color: IslandKit.fire),
+                            const Icon(
+                              LucideIcons.flame,
+                              size: 11,
+                              color: IslandKit.fire,
+                            ),
                             const SizedBox(width: 3),
                             Text(
                               '${habit.currentStreak}',
@@ -657,8 +705,11 @@ class _FocusTabState extends State<_FocusTab> {
     if (!focus.isActive) return _idle(context, today);
 
     final settings = context.watch<SettingsController>();
-    final style = ClockStyle.values[
-        settings.focusClockStyle.clamp(0, ClockStyle.values.length - 1)];
+    final style =
+        ClockStyle.values[settings.focusClockStyle.clamp(
+          0,
+          ClockStyle.values.length - 1,
+        )];
     final habit = focus.habitId.isEmpty
         ? null
         : context.watch<HabitsController>().byId(focus.habitId);
@@ -666,7 +717,8 @@ class _FocusTabState extends State<_FocusTab> {
     final waits = focusWaits(focus);
     final title = focus.isBreak
         ? l10n.focus_break
-        : habit?.name ?? (focus.label.isNotEmpty ? focus.label : l10n.focus_free_session);
+        : habit?.name ??
+              (focus.label.isNotEmpty ? focus.label : l10n.focus_free_session);
     final state = waits
         ? (focus.isBreak ? l10n.focus_break_over : l10n.focus_done_title)
         : !focus.isRunning
@@ -808,28 +860,28 @@ class _FocusTabState extends State<_FocusTab> {
                       key: ValueKey(style),
                       child: switch (style) {
                         ClockStyle.ring => _Clock(
-                            ring: style == ClockStyle.ring,
-                            seconds: focus.switchIn > 0
-                                ? focus.switchIn
-                                : focus.displaySeconds,
-                            progress: focus.progress,
-                            color: color,
-                            label: state,
-                            dim: !focus.isRunning && !waits,
-                          ),
+                          ring: style == ClockStyle.ring,
+                          seconds: focus.switchIn > 0
+                              ? focus.switchIn
+                              : focus.displaySeconds,
+                          progress: focus.progress,
+                          color: color,
+                          label: state,
+                          dim: !focus.isRunning && !waits,
+                        ),
                         _ => FocusClock(
-                            style: style,
-                            seconds: focus.switchIn > 0
-                                ? focus.switchIn
-                                : focus.displaySeconds,
-                            progress: focus.progress,
-                            color: color,
-                            label: state,
-                            size: 152,
-                            row: true,
-                            paused: !focus.isRunning && !waits,
-                            resting: focus.isBreak,
-                          ),
+                          style: style,
+                          seconds: focus.switchIn > 0
+                              ? focus.switchIn
+                              : focus.displaySeconds,
+                          progress: focus.progress,
+                          color: color,
+                          label: state,
+                          size: 152,
+                          row: true,
+                          paused: !focus.isRunning && !waits,
+                          resting: focus.isBreak,
+                        ),
                       },
                     ),
                   ),
@@ -904,10 +956,13 @@ class _FocusTabState extends State<_FocusTab> {
     final settings = context.watch<SettingsController>();
     final habits = islandFocusHabits(context.watch<HabitsController>());
     final accent = widget.accent;
-    final onAccent = ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+    final onAccent =
+        ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
         ? Colors.white
         : Colors.black;
-    final pause = settings.focusBreakMinutes > 0 ? ' + ${settings.focusBreakMinutes}' : '';
+    final pause = settings.focusBreakMinutes > 0
+        ? ' + ${settings.focusBreakMinutes}'
+        : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -919,7 +974,9 @@ class _FocusTabState extends State<_FocusTab> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: accent.withValues(alpha: hover ? 0.45 : 0.25)),
+              border: Border.all(
+                color: accent.withValues(alpha: hover ? 0.45 : 0.25),
+              ),
               gradient: LinearGradient(
                 colors: [
                   accent.withValues(alpha: hover ? 0.30 : 0.22),
@@ -932,7 +989,10 @@ class _FocusTabState extends State<_FocusTab> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accent,
+                  ),
                   child: Icon(LucideIcons.play, size: 18, color: onAccent),
                 ),
                 const SizedBox(width: 12),
@@ -977,9 +1037,15 @@ class _FocusTabState extends State<_FocusTab> {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: over ? 0.16 : 0.06),
+                        color: Colors.white.withValues(
+                          alpha: over ? 0.16 : 0.06,
+                        ),
                       ),
-                      child: const Icon(LucideIcons.timer, size: 16, color: Colors.white),
+                      child: const Icon(
+                        LucideIcons.timer,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -1023,7 +1089,11 @@ class _FocusTabState extends State<_FocusTab> {
                                 color: color.withValues(alpha: 0.17),
                               ),
                               child: Center(
-                                child: HabitGlyph(glyph: habit.icon, size: 18, color: color),
+                                child: HabitGlyph(
+                                  glyph: habit.icon,
+                                  size: 18,
+                                  color: color,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -1044,7 +1114,9 @@ class _FocusTabState extends State<_FocusTab> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    minutes > 0 ? '$minutes ${l10n.unit_min_short}' : l10n.focus,
+                                    minutes > 0
+                                        ? '$minutes ${l10n.unit_min_short}'
+                                        : l10n.focus,
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       color: IslandKit.muted,
@@ -1060,7 +1132,9 @@ class _FocusTabState extends State<_FocusTab> {
                               height: 28,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: color.withValues(alpha: hover ? 0.9 : 0.14),
+                                color: color.withValues(
+                                  alpha: hover ? 0.9 : 0.14,
+                                ),
                               ),
                               child: Icon(
                                 LucideIcons.play,
@@ -1181,7 +1255,8 @@ class _ClockRing extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ClockRing old) => old.value != value || old.color != color;
+  bool shouldRepaint(_ClockRing old) =>
+      old.value != value || old.color != color;
 }
 
 class _TasksTab extends StatefulWidget {
@@ -1237,8 +1312,11 @@ class _TasksTabState extends State<_TasksTab> {
       _clock.text = minutes == null
           ? ''
           : '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
-              '${(minutes % 60).toString().padLeft(2, '0')}';
-      _clock.selection = TextSelection(baseOffset: 0, extentOffset: _clock.text.length);
+                '${(minutes % 60).toString().padLeft(2, '0')}';
+      _clock.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _clock.text.length,
+      );
       return;
     }
     _readClock();
@@ -1324,13 +1402,13 @@ class _TasksTabState extends State<_TasksTab> {
   }
 
   String _group(AppLocalizations l10n, TodoGroup group) => switch (group) {
-        TodoGroup.pinned => l10n.todo_pinned,
-        TodoGroup.overdue => l10n.todo_overdue,
-        TodoGroup.today => l10n.today,
-        TodoGroup.tomorrow => l10n.tomorrow,
-        TodoGroup.upcoming => l10n.todo_upcoming,
-        TodoGroup.someday => l10n.todo_someday,
-      };
+    TodoGroup.pinned => l10n.todo_pinned,
+    TodoGroup.overdue => l10n.todo_overdue,
+    TodoGroup.today => l10n.today,
+    TodoGroup.tomorrow => l10n.tomorrow,
+    TodoGroup.upcoming => l10n.todo_upcoming,
+    TodoGroup.someday => l10n.todo_someday,
+  };
 
   void _open(Todo todo) {
     openInApp(TodosPage(openId: todo.id));
@@ -1353,7 +1431,9 @@ class _TasksTabState extends State<_TasksTab> {
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
-              color: section.group == TodoGroup.overdue ? IslandKit.stop : IslandKit.faint,
+              color: section.group == TodoGroup.overdue
+                  ? IslandKit.stop
+                  : IslandKit.faint,
             ),
           ),
         ),
@@ -1389,8 +1469,15 @@ class _TasksTabState extends State<_TasksTab> {
             fillColor: IslandKit.tile,
             hintText: l10n.todo_hint,
             hintStyle: const TextStyle(fontSize: 14, color: IslandKit.faint),
-            prefixIcon: const Icon(LucideIcons.plus, size: 17, color: IslandKit.muted),
-            contentPadding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
+            prefixIcon: const Icon(
+              LucideIcons.plus,
+              size: 17,
+              color: IslandKit.muted,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 13,
+              horizontal: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide.none,
@@ -1401,7 +1488,9 @@ class _TasksTabState extends State<_TasksTab> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: widget.accent.withValues(alpha: 0.6)),
+              borderSide: BorderSide(
+                color: widget.accent.withValues(alpha: 0.6),
+              ),
             ),
           ),
         ),
@@ -1469,7 +1558,10 @@ class _TasksTabState extends State<_TasksTab> {
               ? Center(
                   child: Text(
                     l10n.todo_empty_title,
-                    style: const TextStyle(fontSize: 13.5, color: IslandKit.muted),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: IslandKit.muted,
+                    ),
                   ),
                 )
               : IslandFade(
@@ -1520,22 +1612,24 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = active ? Colors.white : IslandKit.muted;
     Widget arrow(IconData glyph, VoidCallback? tap) => IslandHover(
-          onTap: tap,
-          builder: (context, hover) => AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: hover && tap != null ? 0.10 : 0),
-            ),
-            child: Icon(
-              glyph,
-              size: 15,
-              color: tap == null ? IslandKit.faint : Colors.white70,
-            ),
+      onTap: tap,
+      builder: (context, hover) => AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(
+            alpha: hover && tap != null ? 0.10 : 0,
           ),
-        );
+        ),
+        child: Icon(
+          glyph,
+          size: 15,
+          color: tap == null ? IslandKit.faint : Colors.white70,
+        ),
+      ),
+    );
 
     return Listener(
       onPointerSignal: _wheel,
@@ -1593,7 +1687,11 @@ class _Stepper extends StatelessWidget {
                       onTap: onClear,
                       child: const MouseRegion(
                         cursor: SystemMouseCursors.click,
-                        child: Icon(LucideIcons.x, size: 12, color: IslandKit.muted),
+                        child: Icon(
+                          LucideIcons.x,
+                          size: 12,
+                          color: IslandKit.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -1669,7 +1767,9 @@ class _TodoRow extends StatelessWidget {
               Text(
                 MaterialLocalizations.of(context).formatTimeOfDay(
                   time,
-                  alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+                  alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                    context,
+                  ),
                 ),
                 style: const TextStyle(
                   fontSize: 12,

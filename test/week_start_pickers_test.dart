@@ -10,8 +10,9 @@ void main() {
 
   tearDown(() => Habit.weekStart = DateTime.monday);
 
-  testWidgets('day pickers start on the chosen first day of the week',
-      (tester) async {
+  testWidgets('day pickers start on the chosen first day of the week', (
+    tester,
+  ) async {
     Habit.weekStart = DateTime.sunday;
     List<int>? picked;
     await pumpScreen(

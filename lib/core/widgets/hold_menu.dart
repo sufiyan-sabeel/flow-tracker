@@ -209,8 +209,7 @@ class HoldMenuState extends State<HoldMenu>
     final labels = [for (final action in widget.actions) action.label];
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    var style = sheetOptionStyle(context, size: size)
-        .copyWith(height: 1.15);
+    var style = sheetOptionStyle(context, size: size).copyWith(height: 1.15);
     while (style.fontSize! > 9.5) {
       final fits = labels.every((label) {
         final whole = TextPainter(
@@ -242,11 +241,7 @@ class HoldMenuState extends State<HoldMenu>
 
   Widget _build(BuildContext context) {
     final row = _away.dx == 0;
-    final caption = _fit(
-      context,
-      row ? _button + 14 : 124,
-      row ? 12.5 : 13.5,
-    );
+    final caption = _fit(context, row ? _button + 14 : 124, row ? 12.5 : 13.5);
     return Material(
       type: MaterialType.transparency,
       child: Stack(
@@ -398,50 +393,53 @@ class _HaloButton extends StatelessWidget {
             if (hovered.value == index) onHover(null);
           },
           child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: ValueListenableBuilder<int?>(
-            valueListenable: hovered,
-            builder: (context, current, _) {
-              final on = current == index;
-              return AnimatedScale(
-                scale: on ? 1.18 : 1,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutBack,
-                child: AnimatedContainer(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: ValueListenableBuilder<int?>(
+              valueListenable: hovered,
+              builder: (context, current, _) {
+                final on = current == index;
+                return AnimatedScale(
+                  scale: on ? 1.18 : 1,
                   duration: const Duration(milliseconds: 180),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? tone : scheme.surface,
-                    border: Border.all(
-                      color: on
-                          ? Colors.white.withValues(alpha: 0.7)
-                          : tone.withValues(alpha: action.danger ? 0.35 : 0.12),
-                      width: on ? 2 : 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (on ? tone : Colors.black)
-                            .withValues(alpha: on ? 0.45 : 0.28),
-                        blurRadius: on ? 22 : 16,
-                        offset: const Offset(0, 8),
+                  curve: Curves.easeOutBack,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: on ? tone : scheme.surface,
+                      border: Border.all(
+                        color: on
+                            ? Colors.white.withValues(alpha: 0.7)
+                            : tone.withValues(
+                                alpha: action.danger ? 0.35 : 0.12,
+                              ),
+                        width: on ? 2 : 1,
                       ),
-                    ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: (on ? tone : Colors.black).withValues(
+                            alpha: on ? 0.45 : 0.28,
+                          ),
+                          blurRadius: on ? 22 : 16,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      action.icon,
+                      size: 22,
+                      color: on
+                          ? Colors.white
+                          : action.danger
+                          ? tone
+                          : scheme.onSurface,
+                    ),
                   ),
-                  child: Icon(
-                    action.icon,
-                    size: 22,
-                    color: on
-                        ? Colors.white
-                        : action.danger
-                            ? tone
-                            : scheme.onSurface,
-                  ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -499,9 +497,7 @@ class _HaloCaption extends StatelessWidget {
           child: FractionalTranslation(
             translation: shift,
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: width,
-              ),
+              constraints: BoxConstraints(maxWidth: width),
               child: ValueListenableBuilder<int?>(
                 valueListenable: hovered,
                 builder: (context, current, _) {
@@ -509,10 +505,7 @@ class _HaloCaption extends StatelessWidget {
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     curve: Curves.easeOutCubic,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: pad,
-                      vertical: 4,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: pad, vertical: 4),
                     decoration: BoxDecoration(
                       color: on ? tone : tone.withValues(alpha: 0),
                       borderRadius: BorderRadius.circular(10),
@@ -522,8 +515,8 @@ class _HaloCaption extends StatelessWidget {
                       textAlign: row
                           ? TextAlign.center
                           : away.dx < 0
-                              ? TextAlign.end
-                              : TextAlign.start,
+                          ? TextAlign.end
+                          : TextAlign.start,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: style.copyWith(

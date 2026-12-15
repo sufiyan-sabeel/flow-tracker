@@ -28,7 +28,18 @@ bool floorCell(int u, int v) =>
 
 bool nookCell(int u, int v) => u >= 8 && u < 16 && v >= 20 && v < 24;
 
-enum RoomProblem { none, outside, overlap, needsWall, needsSurface, nook, wall, window, rug, seat }
+enum RoomProblem {
+  none,
+  outside,
+  overlap,
+  needsWall,
+  needsSurface,
+  nook,
+  wall,
+  window,
+  rug,
+  seat,
+}
 
 class RoomPlane {
   const RoomPlane(this.left, this.from, this.to, this.u);
@@ -38,9 +49,8 @@ class RoomPlane {
   final double to;
   final int u;
 
-  double floorAt(double x) => left
-      ? (u == 8 ? 175 - x / 2 : 127 - x / 2)
-      : x / 2 + 7;
+  double floorAt(double x) =>
+      left ? (u == 8 ? 175 - x / 2 : 127 - x / 2) : x / 2 + 7;
 }
 
 const List<RoomPlane> roomPlanes = [
@@ -68,35 +78,35 @@ extension RoomItemRules on RoomItem {
   }
 
   int? get seatHeight => switch (model) {
-        'bed' => 16,
-        'bed_small' => 15,
-        'sofa' => 10,
-        'pouf' => 13,
-        'bench' => 14,
-        _ => null,
-      };
+    'bed' => 16,
+    'bed_small' => 15,
+    'sofa' => 10,
+    'pouf' => 13,
+    'bench' => 14,
+    _ => null,
+  };
 
   bool get onlyOnTop => const {
-        'monitor',
-        'keyboard',
-        'lamp_table',
-        'lamp_desk',
-        'lamp_banker',
-        'books',
-        'books_open',
-        'book',
-        'books_upright',
-        'photo_stand',
-        'plant',
-        'mat',
-        'mat_big',
-      }.contains(model);
+    'monitor',
+    'keyboard',
+    'lamp_table',
+    'lamp_desk',
+    'lamp_banker',
+    'books',
+    'books_open',
+    'book',
+    'books_upright',
+    'photo_stand',
+    'plant',
+    'mat',
+    'mat_big',
+  }.contains(model);
 
   String? get clothFor => switch (model) {
-        'mat' => 'side_table',
-        'mat_big' => 'table',
-        _ => null,
-      };
+    'mat' => 'side_table',
+    'mat_big' => 'table',
+    _ => null,
+  };
 
   bool get shelters =>
       model == 'desk' ||
@@ -127,15 +137,15 @@ class RoomPlaced {
   });
 
   factory RoomPlaced.fromJson(Map<dynamic, dynamic> json) => RoomPlaced(
-        uid: json['uid'] as String,
-        id: json['id'] as String,
-        look: json['look'] as int? ?? 0,
-        u: json['u'] as int? ?? 0,
-        v: json['v'] as int? ?? 0,
-        z: json['z'] as int? ?? 0,
-        photo: json['photo'] as String? ?? '',
-        off: json['off'] as bool? ?? false,
-      );
+    uid: json['uid'] as String,
+    id: json['id'] as String,
+    look: json['look'] as int? ?? 0,
+    u: json['u'] as int? ?? 0,
+    v: json['v'] as int? ?? 0,
+    z: json['z'] as int? ?? 0,
+    photo: json['photo'] as String? ?? '',
+    off: json['off'] as bool? ?? false,
+  );
 
   final String uid;
   final String id;
@@ -161,29 +171,28 @@ class RoomPlaced {
   bool get leftWall => art.leftWall;
 
   Map<String, Object> toJson() => {
-        'uid': uid,
-        'id': id,
-        'look': look,
-        'u': u,
-        'v': v,
-        'z': z,
-        if (photo.isNotEmpty) 'photo': photo,
-        if (off) 'off': true,
-      };
+    'uid': uid,
+    'id': id,
+    'look': look,
+    'u': u,
+    'v': v,
+    'z': z,
+    if (photo.isNotEmpty) 'photo': photo,
+    if (off) 'off': true,
+  };
 
   RoomPlaced copy() => RoomPlaced(
-        uid: uid,
-        id: id,
-        look: look,
-        u: u,
-        v: v,
-        z: z,
-        photo: photo,
-        off: off,
-      );
+    uid: uid,
+    id: id,
+    look: look,
+    u: u,
+    v: v,
+    z: z,
+    photo: photo,
+    off: off,
+  );
 
-  bool covers(int cu, int cv) =>
-      cu >= u && cu < u + a && cv >= v && cv < v + b;
+  bool covers(int cu, int cv) => cu >= u && cu < u + a && cv >= v && cv < v + b;
 
   bool overlaps(RoomPlaced other) =>
       u < other.u + other.a &&
@@ -248,7 +257,9 @@ class RoomLayout {
   RoomPlaced? hostOf(RoomPlaced small) {
     if (small.kind == RoomKind.pet) {
       for (final item in items) {
-        if (item != small && item.item.seatHeight != null && small.inside(item)) {
+        if (item != small &&
+            item.item.seatHeight != null &&
+            small.inside(item)) {
           return item;
         }
       }
@@ -277,11 +288,11 @@ class RoomLayout {
   }
 
   List<RoomPlaced> guestsOf(RoomPlaced host) => [
-        for (final item in items)
-          if ((item.kind.isSmall || item.kind == RoomKind.pet) &&
-              (hostOf(item) == host || shelterOf(item) == host))
-            item,
-      ];
+    for (final item in items)
+      if ((item.kind.isSmall || item.kind == RoomKind.pet) &&
+          (hostOf(item) == host || shelterOf(item) == host))
+        item,
+  ];
 
   bool valid(RoomPlaced item) => problem(item) == RoomProblem.none;
 
@@ -336,7 +347,9 @@ class RoomLayout {
     if (kind == RoomKind.pet && host != null && !_seatOk(item, host)) {
       return RoomProblem.seat;
     }
-    if ((kind.isSmall || kind == RoomKind.pet) && host != null && !_supported(item, host)) {
+    if ((kind.isSmall || kind == RoomKind.pet) &&
+        host != null &&
+        !_supported(item, host)) {
       return RoomProblem.seat;
     }
     if (kind.isSmall && host != null) {
@@ -357,7 +370,7 @@ class RoomLayout {
       final flush = left
           ? item.u == 0
           : item.v + item.b == rightWallV &&
-              (item.u + item.a <= 8 || item.u >= 16);
+                (item.u + item.a <= 8 || item.u >= 16);
       if (!flush) return RoomProblem.needsWall;
     }
     for (final o in items) {
@@ -371,7 +384,8 @@ class RoomLayout {
         continue;
       }
       if (kind == RoomKind.pet && (o == host || o == shelterOf(item))) continue;
-      if (o.kind == RoomKind.pet && (hostOf(o) == item || shelterOf(o) == item)) {
+      if (o.kind == RoomKind.pet &&
+          (hostOf(o) == item || shelterOf(o) == item)) {
         continue;
       }
       return RoomProblem.overlap;
@@ -437,12 +451,18 @@ class RoomLayout {
   bool _covers(RoomPlaced item, RoomPlaced host) {
     final mine = item.bounds(host);
     for (final o in items) {
-      if (o == item || !o.kind.isSmall || o.kind == RoomKind.cloth || hostOf(o) != host) continue;
+      if (o == item ||
+          !o.kind.isSmall ||
+          o.kind == RoomKind.cloth ||
+          hostOf(o) != host)
+        continue;
       final theirs = o.bounds(host);
       final cut = mine.intersect(theirs);
       if (cut.width <= 0 || cut.height <= 0) continue;
       final area = cut.width * cut.height;
-      final itemLater = _behind(o, item) || (!_behind(item, o) && (item.u + item.a - item.v) > (o.u + o.a - o.v));
+      final itemLater =
+          _behind(o, item) ||
+          (!_behind(item, o) && (item.u + item.a - item.v) > (o.u + o.a - o.v));
       final under = itemLater ? theirs : mine;
       if (area > under.width * under.height * 0.4) return true;
     }
@@ -556,7 +576,12 @@ class RoomLayout {
       final mine = guests[item];
       if (mine == null) continue;
       out.addAll(mine.where((g) => g.kind == RoomKind.cloth));
-      out.addAll(_sorted([for (final g in mine) if (g.kind != RoomKind.cloth) g]));
+      out.addAll(
+        _sorted([
+          for (final g in mine)
+            if (g.kind != RoomKind.cloth) g,
+        ]),
+      );
     }
     return out;
   }
@@ -571,7 +596,8 @@ class RoomLayout {
   }
 
   static List<RoomPlaced> _sorted(List<RoomPlaced> list) {
-    final pending = [...list]..sort((p, q) {
+    final pending = [...list]
+      ..sort((p, q) {
         final r = (p.u + p.a - p.v).compareTo(q.u + q.a - q.v);
         return r != 0 ? r : p.uid.compareTo(q.uid);
       });

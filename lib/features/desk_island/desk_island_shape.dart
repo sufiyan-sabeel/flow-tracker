@@ -25,8 +25,10 @@ class IslandShape {
 
   double get _shoulder => math.min(shoulder, body.height / 2);
 
-  double get _corner =>
-      math.max(0, math.min(radius, math.min(body.width / 2, body.height - _shoulder)));
+  double get _corner => math.max(
+    0,
+    math.min(radius, math.min(body.width / 2, body.height - _shoulder)),
+  );
 
   Path path() {
     final s = _shoulder;
@@ -99,7 +101,8 @@ class IslandShape {
     return Int32List.fromList([for (final v in points) (v * ratio).round()]);
   }
 
-  static IslandShape lerp(IslandShape a, IslandShape b, double t) => IslandShape(
+  static IslandShape lerp(IslandShape a, IslandShape b, double t) =>
+      IslandShape(
         Rect.lerp(a.body, b.body, t)!,
         a.radius + (b.radius - a.radius) * t,
       );
@@ -136,14 +139,17 @@ class IslandPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTRB(b.left, b.bottom - 26, b.right, b.bottom),
         Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [
-              accent.withValues(alpha: 0.28 * glow),
-              accent.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromLTRB(b.left, b.bottom - 26, b.right, b.bottom)),
+          ..shader =
+              LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  accent.withValues(alpha: 0.28 * glow),
+                  accent.withValues(alpha: 0),
+                ],
+              ).createShader(
+                Rect.fromLTRB(b.left, b.bottom - 26, b.right, b.bottom),
+              ),
       );
       canvas.restore();
     }

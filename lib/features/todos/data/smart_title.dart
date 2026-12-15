@@ -34,24 +34,23 @@ class SmartWords {
   factory SmartWords.of(AppLocalizations local, String locale) {
     final english = lookupAppLocalizations(const Locale('en'));
     List<String> words(String Function(AppLocalizations l) pick) => {
-          for (final l in [local, english])
-            for (final word in pick(l).split(','))
-              if (smartFold(word.trim().toLowerCase()) case final w
-                  when w.isNotEmpty)
-                w,
-        }.toList();
+      for (final l in [local, english])
+        for (final word in pick(l).split(','))
+          if (smartFold(word.trim().toLowerCase()) case final w
+              when w.isNotEmpty)
+            w,
+    }.toList();
     Map<String, RepeatUnit> byUnit(
       String Function(AppLocalizations l) days,
       String Function(AppLocalizations l) weeks,
       String Function(AppLocalizations l) months,
       String Function(AppLocalizations l) years,
-    ) =>
-        {
-          for (final w in words(years)) w: RepeatUnit.years,
-          for (final w in words(months)) w: RepeatUnit.months,
-          for (final w in words(weeks)) w: RepeatUnit.weeks,
-          for (final w in words(days)) w: RepeatUnit.days,
-        };
+    ) => {
+      for (final w in words(years)) w: RepeatUnit.years,
+      for (final w in words(months)) w: RepeatUnit.months,
+      for (final w in words(weeks)) w: RepeatUnit.weeks,
+      for (final w in words(days)) w: RepeatUnit.days,
+    };
     final weekdays = <String, int>{};
     final months = <String, int>{};
     for (final code in {locale, 'en'}) {
@@ -89,10 +88,18 @@ class SmartWords {
       at: words((l) => l.smart_at),
       on: words((l) => l.smart_on),
       of: words((l) => l.smart_of),
-      units: byUnit((l) => l.smart_day, (l) => l.smart_week,
-          (l) => l.smart_month, (l) => l.smart_year),
-      adverbs: byUnit((l) => l.smart_daily, (l) => l.smart_weekly,
-          (l) => l.smart_monthly, (l) => l.smart_yearly),
+      units: byUnit(
+        (l) => l.smart_day,
+        (l) => l.smart_week,
+        (l) => l.smart_month,
+        (l) => l.smart_year,
+      ),
+      adverbs: byUnit(
+        (l) => l.smart_daily,
+        (l) => l.smart_weekly,
+        (l) => l.smart_monthly,
+        (l) => l.smart_yearly,
+      ),
       weekdays: weekdays,
       months: months,
       dayFirst: pattern.indexOf('d') < pattern.indexOf('M'),
@@ -118,14 +125,57 @@ class SmartTitle {
 }
 
 const _fold = {
-  'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', 'ą': 'a',
-  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'ę': 'e', 'ě': 'e',
-  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ı': 'i',
-  'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ø': 'o', 'ő': 'o',
-  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ů': 'u', 'ű': 'u',
-  'ñ': 'n', 'ń': 'n', 'ň': 'n', 'ç': 'c', 'ć': 'c', 'č': 'c',
-  'ś': 's', 'š': 's', 'ş': 's', 'ș': 's', 'ź': 'z', 'ż': 'z', 'ž': 'z',
-  'ł': 'l', 'ř': 'r', 'ť': 't', 'ț': 't', 'ď': 'd', 'ğ': 'g', 'ý': 'y',
+  'á': 'a',
+  'à': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'ã': 'a',
+  'å': 'a',
+  'ą': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'ę': 'e',
+  'ě': 'e',
+  'í': 'i',
+  'ì': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ı': 'i',
+  'ó': 'o',
+  'ò': 'o',
+  'ô': 'o',
+  'ö': 'o',
+  'õ': 'o',
+  'ø': 'o',
+  'ő': 'o',
+  'ú': 'u',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ů': 'u',
+  'ű': 'u',
+  'ñ': 'n',
+  'ń': 'n',
+  'ň': 'n',
+  'ç': 'c',
+  'ć': 'c',
+  'č': 'c',
+  'ś': 's',
+  'š': 's',
+  'ş': 's',
+  'ș': 's',
+  'ź': 'z',
+  'ż': 'z',
+  'ž': 'z',
+  'ł': 'l',
+  'ř': 'r',
+  'ť': 't',
+  'ț': 't',
+  'ď': 'd',
+  'ğ': 'g',
+  'ý': 'y',
 };
 
 String smartFold(String text) {
@@ -155,8 +205,10 @@ SmartTitle? parseSmartTitle(String text, DateTime now, SmartWords words) {
   final taken = <(int, int)>[];
 
   RegExpMatch? take(String pattern) {
-    for (final match in RegExp('$_edge$pattern$_end', unicode: true)
-        .allMatches(source)) {
+    for (final match in RegExp(
+      '$_edge$pattern$_end',
+      unicode: true,
+    ).allMatches(source)) {
       if (taken.any((t) => match.start < t.$2 && t.$1 < match.end)) continue;
       taken.add((match.start, match.end));
       return match;
@@ -212,7 +264,9 @@ SmartTitle? parseSmartTitle(String text, DateTime now, SmartWords words) {
     final b = int.parse(m.group(2)!);
     final (d, mo) = words.dayFirst ? (a, b) : (b, a);
     final y = int.tryParse(m.group(3) ?? '');
-    final found = y == null ? ahead(mo, d) : valid(y < 100 ? 2000 + y : y, mo, d);
+    final found = y == null
+        ? ahead(mo, d)
+        : valid(y < 100 ? 2000 + y : y, mo, d);
     if (found == null) {
       taken.removeLast();
     } else {
@@ -264,8 +318,7 @@ SmartTitle? parseSmartTitle(String text, DateTime now, SmartWords words) {
 
   if (taken.isEmpty) return null;
   if (date == null) {
-    final late = minutes != null &&
-        minutes <= now.hour * 60 + now.minute;
+    final late = minutes != null && minutes <= now.hour * 60 + now.minute;
     date = late && repeat == null ? today.addDays(1) : today;
   }
   taken.sort((a, b) => b.$1.compareTo(a.$1));

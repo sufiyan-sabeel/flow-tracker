@@ -77,10 +77,14 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
               children: [
                 Text(
                   _month.year == _today.year
-                      ? DateFormat('MMMM', Localizations.localeOf(context).toString())
-                          .format(_month)
-                      : DateFormat('MMMM yyyy', Localizations.localeOf(context).toString())
-                          .format(_month),
+                      ? DateFormat(
+                          'MMMM',
+                          Localizations.localeOf(context).toString(),
+                        ).format(_month)
+                      : DateFormat(
+                          'MMMM yyyy',
+                          Localizations.localeOf(context).toString(),
+                        ).format(_month),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -106,20 +110,25 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
             ),
             const SizedBox(height: 8),
             Row(
-              children: WeekdayLabels.shortFrom(
-                      Localizations.localeOf(context).languageCode, weekStart)
-                  .map((d) => Expanded(
-                        child: Text(
-                          d,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: context.tokens.muted,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
+              children:
+                  WeekdayLabels.shortFrom(
+                        Localizations.localeOf(context).languageCode,
+                        weekStart,
+                      )
+                      .map(
+                        (d) => Expanded(
+                          child: Text(
+                            d,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: context.tokens.muted,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
-                      ))
-                  .toList(),
+                      )
+                      .toList(),
             ),
             const SizedBox(height: 8),
             for (var week = 0; week < weeks; week++)
@@ -132,8 +141,7 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
                         child: _CalendarCell(
                           date: days[week * 7 + day],
                           habit: habit,
-                          isCurrentMonth:
-                              _isCurrentMonth(days[week * 7 + day]),
+                          isCurrentMonth: _isCurrentMonth(days[week * 7 + day]),
                           isToday: _isToday(days[week * 7 + day]),
                           onToggle: widget.onToggle,
                           onLongPress: widget.onLongPress,
@@ -178,9 +186,12 @@ class _CalendarCell extends StatelessWidget {
     final beforeCreation = date.atMidnight.isBefore(habit.startedAt);
     final outOfScope = future || beforeCreation;
     final completed = habit.isCompletedOn(date);
-    final relapsed = !completed &&
+    final relapsed =
+        !completed &&
         !outOfScope &&
-        (negative || (habit.capsAmount && (habit.completions[date.dayKey]?.count ?? 0) > 0));
+        (negative ||
+            (habit.capsAmount &&
+                (habit.completions[date.dayKey]?.count ?? 0) > 0));
     final paused = isCurrentMonth && !outOfScope && habit.isNeutralOn(date);
     final mark = isCurrentMonth && !outOfScope ? dayMarkOf(habit, date) : null;
     final tappable = isCurrentMonth && !future;
@@ -211,7 +222,8 @@ class _CalendarCell extends StatelessWidget {
     } else {
       fillColor = null;
     }
-    final filledStrong = isCurrentMonth &&
+    final filledStrong =
+        isCurrentMonth &&
         !paused &&
         (relapsed ||
             (!negative && !ratioFill && completed) ||
@@ -221,7 +233,10 @@ class _CalendarCell extends StatelessWidget {
     if (mark != null) {
       textColor = mark.ink(context);
     } else if (filledStrong) {
-      textColor = (relapsed ? danger : habit.color.shownIn(context)).computeLuminance() > 0.5
+      textColor =
+          (relapsed ? danger : habit.color.shownIn(context))
+                  .computeLuminance() >
+              0.5
           ? Colors.black
           : Colors.white;
     } else if (!isCurrentMonth) {
@@ -253,49 +268,58 @@ class _CalendarCell extends StatelessWidget {
             mark: mark,
             radius: 10,
             child: AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
-            height: quantity ? 44 : 38,
-            decoration: BoxDecoration(
-              color: fillColor ??
-                  (isToday ? scheme.surfaceContainerHighest : Colors.transparent),
-              borderRadius: BorderRadius.circular(10),
-              border: isToday && !filledStrong
-                  ? Border.all(color: habit.color.shownIn(context).withValues(alpha: 0.5))
-                  : null,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '${date.day}',
-                  style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
-                ),
-                if (mark != null)
-                  mark.glyph(context, 12),
-                if (quantity && isCurrentMonth && count > 0)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        habit.amountText(count),
-                        maxLines: 1,
-                        style: TextStyle(
-                          color: textColor.withValues(alpha: 0.85),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
+              duration: const Duration(milliseconds: 280),
+              height: quantity ? 44 : 38,
+              decoration: BoxDecoration(
+                color:
+                    fillColor ??
+                    (isToday
+                        ? scheme.surfaceContainerHighest
+                        : Colors.transparent),
+                borderRadius: BorderRadius.circular(10),
+                border: isToday && !filledStrong
+                    ? Border.all(
+                        color: habit.color
+                            .shownIn(context)
+                            .withValues(alpha: 0.5),
+                      )
+                    : null,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${date.day}',
+                    style: TextStyle(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (mark != null) mark.glyph(context, 12),
+                  if (quantity && isCurrentMonth && count > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          habit.amountText(count),
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: textColor.withValues(alpha: 0.85),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                if (types.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  NoteDots(types: types, size: 4),
+                  if (types.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    NoteDots(types: types, size: 4),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
           ),
         ),
       ),

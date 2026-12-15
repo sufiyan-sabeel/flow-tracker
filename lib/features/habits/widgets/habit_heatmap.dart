@@ -23,9 +23,9 @@ DateTime cardWeeksStart(DateTime today, int weekStart) =>
 
 String cardDayNumber(BuildContext context, DateTime date) {
   if (date.day != 1) return '${date.day}';
-  final month = DateFormat.MMM(Localizations.localeOf(context).toString())
-      .format(date)
-      .replaceAll('.', '');
+  final month = DateFormat.MMM(
+    Localizations.localeOf(context).toString(),
+  ).format(date).replaceAll('.', '');
   return month.isEmpty ? month : month[0].toUpperCase() + month.substring(1);
 }
 
@@ -53,11 +53,14 @@ Color heatmapCellColor(
     }
     final clean = habit.color.shownIn(context).withValues(alpha: 0.4);
     if (date.isAfter(today)) return clean.withValues(alpha: 0.18);
-    if (habit.completions.containsKey(date.dayKey)) return context.tokens.danger;
+    if (habit.completions.containsKey(date.dayKey))
+      return context.tokens.danger;
     return clean;
   }
 
-  if (!beforeCreation && !habit.isCompletedOn(date) && habit.isCoveredOn(date)) {
+  if (!beforeCreation &&
+      !habit.isCompletedOn(date) &&
+      habit.isCoveredOn(date)) {
     return habit.color.shownIn(context).withValues(alpha: 0.22);
   }
 
@@ -68,10 +71,17 @@ Color heatmapCellColor(
     final untouched = date.isAfter(today) || habit.isOffDay(date);
     return untouched ? base.withValues(alpha: 0.4) : base;
   }
-  if (habit.capsAmount && !habit.isCompletedOn(date)) return context.tokens.danger;
+  if (habit.capsAmount && !habit.isCompletedOn(date))
+    return context.tokens.danger;
   final ratio = (count / habit.fillTargetOn(date)).clamp(0.25, 1.0);
-  final full = habit.progressOn(date, count).solidColor(habit.color.shownIn(context));
-  return Color.lerp(habit.color.shownIn(context).withValues(alpha: 0.4), full, ratio)!;
+  final full = habit
+      .progressOn(date, count)
+      .solidColor(habit.color.shownIn(context));
+  return Color.lerp(
+    habit.color.shownIn(context).withValues(alpha: 0.4),
+    full,
+    ratio,
+  )!;
 }
 
 String heatmapDayLabel(BuildContext context, Habit habit, DateTime date) {
@@ -119,8 +129,8 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
 
   DateTime get _today => AppClock.today();
 
-  DateTime _weekOf(DateTime d) => d.atMidnight
-      .startOfWeek(context.watch<SettingsController>().weekStart);
+  DateTime _weekOf(DateTime d) =>
+      d.atMidnight.startOfWeek(context.watch<SettingsController>().weekStart);
 
   Color _cell(BuildContext context, DateTime date, {bool inScope = true}) =>
       heatmapCellColor(context, widget.habit, date, inScope: inScope);
@@ -236,9 +246,13 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
                               maxScaleFactor: 1.15,
                               child: DayStamp(
                                 date: date,
-                                label: labels[i].replaceAll('.', '').toUpperCase(),
+                                label: labels[i]
+                                    .replaceAll('.', '')
+                                    .toUpperCase(),
                                 compact: compact,
-                                color: future ? ink.withValues(alpha: 0.45) : ink,
+                                color: future
+                                    ? ink.withValues(alpha: 0.45)
+                                    : ink,
                               ),
                             ),
                           ),
@@ -292,11 +306,7 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
       child: child,
     );
     if (_dense) return ExcludeSemantics(child: gesture);
-    return Semantics(
-      button: true,
-      label: _dayLabel(date),
-      child: gesture,
-    );
+    return Semantics(button: true, label: _dayLabel(date), child: gesture);
   }
 
   Widget _grid(
@@ -394,102 +404,126 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        var side = (constraints.maxWidth / 7 - (widget.compact ? 2 : 3))
-            .clamp(0.0, _monthCellMax);
+        var side = (constraints.maxWidth / 7 - (widget.compact ? 2 : 3)).clamp(
+          0.0,
+          _monthCellMax,
+        );
         var gap = (constraints.maxWidth - side * 7) / 6;
         final maxGap = path ? heatmapPathGap : _monthGapMax;
         if (gap > maxGap) {
           gap = maxGap;
-          side = ((constraints.maxWidth - gap * 6) / 7).clamp(0.0, _monthCellWide);
+          side = ((constraints.maxWidth - gap * 6) / 7).clamp(
+            0.0,
+            _monthCellWide,
+          );
         }
 
-        return SizedBox(width: side * 7 + gap * 6, child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!widget.compact)
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 8),
-            child: Text(
-              _monthLabel(monthStart),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: context.tokens.muted,
-              ),
-            ),
-          ),
-        withHeatmapPath(
-          on: path,
-          columns: 7,
-          rows: weeks,
-          cell: side,
-          gap: gap,
-          byRows: true,
-          inkFor: (column, row) => _pathInk(
-            context,
-            first.addDays(row * 7 + column),
-          ),
+        return SizedBox(
+          width: side * 7 + gap * 6,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-        for (var w = 0; w < weeks; w++)
-          Padding(
-            padding: EdgeInsets.only(bottom: w == weeks - 1 ? 0 : gap),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(7, (d) {
-                final date = first.addDays(w * 7 + d);
-                final future = date.isAfter(_today);
-                final fill = future
-                    ? context.colors.surfaceContainerHighest.withValues(
-                        alpha: 0.4,
-                      )
-                    : _cell(context, date);
-                final mark = dayMarkOf(widget.habit, date);
-                final decoration = BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(widget.circle ? 999 : 9),
-                  border: _isToday(date)
-                      ? _todayRing(context, fill, widget.compact ? 1.2 : 1.5)
-                      : null,
-                );
-                final shown = side >= 20
-                    ? DayMarkCorner(
-                        mark: mark,
-                        size: (side * 0.28).clamp(8.0, 11.0),
-                        inset: widget.circle ? side * 0.12 : 2,
-                        child: _dayNumber(context, date, fill, side, future: future),
-                      )
-                    : null;
-                final number = mark == null
-                    ? shown
-                    : DayMarkTile(
-                        mark: mark,
-                        radius: widget.circle ? side / 2 : 9,
-                        child: shown,
-                      );
-                return SizedBox(
-                  width: side,
-                  height: side,
-                  child: _tappable(
-                    date: date,
-                    enabled: true,
-                    child: widget.compact
-                        ? DecoratedBox(decoration: decoration, child: number)
-                        : AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            decoration: decoration,
-                            child: number,
-                          ),
+              if (!widget.compact)
+                Padding(
+                  padding: const EdgeInsets.only(left: 2, bottom: 8),
+                  child: Text(
+                    _monthLabel(monthStart),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: context.tokens.muted,
+                    ),
                   ),
-                );
-              }),
-            ),
-          ),
+                ),
+              withHeatmapPath(
+                on: path,
+                columns: 7,
+                rows: weeks,
+                cell: side,
+                gap: gap,
+                byRows: true,
+                inkFor: (column, row) =>
+                    _pathInk(context, first.addDays(row * 7 + column)),
+                child: Column(
+                  children: [
+                    for (var w = 0; w < weeks; w++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: w == weeks - 1 ? 0 : gap,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(7, (d) {
+                            final date = first.addDays(w * 7 + d);
+                            final future = date.isAfter(_today);
+                            final fill = future
+                                ? context.colors.surfaceContainerHighest
+                                      .withValues(alpha: 0.4)
+                                : _cell(context, date);
+                            final mark = dayMarkOf(widget.habit, date);
+                            final decoration = BoxDecoration(
+                              color: fill,
+                              borderRadius: BorderRadius.circular(
+                                widget.circle ? 999 : 9,
+                              ),
+                              border: _isToday(date)
+                                  ? _todayRing(
+                                      context,
+                                      fill,
+                                      widget.compact ? 1.2 : 1.5,
+                                    )
+                                  : null,
+                            );
+                            final shown = side >= 20
+                                ? DayMarkCorner(
+                                    mark: mark,
+                                    size: (side * 0.28).clamp(8.0, 11.0),
+                                    inset: widget.circle ? side * 0.12 : 2,
+                                    child: _dayNumber(
+                                      context,
+                                      date,
+                                      fill,
+                                      side,
+                                      future: future,
+                                    ),
+                                  )
+                                : null;
+                            final number = mark == null
+                                ? shown
+                                : DayMarkTile(
+                                    mark: mark,
+                                    radius: widget.circle ? side / 2 : 9,
+                                    child: shown,
+                                  );
+                            return SizedBox(
+                              width: side,
+                              height: side,
+                              child: _tappable(
+                                date: date,
+                                enabled: true,
+                                child: widget.compact
+                                    ? DecoratedBox(
+                                        decoration: decoration,
+                                        child: number,
+                                      )
+                                    : AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
+                                        decoration: decoration,
+                                        child: number,
+                                      ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
-      ],
-        ));
+        );
       },
     );
   }
@@ -506,10 +540,10 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
     final color = filled
         ? fill.ink
         : future
-            ? context.tokens.muted.withValues(alpha: 0.5)
-            : today
-                ? context.colors.primary
-                : context.tokens.muted;
+        ? context.tokens.muted.withValues(alpha: 0.5)
+        : today
+        ? context.colors.primary
+        : context.tokens.muted;
     return Center(
       child: Text(
         cardDayNumber(context, date),
@@ -555,7 +589,8 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
   }
 
   Widget _yearGrid(BuildContext context) {
-    final history = (_today.epochDay - _weekOf(widget.habit.startedAt).epochDay) ~/ 7 + 1;
+    final history =
+        (_today.epochDay - _weekOf(widget.habit.startedAt).epochDay) ~/ 7 + 1;
     final columns = history < 53 ? 53 : (history > 520 ? 520 : history);
     final path = heatmapPathOn(context);
     final gap = path ? heatmapPathGap : 3.0;
@@ -580,52 +615,52 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
         cell: cell,
         gap: gap,
         top: 14,
-        inkFor: (col, row) =>
-            _pathInk(context, start.addDays(col * 7 + row)),
+        inkFor: (col, row) => _pathInk(context, start.addDays(col * 7 + row)),
         child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: List.generate(columns, (col) {
-          final colDate = start.addDays(col * 7);
-          final prevDate = start.addDays((col - 1) * 7);
-          final isNewMonth = col == 0 || colDate.month != prevDate.month;
-          return Padding(
-            padding: EdgeInsets.only(right: gap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 14,
-                  width: cell,
-                  child: isNewMonth
-                      ? OverflowBox(
-                          maxWidth: 40,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            months.format(colDate),
-                            textScaler: MediaQuery.textScalerOf(context)
-                                .clamp(maxScaleFactor: 1.2),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: context.tokens.muted,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(columns, (col) {
+            final colDate = start.addDays(col * 7);
+            final prevDate = start.addDays((col - 1) * 7);
+            final isNewMonth = col == 0 || colDate.month != prevDate.month;
+            return Padding(
+              padding: EdgeInsets.only(right: gap),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 14,
+                    width: cell,
+                    child: isNewMonth
+                        ? OverflowBox(
+                            maxWidth: 40,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              months.format(colDate),
+                              textScaler: MediaQuery.textScalerOf(
+                                context,
+                              ).clamp(maxScaleFactor: 1.2),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: context.tokens.muted,
+                              ),
                             ),
-                          ),
-                        )
-                      : null,
-                ),
-                for (var row = 0; row < 7; row++)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: gap),
-                    child: _yearCell(
-                      context,
-                      start.addDays(col * 7 + row),
-                      cell,
-                    ),
+                          )
+                        : null,
                   ),
-              ],
-            ),
-          );
-        }),
+                  for (var row = 0; row < 7; row++)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: gap),
+                      child: _yearCell(
+                        context,
+                        start.addDays(col * 7 + row),
+                        cell,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
         ),
       ),
     );

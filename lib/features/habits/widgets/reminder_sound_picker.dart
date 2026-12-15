@@ -23,11 +23,8 @@ Future<void> pickReminderSound(
       maxWidth: phoneWidth,
       maxHeight: MediaQuery.sizeOf(context).height * 0.85,
     ),
-    builder: (sheet) => _SoundSheet(
-      sounds: sounds,
-      initial: uri,
-      onChanged: onChanged,
-    ),
+    builder: (sheet) =>
+        _SoundSheet(sounds: sounds, initial: uri, onChanged: onChanged),
   );
   await ReminderSounds.stop();
 }

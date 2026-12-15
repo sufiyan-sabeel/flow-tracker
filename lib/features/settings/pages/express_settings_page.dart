@@ -93,55 +93,57 @@ class ExpressSettingsPage extends StatelessWidget {
             ),
           ],
         ),
-      if (!listed) IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _SectionTile(
-                icon: LucideIcons.palette,
-                title: context.l10n.appearance,
-                subtitle: context.l10n.appearance_sub,
-                onTap: () => AppNavigator.push(const _AppearancePage()),
+      if (!listed)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _SectionTile(
+                  icon: LucideIcons.palette,
+                  title: context.l10n.appearance,
+                  subtitle: context.l10n.appearance_sub,
+                  onTap: () => AppNavigator.push(const _AppearancePage()),
+                ),
               ),
-            ),
-            const SizedBox(width: Express.groupGap),
-            Expanded(
-              child: _SectionTile(
-                icon: LucideIcons.slidersHorizontal,
-                title: context.l10n.preferences,
-                subtitle: context.l10n.preferences_sub,
-                onTap: () => AppNavigator.push(const _PreferencesPage()),
+              const SizedBox(width: Express.groupGap),
+              Expanded(
+                child: _SectionTile(
+                  icon: LucideIcons.slidersHorizontal,
+                  title: context.l10n.preferences,
+                  subtitle: context.l10n.preferences_sub,
+                  onTap: () => AppNavigator.push(const _PreferencesPage()),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       if (!listed) const SizedBox(height: Express.groupGap),
-      if (!listed) IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _SectionTile(
-                icon: LucideIcons.database,
-                title: context.l10n.data,
-                subtitle: context.l10n.data_sub,
-                onTap: () => AppNavigator.push(const _DataPage()),
+      if (!listed)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _SectionTile(
+                  icon: LucideIcons.database,
+                  title: context.l10n.data,
+                  subtitle: context.l10n.data_sub,
+                  onTap: () => AppNavigator.push(const _DataPage()),
+                ),
               ),
-            ),
-            const SizedBox(width: Express.groupGap),
-            Expanded(
-              child: _SectionTile(
-                icon: LucideIcons.heartHandshake,
-                title: context.l10n.support,
-                subtitle: context.l10n.support_sub,
-                onTap: () => AppNavigator.push(const _SupportPage()),
+              const SizedBox(width: Express.groupGap),
+              Expanded(
+                child: _SectionTile(
+                  icon: LucideIcons.heartHandshake,
+                  title: context.l10n.support,
+                  subtitle: context.l10n.support_sub,
+                  onTap: () => AppNavigator.push(const _SupportPage()),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       const SizedBox(height: 22),
       ExpressGroup(
         children: [
@@ -157,21 +159,23 @@ class ExpressSettingsPage extends StatelessWidget {
       const _Footer(),
     ];
 
-    return BriefRows(child: Scaffold(
-      appBar: AppBar(toolbarHeight: 52),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: context.pagePadding(18, 0, 18, 128),
-            children: [
-              for (var i = 0; i < items.length; i++)
-                ExpressReveal(index: i, child: items[i]),
-            ],
+    return BriefRows(
+      child: Scaffold(
+        appBar: AppBar(toolbarHeight: 52),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: context.pagePadding(18, 0, 18, 128),
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  ExpressReveal(index: i, child: items[i]),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -243,44 +247,52 @@ class _AppearancePage extends StatelessWidget {
   const _AppearancePage();
 
   @override
-  Widget build(BuildContext context) => BriefRows(child: ExpressScaffold(
-    title: context.l10n.appearance,
-    subtitle: context.l10n.appearance_sub,
-    children: _appearanceTiles(context),
-  ));
+  Widget build(BuildContext context) => BriefRows(
+    child: ExpressScaffold(
+      title: context.l10n.appearance,
+      subtitle: context.l10n.appearance_sub,
+      children: _appearanceTiles(context),
+    ),
+  );
 }
 
 class _PreferencesPage extends StatelessWidget {
   const _PreferencesPage();
 
   @override
-  Widget build(BuildContext context) => BriefRows(child: ExpressScaffold(
-    title: context.l10n.preferences,
-    subtitle: context.l10n.preferences_sub,
-    children: _preferenceTiles(context),
-  ));
+  Widget build(BuildContext context) => BriefRows(
+    child: ExpressScaffold(
+      title: context.l10n.preferences,
+      subtitle: context.l10n.preferences_sub,
+      children: _preferenceTiles(context),
+    ),
+  );
 }
 
 class _DataPage extends StatelessWidget {
   const _DataPage();
 
   @override
-  Widget build(BuildContext context) => BriefRows(child: ExpressScaffold(
-    title: context.l10n.data,
-    subtitle: context.l10n.data_sub,
-    children: _dataTiles(context),
-  ));
+  Widget build(BuildContext context) => BriefRows(
+    child: ExpressScaffold(
+      title: context.l10n.data,
+      subtitle: context.l10n.data_sub,
+      children: _dataTiles(context),
+    ),
+  );
 }
 
 class _SupportPage extends StatelessWidget {
   const _SupportPage();
 
   @override
-  Widget build(BuildContext context) => BriefRows(child: ExpressScaffold(
-    title: context.l10n.support,
-    subtitle: context.l10n.support_sub,
-    children: _supportTiles(context),
-  ));
+  Widget build(BuildContext context) => BriefRows(
+    child: ExpressScaffold(
+      title: context.l10n.support,
+      subtitle: context.l10n.support_sub,
+      children: _supportTiles(context),
+    ),
+  );
 }
 
 class _ProfileHero extends StatelessWidget {
@@ -419,11 +431,7 @@ class _Toggle extends StatelessWidget {
 
 List<Widget> _appearanceTiles(BuildContext context) {
   final settings = context.watch<SettingsController>();
-  final themes = [
-    context.l10n.system,
-    context.l10n.light,
-    context.l10n.dark,
-  ];
+  final themes = [context.l10n.system, context.l10n.light, context.l10n.dark];
   final checks = [
     context.l10n.square,
     context.l10n.circle,
@@ -459,17 +467,17 @@ List<Widget> _appearanceTiles(BuildContext context) {
           onTap: () => showColorThemeSheet(context),
         ),
         if (settings.colorTheme == null)
-        ExpressTile(
-          icon: LucideIcons.palette,
-          title: context.l10n.accent_color,
-          subtitle: context.l10n.accent_color_sub,
-          trailing: ExpressBlob(
-            size: 26,
-            color: settings.accentColor,
-            shape: ExpressShape.cookie,
+          ExpressTile(
+            icon: LucideIcons.palette,
+            title: context.l10n.accent_color,
+            subtitle: context.l10n.accent_color_sub,
+            trailing: ExpressBlob(
+              size: 26,
+              color: settings.accentColor,
+              shape: ExpressShape.cookie,
+            ),
+            onTap: () => showAccentSheet(context),
           ),
-          onTap: () => showAccentSheet(context),
-        ),
         ExpressTile(
           icon: LucideIcons.image,
           title: context.l10n.app_background,
@@ -539,23 +547,25 @@ class _PerformancePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
 
-    return BriefRows(child: ExpressScaffold(
-      title: context.l10n.performance,
-      subtitle: context.l10n.performance_sub,
-      children: [
-        ExpressGroup(
-          children: [
-            _Toggle(
-              icon: LucideIcons.sparkles,
-              title: context.l10n.animations,
-              subtitle: context.l10n.animations_sub,
-              value: settings.animations,
-              onChanged: settings.setAnimations,
-            ),
-          ],
-        ),
-      ],
-    ));
+    return BriefRows(
+      child: ExpressScaffold(
+        title: context.l10n.performance,
+        subtitle: context.l10n.performance_sub,
+        children: [
+          ExpressGroup(
+            children: [
+              _Toggle(
+                icon: LucideIcons.sparkles,
+                title: context.l10n.animations,
+                subtitle: context.l10n.animations_sub,
+                value: settings.animations,
+                onChanged: settings.setAnimations,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -563,11 +573,13 @@ class _WidgetsPage extends StatelessWidget {
   const _WidgetsPage();
 
   @override
-  Widget build(BuildContext context) => BriefRows(child: ExpressScaffold(
-    title: context.l10n.widgets,
-    subtitle: context.l10n.widgets_hint,
-    children: const [WidgetStyleList()],
-  ));
+  Widget build(BuildContext context) => BriefRows(
+    child: ExpressScaffold(
+      title: context.l10n.widgets,
+      subtitle: context.l10n.widgets_hint,
+      children: const [WidgetStyleList()],
+    ),
+  );
 }
 
 List<Widget> _preferenceTiles(BuildContext context) {
@@ -607,14 +619,12 @@ List<Widget> _preferenceTiles(BuildContext context) {
             title: context.l10n.week_starts_on,
             options: weekDays,
             index: weekIndex,
-            onSelected: (i) => SettingsActions.setWeekStart(
-                context,
-              switch (i) {
-                1 => 6,
-                2 => 7,
-                _ => 1,
-              },
-            ),
+            onSelected: (i) =>
+                SettingsActions.setWeekStart(context, switch (i) {
+                  1 => 6,
+                  2 => 7,
+                  _ => 1,
+                }),
           ),
         ),
         ExpressTile(
@@ -812,8 +822,9 @@ List<Widget> _preferenceTiles(BuildContext context) {
             icon: LucideIcons.stickyNote,
             title: context.l10n.todo_style,
             subtitle: context.l10n.todo_style_sub,
-            value: SettingsActions.todoStyles(context)[
-                settings.todoPapers ? 1 : 0],
+            value: SettingsActions.todoStyles(
+              context,
+            )[settings.todoPapers ? 1 : 0],
             onTap: () => SettingsActions.pickTodoStyle(context),
           ),
         if (settings.todosEnabled)
@@ -864,7 +875,8 @@ List<Widget> _preferenceTiles(BuildContext context) {
           title: context.l10n.second_chances,
           subtitle: context.l10n.second_chances_sub,
           value: settings.secondChances,
-          onChanged: (value) => SettingsActions.setSecondChances(context, value),
+          onChanged: (value) =>
+              SettingsActions.setSecondChances(context, value),
         ),
         _Toggle(
           icon: LucideIcons.chartPie,
@@ -933,9 +945,8 @@ List<Widget> _preferenceTiles(BuildContext context) {
               title: context.l10n.app_lock_delay,
               options: SettingsActions.appLockDelayLabels(context),
               index: SettingsActions.appLockDelayIndex(settings.appLockDelay),
-              onSelected: (i) => settings.setAppLockDelay(
-                SettingsActions.appLockDelays[i],
-              ),
+              onSelected: (i) =>
+                  settings.setAppLockDelay(SettingsActions.appLockDelays[i]),
             ),
           ),
         if (settings.appLock && hasBiometricLock)

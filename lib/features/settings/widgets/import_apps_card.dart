@@ -28,10 +28,7 @@ class ImportAppsCard extends StatelessWidget {
     final settings = context.watch<SettingsController>();
     final body = Material(
       type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        child: const _CardBody(),
-      ),
+      child: InkWell(onTap: onTap, child: const _CardBody()),
     );
     if (settings.isExpressStyle) {
       return ExpressCard(padding: EdgeInsets.zero, clip: true, child: body);

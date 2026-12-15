@@ -10,19 +10,21 @@ Todo _todo(
   TodoPriority priority = TodoPriority.none,
   bool done = false,
   int createdMinutesAgo = 0,
-}) =>
-    Todo(
-      id: id,
-      text: id,
-      done: done,
-      date: due?.dayKey ?? '',
-      minutes: minutes,
-      priority: priority,
-      createdAt: DateTime(2026, 8, 10, 12).subtract(
-        Duration(minutes: createdMinutesAgo),
-      ),
-      doneAt: done ? DateTime(2026, 8, 10, 12) : null,
-    );
+}) => Todo(
+  id: id,
+  text: id,
+  done: done,
+  date: due?.dayKey ?? '',
+  minutes: minutes,
+  priority: priority,
+  createdAt: DateTime(
+    2026,
+    8,
+    10,
+    12,
+  ).subtract(Duration(minutes: createdMinutesAgo)),
+  doneAt: done ? DateTime(2026, 8, 10, 12) : null,
+);
 
 void main() {
   final today = DateTime(2026, 8, 10);
@@ -37,16 +39,13 @@ void main() {
       _todo('loose'),
     ], today);
 
-    expect(
-      sections.map((s) => s.group).toList(),
-      [
-        TodoGroup.overdue,
-        TodoGroup.today,
-        TodoGroup.tomorrow,
-        TodoGroup.upcoming,
-        TodoGroup.someday,
-      ],
-    );
+    expect(sections.map((s) => s.group).toList(), [
+      TodoGroup.overdue,
+      TodoGroup.today,
+      TodoGroup.tomorrow,
+      TodoGroup.upcoming,
+      TodoGroup.someday,
+    ]);
     expect(sections.first.todos.single.id, 'late');
     expect(sections.last.todos.single.id, 'loose');
   });
@@ -62,10 +61,16 @@ void main() {
     final sections = groupPending([
       _todo('now', due: today),
       _todo('loose').copyWith(pinned: true),
-      _todo('late', due: today.subtract(const Duration(days: 1))).copyWith(pinned: true),
+      _todo(
+        'late',
+        due: today.subtract(const Duration(days: 1)),
+      ).copyWith(pinned: true),
     ], today);
 
-    expect(sections.map((s) => s.group).toList(), [TodoGroup.pinned, TodoGroup.today]);
+    expect(sections.map((s) => s.group).toList(), [
+      TodoGroup.pinned,
+      TodoGroup.today,
+    ]);
     expect(sections.first.todos.map((t) => t.id), ['late', 'loose']);
     expect(isTodoLate(sections.first.todos.first, today), isTrue);
   });
@@ -79,26 +84,29 @@ void main() {
     expect(sections.single.todos.map((t) => t.id), ['open']);
   });
 
-  test('inside a group the nearest date wins, then priority, then the newest',
-      () {
-    final sections = groupPending([
-      _todo('far', due: today.add(const Duration(days: 9))),
-      _todo('near', due: today.add(const Duration(days: 3))),
-    ], today);
+  test(
+    'inside a group the nearest date wins, then priority, then the newest',
+    () {
+      final sections = groupPending([
+        _todo('far', due: today.add(const Duration(days: 9))),
+        _todo('near', due: today.add(const Duration(days: 3))),
+      ], today);
 
-    expect(sections.single.todos.map((t) => t.id), ['near', 'far']);
+      expect(sections.single.todos.map((t) => t.id), ['near', 'far']);
 
-    final sameDay = groupPending([
-      _todo('plain', due: today, createdMinutesAgo: 30),
-      _todo('urgent', due: today, priority: TodoPriority.high),
-      _todo('older', due: today, createdMinutesAgo: 90),
-    ], today);
+      final sameDay = groupPending([
+        _todo('plain', due: today, createdMinutesAgo: 30),
+        _todo('urgent', due: today, priority: TodoPriority.high),
+        _todo('older', due: today, createdMinutesAgo: 90),
+      ], today);
 
-    expect(
-      sameDay.single.todos.map((t) => t.id),
-      ['urgent', 'plain', 'older'],
-    );
-  });
+      expect(sameDay.single.todos.map((t) => t.id), [
+        'urgent',
+        'plain',
+        'older',
+      ]);
+    },
+  );
 
   test('on the same day the hour decides, and the timed ones go first', () {
     final sections = groupPending([
@@ -107,10 +115,11 @@ void main() {
       _todo('morning', due: today, minutes: 8 * 60),
     ], today);
 
-    expect(
-      sections.single.todos.map((t) => t.id),
-      ['morning', 'evening', 'loose'],
-    );
+    expect(sections.single.todos.map((t) => t.id), [
+      'morning',
+      'evening',
+      'loose',
+    ]);
   });
 
   test('an hour without a date is never asked to sort', () {
@@ -129,10 +138,12 @@ void main() {
       _todo('medium', priority: TodoPriority.medium),
     ];
 
-    expect(
-      groupPending(todos, today).single.todos.map((t) => t.id),
-      ['high', 'medium', 'low', 'plain'],
-    );
+    expect(groupPending(todos, today).single.todos.map((t) => t.id), [
+      'high',
+      'medium',
+      'low',
+      'plain',
+    ]);
     expect(
       groupPending(todos, today, lowFirst: true).single.todos.map((t) => t.id),
       ['low', 'medium', 'high', 'plain'],

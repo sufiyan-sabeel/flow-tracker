@@ -88,9 +88,7 @@ class _ExpressStreakRowState extends State<ExpressStreakRow>
       weekStart,
     );
 
-    final dates = [
-      for (var i = 0; i < widget.days; i++) start.addDays(i),
-    ];
+    final dates = [for (var i = 0; i < widget.days; i++) start.addDays(i)];
     final states = [for (final date in dates) _stateOf(date, today)];
     _replay(states.map((s) => s.index).join());
 

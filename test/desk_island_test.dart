@@ -48,7 +48,9 @@ void main() {
     expect(parseClock(''), isNull);
   });
 
-  testWidgets('the pill counts today and a tap on a habit checks it', (tester) async {
+  testWidgets('the pill counts today and a tap on a habit checks it', (
+    tester,
+  ) async {
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read'),
       testHabit(id: 'b', name: 'Walk', order: 1),
@@ -64,18 +66,24 @@ void main() {
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
 
-    final habits = tester.element(find.byType(DeskIsland)).read<HabitsController>();
+    final habits = tester
+        .element(find.byType(DeskIsland))
+        .read<HabitsController>();
     expect(habits.byId('a')!.isCompletedOn(AppClock.now()), isTrue);
     expect(habits.byId('b')!.isCompletedOn(AppClock.now()), isFalse);
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('checking the last habit of the day shows the perfect day card', (tester) async {
+  testWidgets('checking the last habit of the day shows the perfect day card', (
+    tester,
+  ) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpIsland(tester);
     expect(find.text('All done today!'), findsNothing);
 
-    final habits = tester.element(find.byType(DeskIsland)).read<HabitsController>();
+    final habits = tester
+        .element(find.byType(DeskIsland))
+        .read<HabitsController>();
     habits.toggle('a', AppClock.now());
     await tester.pumpAndSettle();
     expect(find.text('All done today!'), findsOneWidget);
@@ -96,7 +104,9 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final todos = tester.element(find.byType(DeskIsland)).read<TodosController>();
+    final todos = tester
+        .element(find.byType(DeskIsland))
+        .read<TodosController>();
     final todo = todos.all.single;
     expect(todo.text, 'Buy milk');
     expect(todo.date, AppClock.today().dayKey);
@@ -120,7 +130,11 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final todo = tester.element(find.byType(DeskIsland)).read<TodosController>().all.single;
+    final todo = tester
+        .element(find.byType(DeskIsland))
+        .read<TodosController>()
+        .all
+        .single;
     expect(todo.date, AppClock.today().addDays(1).dayKey);
     expect(todo.minutes, isNotNull);
     expect(todo.minutes! % 30, 0);
@@ -141,7 +155,11 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    final todo = tester.element(find.byType(DeskIsland)).read<TodosController>().all.single;
+    final todo = tester
+        .element(find.byType(DeskIsland))
+        .read<TodosController>()
+        .all
+        .single;
     expect(todo.minutes, 12 * 60 + 34);
     expect(todo.date, AppClock.today().dayKey);
     await tester.pump(const Duration(seconds: 3));
@@ -156,7 +174,9 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.play).first);
     await tester.pump();
 
-    final focus = tester.element(find.byType(DeskIsland)).read<FocusController>();
+    final focus = tester
+        .element(find.byType(DeskIsland))
+        .read<FocusController>();
     expect(focus.isActive, isTrue);
     expect(focus.isRunning, isTrue);
     focus.pause();

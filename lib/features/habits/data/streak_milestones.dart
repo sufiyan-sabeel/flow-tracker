@@ -62,6 +62,7 @@ class StreakMilestones {
     return reached;
   }
 
-  static Map<String, String> _flat(Map<String, List<int>> map) =>
-      {for (final entry in map.entries) entry.key: entry.value.join(',')};
+  static Map<String, String> _flat(Map<String, List<int>> map) => {
+    for (final entry in map.entries) entry.key: entry.value.join(','),
+  };
 }

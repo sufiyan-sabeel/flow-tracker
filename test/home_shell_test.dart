@@ -18,8 +18,9 @@ import 'support/app_harness.dart';
 void main() {
   useEmptyStore();
 
-  testWidgets('classic holds the three tabs and the floating bar',
-      (tester) async {
+  testWidgets('classic holds the three tabs and the floating bar', (
+    tester,
+  ) async {
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read', done: lastDays(5)),
     ]);
@@ -38,8 +39,9 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
-  testWidgets('the stats tab only does its counting once it is opened',
-      (tester) async {
+  testWidgets('the stats tab only does its counting once it is opened', (
+    tester,
+  ) async {
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read', done: lastDays(5)),
     ]);
@@ -54,14 +56,15 @@ void main() {
 
     await tester.tap(find.byIcon(LucideIcons.chartColumn).last);
     await tester.pumpAndSettle();
-    final page = tester.state<State<StatisticsPage>>(
-      find.byType(StatisticsPage),
-    ) as dynamic;
+    final page =
+        tester.state<State<StatisticsPage>>(find.byType(StatisticsPage))
+            as dynamic;
     expect(page.debugStats.total, 5, reason: 'cuenta al abrirla');
   });
 
-  testWidgets('the to-do tab stays hidden while the setting is off',
-      (tester) async {
+  testWidgets('the to-do tab stays hidden while the setting is off', (
+    tester,
+  ) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpScreen(
       tester,
@@ -100,8 +103,9 @@ void main() {
     expect(find.byType(TodosPage), findsNothing);
   });
 
-  testWidgets('a wide window gives minimal a rail and a detail pane',
-      (tester) async {
+  testWidgets('a wide window gives minimal a rail and a detail pane', (
+    tester,
+  ) async {
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read', done: lastDays(5)),
     ]);
@@ -118,8 +122,9 @@ void main() {
     expect(find.byType(StatisticsPage), findsOneWidget);
   });
 
-  testWidgets('a wide window keeps a single new habit form open',
-      (tester) async {
+  testWidgets('a wide window keeps a single new habit form open', (
+    tester,
+  ) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpScreen(tester, const HomeShell());
 
@@ -139,47 +144,50 @@ void main() {
     expect(find.text('Drink water'), findsWidgets);
   });
 
-  testWidgets('adding a habit while a page covers the new form changes nothing',
-      (tester) async {
-    final read = testHabit(id: 'a', name: 'Read');
-    await seedHabits(tester, [read]);
-    await pumpScreen(tester, const HomeShell());
+  testWidgets(
+    'adding a habit while a page covers the new form changes nothing',
+    (tester) async {
+      final read = testHabit(id: 'a', name: 'Read');
+      await seedHabits(tester, [read]);
+      await pumpScreen(tester, const HomeShell());
 
-    tester.view.physicalSize = const Size(1500, 940);
-    tester.view.devicePixelRatio = 1;
-    await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1500, 940);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpAndSettle();
 
-    final add = find.byIcon(LucideIcons.plus).first;
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Drink water');
-    await tester.pump();
+      final add = find.byIcon(LucideIcons.plus).first;
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Drink water');
+      await tester.pump();
 
-    AppNavigator.push(HabitFormPage(habit: read), fullscreenDialog: true);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Read more');
-    await tester.pump();
+      AppNavigator.push(HabitFormPage(habit: read), fullscreenDialog: true);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Read more');
+      await tester.pump();
 
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    expect(find.text('Discard changes?'), findsNothing);
-    expect(find.byType(HabitFormPage, skipOffstage: false), findsNWidgets(2));
-    expect(find.text('Read more'), findsWidgets);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsNothing);
+      expect(find.byType(HabitFormPage, skipOffstage: false), findsNWidgets(2));
+      expect(find.text('Read more'), findsWidgets);
 
-    Navigator.of(tester.element(find.text('Read more').first)).maybePop();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Discard'));
-    await tester.pumpAndSettle();
-    expect(find.text('Read more'), findsNothing);
+      Navigator.of(tester.element(find.text('Read more').first)).maybePop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.text('Read more'), findsNothing);
 
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    expect(find.byType(HabitFormPage, skipOffstage: false), findsOneWidget);
-    expect(find.text('Drink water'), findsWidgets);
-  });
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.byType(HabitFormPage, skipOffstage: false), findsOneWidget);
+      expect(find.text('Drink water'), findsWidgets);
+    },
+  );
 
-  testWidgets('adding a habit keeps a note draft open above the new form',
-      (tester) async {
+  testWidgets('adding a habit keeps a note draft open above the new form', (
+    tester,
+  ) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpScreen(tester, const HomeShell());
 
@@ -193,17 +201,21 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Drink water');
     await tester.pump();
 
-    AppNavigator.push(NoteEditorPage(
-      habitId: 'a',
-      dayKey: AppClock.today().dayKey,
-      accent: Colors.teal,
-    ));
+    AppNavigator.push(
+      NoteEditorPage(
+        habitId: 'a',
+        dayKey: AppClock.today().dayKey,
+        accent: Colors.teal,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(
-        of: find.byType(NoteEditorPage),
-        matching: find.byType(TextField),
-      ).first,
+      find
+          .descendant(
+            of: find.byType(NoteEditorPage),
+            matching: find.byType(TextField),
+          )
+          .first,
       'my note',
     );
     await tester.pump();
@@ -226,8 +238,9 @@ void main() {
     expect(find.byType(SettingsPage), findsNothing);
   });
 
-  testWidgets('the second chance notice waits and opens the habit',
-      (tester) async {
+  testWidgets('the second chance notice waits and opens the habit', (
+    tester,
+  ) async {
     final today = AppClock.today();
     await seedHabits(tester, [
       testHabit(

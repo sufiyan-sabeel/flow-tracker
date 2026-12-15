@@ -3,7 +3,20 @@ import 'dart:ui';
 import 'package:flow_tracker/l10n/app_localizations.dart';
 
 const shippedLanguages = {
-  'ar', 'ca', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'pt_BR', 'ro', 'ru', 'tr', 'uk', 'zh',
+  'ar',
+  'ca',
+  'de',
+  'en',
+  'es',
+  'fr',
+  'ko',
+  'pt',
+  'pt_BR',
+  'ro',
+  'ru',
+  'tr',
+  'uk',
+  'zh',
 };
 
 List<Locale> get shippedLocales => AppLocalizations.supportedLocales

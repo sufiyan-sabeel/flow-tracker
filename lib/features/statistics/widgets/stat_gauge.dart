@@ -71,10 +71,7 @@ class ConsistencyGauge extends StatelessWidget {
             ),
           ),
         ),
-        if (footer != null) ...[
-          const SizedBox(height: 8),
-          footer!,
-        ],
+        if (footer != null) ...[const SizedBox(height: 8), footer!],
       ],
     );
   }
@@ -97,7 +94,8 @@ class _GaugePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 12.0;
-    final rect = Offset(stroke / 2, stroke / 2) &
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
     final base = Paint()
       ..style = PaintingStyle.stroke

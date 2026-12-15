@@ -12,8 +12,11 @@ void main() {
 
   Future<void> openLamp(WidgetTester tester) async {
     await seedTodos(tester, [testTodo(id: 'a', text: 'Buy a lamp')]);
-    await pumpScreen(tester, const TodosPage(),
-        settings: {'todoPapers': false});
+    await pumpScreen(
+      tester,
+      const TodosPage(),
+      settings: {'todoPapers': false},
+    );
     await tester.tap(find.text('Buy a lamp'));
     await tester.pumpAndSettle();
     expect(find.byType(TodoEditorPage), findsOneWidget);
@@ -24,8 +27,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('checking a to-do off and going back asks nothing',
-      (tester) async {
+  testWidgets('checking a to-do off and going back asks nothing', (
+    tester,
+  ) async {
     await openLamp(tester);
     await tester.tap(find.byIcon(LucideIcons.checkCheck));
     await tester.pumpAndSettle();

@@ -52,9 +52,7 @@ class QuantStats {
           for (var i = 1; i <= days; i++) DateTime(month.year, month.month, i),
         ];
       case QuantRange.year:
-        return [
-          for (var m = 1; m <= 12; m++) DateTime(today.year + offset, m),
-        ];
+        return [for (var m = 1; m <= 12; m++) DateTime(today.year + offset, m)];
     }
   }
 
@@ -73,20 +71,17 @@ class QuantStats {
     }
     if (!first.isBefore(today)) return 0;
     return switch (range) {
-      QuantRange.week => -((today.startOfWeek(weekStart).epochDay -
-              first.startOfWeek(weekStart).epochDay) ~/
-          7),
+      QuantRange.week =>
+        -((today.startOfWeek(weekStart).epochDay -
+                first.startOfWeek(weekStart).epochDay) ~/
+            7),
       QuantRange.month =>
         -((today.year - first.year) * 12 + today.month - first.month),
       QuantRange.year => -(today.year - first.year),
     };
   }
 
-  static int _bucketOf(
-    QuantRange range,
-    List<DateTime> buckets,
-    DateTime day,
-  ) {
+  static int _bucketOf(QuantRange range, List<DateTime> buckets, DateTime day) {
     if (range == QuantRange.year) {
       return day.year == buckets.first.year ? day.month - 1 : -1;
     }

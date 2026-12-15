@@ -38,9 +38,9 @@ class SheetNote {
 }
 
 Widget sheetNote(BuildContext context, String note) => Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 6),
-      child: Text(note, style: sheetBodyStyle(context, size: 14.5)),
-    );
+  padding: const EdgeInsets.only(top: 4, bottom: 6),
+  child: Text(note, style: sheetBodyStyle(context, size: 14.5)),
+);
 
 class SettingInfo extends StatefulWidget {
   const SettingInfo({

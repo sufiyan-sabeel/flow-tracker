@@ -47,91 +47,95 @@ class _OnboardingPageState extends State<OnboardingPage> {
         children: [
           Positioned.fill(child: _Glow(accent: accent)),
           SafeArea(
-            child: Center(child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-              children: [
-                _TopBar(
-                  page: _page,
-                  last: _last,
-                  accent: accent,
-                  onSkip: _finish,
-                ),
-                Expanded(
-                  child: PageView(
-                    controller: _controller,
-                    onPageChanged: (page) => setState(() => _page = page),
-                    children: [
-                      _Welcome(accent: accent),
-                      _Step(
-                        step: 1,
-                        last: _last,
-                        title: l10n.onb1_title,
-                        body: l10n.onb1_body,
-                        child: _StreakPreview(accent: accent),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  children: [
+                    _TopBar(
+                      page: _page,
+                      last: _last,
+                      accent: accent,
+                      onSkip: _finish,
+                    ),
+                    Expanded(
+                      child: PageView(
+                        controller: _controller,
+                        onPageChanged: (page) => setState(() => _page = page),
+                        children: [
+                          _Welcome(accent: accent),
+                          _Step(
+                            step: 1,
+                            last: _last,
+                            title: l10n.onb1_title,
+                            body: l10n.onb1_body,
+                            child: _StreakPreview(accent: accent),
+                          ),
+                          _Step(
+                            step: 2,
+                            last: _last,
+                            title: l10n.onb2_title,
+                            body: l10n.onb2_body,
+                            child: _GridPreview(accent: accent),
+                          ),
+                          _Step(
+                            step: 3,
+                            last: _last,
+                            title: l10n.onb3_title,
+                            body: l10n.onb3_body,
+                            child: _BarsPreview(accent: accent),
+                          ),
+                        ],
                       ),
-                      _Step(
-                        step: 2,
-                        last: _last,
-                        title: l10n.onb2_title,
-                        body: l10n.onb2_body,
-                        child: _GridPreview(accent: accent),
-                      ),
-                      _Step(
-                        step: 3,
-                        last: _last,
-                        title: l10n.onb3_title,
-                        body: l10n.onb3_body,
-                        child: _BarsPreview(accent: accent),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 22),
-                  child: Row(
-                    children: [
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        child: _page == 0
-                            ? const SizedBox.shrink()
-                            : Padding(
-                                padding: const EdgeInsets.only(right: 12),
-                                child: _BackButton(onTap: () => _go(_page - 1)),
-                              ),
-                      ),
-                      Expanded(
-                        child: SizedBox(
-                          height: 56,
-                          child: FilledButton(
-                            onPressed: () =>
-                                _page == _last ? _finish() : _go(_page + 1),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: accent,
-                              foregroundColor: minimal
-                                  ? context.colors.surface
-                                  : context.colors.onPrimary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                            ),
-                            child: Text(
-                              _page == _last ? l10n.get_started : l10n.next,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 22),
+                      child: Row(
+                        children: [
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            child: _page == 0
+                                ? const SizedBox.shrink()
+                                : Padding(
+                                    padding: const EdgeInsets.only(right: 12),
+                                    child: _BackButton(
+                                      onTap: () => _go(_page - 1),
+                                    ),
+                                  ),
+                          ),
+                          Expanded(
+                            child: SizedBox(
+                              height: 56,
+                              child: FilledButton(
+                                onPressed: () =>
+                                    _page == _last ? _finish() : _go(_page + 1),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: accent,
+                                  foregroundColor: minimal
+                                      ? context.colors.surface
+                                      : context.colors.onPrimary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                ),
+                                child: Text(
+                                  _page == _last ? l10n.get_started : l10n.next,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-            )),
           ),
         ],
       ),
@@ -250,11 +254,11 @@ class _Page extends StatelessWidget {
 }
 
 TextStyle _kicker(BuildContext context) => TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.4,
-      color: context.tokens.muted,
-    );
+  fontSize: 11,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.4,
+  color: context.tokens.muted,
+);
 
 class _Welcome extends StatelessWidget {
   const _Welcome({required this.accent});
@@ -311,8 +315,16 @@ class _Welcome extends StatelessWidget {
         _Promises(
           rows: [
             (LucideIcons.gift, l10n.onb_free_title, l10n.onb_free_body),
-            (LucideIcons.shieldCheck, l10n.onb_private_title, l10n.onb_private_body),
-            (LucideIcons.hardDriveDownload, l10n.onb_yours_title, l10n.onb_yours_body),
+            (
+              LucideIcons.shieldCheck,
+              l10n.onb_private_title,
+              l10n.onb_private_body,
+            ),
+            (
+              LucideIcons.hardDriveDownload,
+              l10n.onb_yours_title,
+              l10n.onb_yours_body,
+            ),
           ],
         ),
       ],
@@ -433,7 +445,9 @@ class _Step extends StatelessWidget {
           height: 190,
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            color: context.colors.surfaceContainerHighest.withValues(alpha: 0.7),
+            color: context.colors.surfaceContainerHighest.withValues(
+              alpha: 0.7,
+            ),
             borderRadius: BorderRadius.circular(26),
           ),
           child: child,
@@ -471,8 +485,8 @@ class _StreakPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onAccent = ThemeData.estimateBrightnessForColor(accent) ==
-            Brightness.dark
+    final onAccent =
+        ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
         ? Colors.white
         : Colors.black;
     return Column(
@@ -531,8 +545,34 @@ class _GridPreview extends StatelessWidget {
   final Color accent;
 
   static const _levels = [
-    0, 2, 3, 1, 4, 2, 0, 3, 4, 2, 1, 3, 4, 4,
-    2, 0, 3, 4, 1, 2, 4, 3, 4, 2, 4, 3, 1, 4,
+    0,
+    2,
+    3,
+    1,
+    4,
+    2,
+    0,
+    3,
+    4,
+    2,
+    1,
+    3,
+    4,
+    4,
+    2,
+    0,
+    3,
+    4,
+    1,
+    2,
+    4,
+    3,
+    4,
+    2,
+    4,
+    3,
+    1,
+    4,
   ];
 
   @override

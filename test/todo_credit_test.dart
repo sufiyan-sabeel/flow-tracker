@@ -16,25 +16,32 @@ import 'package:flow_tracker/features/todos/state/todos_controller.dart';
 
 import 'support/app_harness.dart';
 
-Todo _todo(String id, {String project = '', List<String> tags = const [], bool done = false}) =>
-    Todo(
-      id: id,
-      text: id,
-      project: project,
-      tags: tags,
-      done: done,
-      doneAt: done ? AppClock.wallNow() : null,
-      createdAt: AppClock.wallNow(),
-    );
+Todo _todo(
+  String id, {
+  String project = '',
+  List<String> tags = const [],
+  bool done = false,
+}) => Todo(
+  id: id,
+  text: id,
+  project: project,
+  tags: tags,
+  done: done,
+  doneAt: done ? AppClock.wallNow() : null,
+  createdAt: AppClock.wallNow(),
+);
 
-Habit _linked(String link, {HabitKind kind = HabitKind.positive, bool focusOnly = false}) =>
-    testHabit(
-      id: 'h',
-      name: 'Read one book',
-      kind: kind,
-      perDayTarget: kind == HabitKind.quantitative ? 3 : 1,
-      focusOnly: focusOnly,
-    ).copyWith(todoLink: link);
+Habit _linked(
+  String link, {
+  HabitKind kind = HabitKind.positive,
+  bool focusOnly = false,
+}) => testHabit(
+  id: 'h',
+  name: 'Read one book',
+  kind: kind,
+  perDayTarget: kind == HabitKind.quantitative ? 3 : 1,
+  focusOnly: focusOnly,
+).copyWith(todoLink: link);
 
 Todo _check(Todo todo) => todo.copyWith(done: true, doneAt: AppClock.wallNow());
 
@@ -44,14 +51,21 @@ void main() {
   test('checking a to-do in the linked project checks the habit', () {
     final habits = {'h': _linked('books')};
     final todo = _todo('a', project: 'books');
-    final touched = TodoCredit.apply(habits, [todo], before: todo, after: _check(todo));
+    final touched = TodoCredit.apply(
+      habits,
+      [todo],
+      before: todo,
+      after: _check(todo),
+    );
 
     expect(touched, {'h'});
     expect(habits['h']!.isCompletedOn(today), isTrue);
   });
 
   test('a habit linked to two tags counts a to-do from either, once', () {
-    final habits = {'h': _linked('cleaning,organizing', kind: HabitKind.quantitative)};
+    final habits = {
+      'h': _linked('cleaning,organizing', kind: HabitKind.quantitative),
+    };
     final first = _todo('a', tags: ['cleaning']);
     final both = _todo('b', tags: ['cleaning', 'organizing']);
     final other = _todo('c', tags: ['cooking']);
@@ -73,7 +87,12 @@ void main() {
   test('a to-do from somewhere else leaves the habit alone', () {
     final habits = {'h': _linked('books')};
     final todo = _todo('a', project: 'work');
-    final touched = TodoCredit.apply(habits, [todo], before: todo, after: _check(todo));
+    final touched = TodoCredit.apply(
+      habits,
+      [todo],
+      before: todo,
+      after: _check(todo),
+    );
 
     expect(touched, isEmpty);
     expect(habits['h']!.isCompletedOn(today), isFalse);
@@ -123,7 +142,12 @@ void main() {
   test('a focus only habit is never checked by a to-do', () {
     final habits = {'h': _linked('books', focusOnly: true)};
     final todo = _todo('a', project: 'books');
-    final touched = TodoCredit.apply(habits, [todo], before: todo, after: _check(todo));
+    final touched = TodoCredit.apply(
+      habits,
+      [todo],
+      before: todo,
+      after: _check(todo),
+    );
 
     expect(touched, isEmpty);
   });
@@ -131,29 +155,37 @@ void main() {
   test('the link survives a save and a load', () {
     final habit = _linked('books');
     expect(Habit.fromMap(habit.toMap()).todoLink, 'books');
-    expect(testHabit(id: 'x', name: 'x').toMap().containsKey('todoLink'), isFalse);
+    expect(
+      testHabit(id: 'x', name: 'x').toMap().containsKey('todoLink'),
+      isFalse,
+    );
   });
 
   group('in the app', () {
     useEmptyStore();
 
     Future<void> seedBooks(WidgetTester tester) => tester.runAsync(() async {
-          await LocalStore.writeTodoTag(
-            const TodoTag(
-              id: 'books',
-              name: 'Books I want to read',
-              color: Color(0xFF7C5CFC),
-              kind: TodoTagKind.project,
-            ),
-          );
-        });
+      await LocalStore.writeTodoTag(
+        const TodoTag(
+          id: 'books',
+          name: 'Books I want to read',
+          color: Color(0xFF7C5CFC),
+          kind: TodoTagKind.project,
+        ),
+      );
+    });
 
-    testWidgets('ticking the to-do in the list checks the habit',
-        (tester) async {
+    testWidgets('ticking the to-do in the list checks the habit', (
+      tester,
+    ) async {
       await seedBooks(tester);
       await seedHabits(tester, [_linked('books')]);
       await seedTodos(tester, [_todo('Dune', project: 'books')]);
-      await pumpScreen(tester, const TodosPage(), settings: {'todoPapers': false});
+      await pumpScreen(
+        tester,
+        const TodosPage(),
+        settings: {'todoPapers': false},
+      );
 
       final context = tester.element(find.byType(TodosPage));
       final habits = context.read<HabitsController>();
@@ -170,28 +202,39 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    for (final (style, name) in [(0, 'classic'), (1, 'minimal'), (2, 'express')]) {
-    testWidgets('the $name habit form links a project', (tester) async {
-      await seedBooks(tester);
-      await pumpScreen(tester, const HabitFormPage(), settings: {'appStyle': style});
+    for (final (style, name) in [
+      (0, 'classic'),
+      (1, 'minimal'),
+      (2, 'express'),
+    ]) {
+      testWidgets('the $name habit form links a project', (tester) async {
+        await seedBooks(tester);
+        await pumpScreen(
+          tester,
+          const HabitFormPage(),
+          settings: {'appStyle': style},
+        );
 
-      await tester.enterText(find.byType(TextField).first, 'Read one book');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Count to-dos'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Count to-dos'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Books I want to read').last);
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(InputChip, 'Books I want to read'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).first, 'Read one book');
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Count to-dos'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Count to-dos'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Books I want to read').last);
+        await tester.pumpAndSettle();
+        expect(
+          find.widgetWithText(InputChip, 'Books I want to read'),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 1));
 
-      final saved = LocalStore.readHabits().values.single;
-      expect(saved.todoLink, 'books');
-    });
+        final saved = LocalStore.readHabits().values.single;
+        expect(saved.todoLink, 'books');
+      });
     }
   });
 }

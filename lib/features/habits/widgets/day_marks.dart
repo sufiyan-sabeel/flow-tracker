@@ -252,7 +252,8 @@ class DayMarkTile extends StatelessWidget {
     if (mark == null) return child ?? const SizedBox.shrink();
     return CustomPaint(
       painter: _DayMarkPainter(mark, radius),
-      child: child ??
+      child:
+          child ??
           LayoutBuilder(
             builder: (context, box) {
               final side = math.min(box.maxWidth, box.maxHeight);

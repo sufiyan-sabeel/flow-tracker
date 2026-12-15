@@ -9,17 +9,17 @@ final _today = AppClock.today();
 DateTime _ago(int days) => _today.addDays(-days);
 
 Habit _habit(int daysOld, Set<int> missed, {bool today = true}) => Habit(
-      id: 'h',
-      name: 'h',
-      color: const Color(0xFF00FF00),
-      order: 0,
-      createdAt: _ago(daysOld),
-      completions: {
-        for (var i = daysOld; i >= (today ? 0 : 1); i--)
-          if (!missed.contains(i))
-            _ago(i).dayKey: Completion(date: _ago(i).dayKey, hour: 9, count: 1),
-      },
-    );
+  id: 'h',
+  name: 'h',
+  color: const Color(0xFF00FF00),
+  order: 0,
+  createdAt: _ago(daysOld),
+  completions: {
+    for (var i = daysOld; i >= (today ? 0 : 1); i--)
+      if (!missed.contains(i))
+        _ago(i).dayKey: Completion(date: _ago(i).dayKey, hour: 9, count: 1),
+  },
+);
 
 void main() {
   setUp(() => Habit.secondChances = true);

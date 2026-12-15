@@ -10,10 +10,12 @@ import 'package:flow_tracker/core/database/local_store.dart';
 
 import 'support/app_harness.dart';
 
-Future<void> _art(WidgetTester tester) => tester.runAsync(() => RoomArt.loadAll([
-      for (final item in roomItems)
-        for (final look in item.looks) look.path,
-    ]));
+Future<void> _art(WidgetTester tester) => tester.runAsync(
+  () => RoomArt.loadAll([
+    for (final item in roomItems)
+      for (final look in item.looks) look.path,
+  ]),
+);
 
 void main() {
   useEmptyStore();
@@ -36,21 +38,35 @@ void main() {
       await tester.runAsync(() async {
         await LocalStore.writeSetting('roomPlaced', [
           for (final p in roomStarter()) p.toJson(),
-          if (item.kind == RoomKind.cloth) RoomPlaced(uid: 't', id: item.clothFor == 'table' ? 'table_dark' : 'side_dark', u: 20, v: 8).toJson(),
+          if (item.kind == RoomKind.cloth)
+            RoomPlaced(
+              uid: 't',
+              id: item.clothFor == 'table' ? 'table_dark' : 'side_dark',
+              u: 20,
+              v: 8,
+            ).toJson(),
         ]);
         await LocalStore.writeSetting('roomOwned', <String, int>{});
       });
       final room = RoomController();
       final placed = await tester.runAsync(() => room.buy(item));
       expect(placed, isNotNull, reason: item.id);
-if (placed == null) continue;
+      if (placed == null) continue;
       final layout = room.layout;
       for (final p in room.placed) {
-        expect(layout.problem(p), RoomProblem.none, reason: '${item.id} -> ${p.id}');
+        expect(
+          layout.problem(p),
+          RoomProblem.none,
+          reason: '${item.id} -> ${p.id}',
+        );
       }
       if (item.hugsWall) {
         final left = item.backLeft(placed.look);
-        expect(left ? placed.u == 0 : placed.v + placed.b == rightWallV, isTrue, reason: item.id);
+        expect(
+          left ? placed.u == 0 : placed.v + placed.b == rightWallV,
+          isTrue,
+          reason: item.id,
+        );
       }
     }
   });
@@ -76,7 +92,9 @@ if (placed == null) continue;
     expect(ok, greaterThan(20));
   });
 
-  testWidgets('curtains and the window seat exclude each other', (tester) async {
+  testWidgets('curtains and the window seat exclude each other', (
+    tester,
+  ) async {
     await _art(tester);
     final bench = RoomPlaced(uid: 'b', id: 'bench_green', u: 8, v: 20);
     final curtain = RoomPlaced(uid: 'c', id: 'curtains_wine', u: 8, v: 24);
@@ -89,7 +107,10 @@ if (placed == null) continue;
     await _art(tester);
     final room = RoomController();
     final bed = room.placed.firstWhere((p) => p.id == 'bed_small_navy');
-    final next = await tester.runAsync(() => room.swap(bed, roomItems.firstWhere((i) => i.id == 'bed_rose'), 9999));
+    final next = await tester.runAsync(
+      () =>
+          room.swap(bed, roomItems.firstWhere((i) => i.id == 'bed_rose'), 9999),
+    );
     expect(next, isNotNull);
     expect(next!.u, 0);
     expect(room.layout.valid(next), isTrue);
@@ -123,7 +144,9 @@ if (placed == null) continue;
     expect(roomItemById['rug_gray']!.kind, RoomKind.cloth);
   });
 
-  testWidgets('turning a desk to the other wall takes its things along', (tester) async {
+  testWidgets('turning a desk to the other wall takes its things along', (
+    tester,
+  ) async {
     await _art(tester);
     await tester.runAsync(() async {
       await LocalStore.writeSetting('roomPlaced', [
@@ -136,7 +159,9 @@ if (placed == null) continue;
     final before = desk.copy();
     final guests = room.layout.guestsOf(desk);
     expect(guests.length, 3);
-    final moved = await tester.runAsync(() => room.moveToWall(desk, left: !desk.item.backLeft(desk.look)));
+    final moved = await tester.runAsync(
+      () => room.moveToWall(desk, left: !desk.item.backLeft(desk.look)),
+    );
     expect(moved, isTrue);
     await tester.runAsync(() => room.carry(desk, before, guests));
     final layout = room.layout;

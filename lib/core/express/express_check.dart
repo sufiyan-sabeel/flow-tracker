@@ -99,9 +99,7 @@ class _ExpressCheckState extends State<ExpressCheck>
                       opacity: (1 - burst) * 0.5,
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
-                          shape: _border(
-                            BorderSide(color: color, width: 2.4),
-                          ),
+                          shape: _border(BorderSide(color: color, width: 2.4)),
                         ),
                         child: SizedBox.square(dimension: widget.size),
                       ),
@@ -117,39 +115,39 @@ class _ExpressCheckState extends State<ExpressCheck>
           child: widget.flame
               ? FlameMark(lit: done, color: color, size: widget.size)
               : AnimatedContainer(
-            duration: Express.normal,
-            curve: Express.bouncy,
-            width: widget.size,
-            height: widget.size,
-            decoration: ShapeDecoration(
-              color: done ? color : Colors.transparent,
-              shape: _border(
-                done
-                    ? BorderSide.none
-                    : BorderSide(
-                        color: color.withValues(alpha: 0.45),
-                        width: 2,
-                      ),
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: Express.quick,
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
-              child: Icon(
-                widget.icon,
-                key: ValueKey(done),
-                size: widget.size * 0.48,
-                color: done
-                    ? (color.computeLuminance() > 0.55
-                          ? Colors.black
-                          : Colors.white)
-                    : color.withValues(alpha: widget.restAlpha),
-              ),
-            ),
-          ),
+                  duration: Express.normal,
+                  curve: Express.bouncy,
+                  width: widget.size,
+                  height: widget.size,
+                  decoration: ShapeDecoration(
+                    color: done ? color : Colors.transparent,
+                    shape: _border(
+                      done
+                          ? BorderSide.none
+                          : BorderSide(
+                              color: color.withValues(alpha: 0.45),
+                              width: 2,
+                            ),
+                    ),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: Express.quick,
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      key: ValueKey(done),
+                      size: widget.size * 0.48,
+                      color: done
+                          ? (color.computeLuminance() > 0.55
+                                ? Colors.black
+                                : Colors.white)
+                          : color.withValues(alpha: widget.restAlpha),
+                    ),
+                  ),
+                ),
         ),
       ),
     );

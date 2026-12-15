@@ -8,17 +8,20 @@ import 'package:flow_tracker/services/home_widget_service.dart';
 final _today = AppClock.today();
 
 Habit _habit(int daysOld, {Set<int> done = const {}}) => Habit(
-      id: 'h',
-      name: 'h',
-      color: const Color(0xFF00FF00),
-      order: 0,
-      createdAt: _today.addDays(-daysOld),
-      completions: {
-        for (final i in done)
-          _today.addDays(-i).dayKey:
-              Completion(date: _today.addDays(-i).dayKey, hour: 9, count: 1),
-      },
-    );
+  id: 'h',
+  name: 'h',
+  color: const Color(0xFF00FF00),
+  order: 0,
+  createdAt: _today.addDays(-daysOld),
+  completions: {
+    for (final i in done)
+      _today.addDays(-i).dayKey: Completion(
+        date: _today.addDays(-i).dayKey,
+        hour: 9,
+        count: 1,
+      ),
+  },
+);
 
 void main() {
   test('days before a new habit existed are not scheduled', () {

@@ -168,8 +168,7 @@ class _PeriodSwipeState extends State<PeriodSwipe>
     super.dispose();
   }
 
-  double get _sign =>
-      Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+  double get _sign => Directionality.of(context) == TextDirection.rtl ? -1 : 1;
 
   void _update(DragUpdateDetails details) {
     final delta = details.primaryDelta! * _sign;
@@ -246,7 +245,11 @@ class _PeriodSwipeState extends State<PeriodSwipe>
 }
 
 class _Arrow extends StatelessWidget {
-  const _Arrow({required this.icon, required this.tooltip, required this.onTap});
+  const _Arrow({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String tooltip;

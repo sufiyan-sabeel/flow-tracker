@@ -105,16 +105,12 @@ class _MinimalQuantStatsPageState extends State<MinimalQuantStatsPage> {
                           context.l10n.year,
                         ],
                         index: QuantRange.values.indexOf(_range),
-                        onChanged: (index) => setState(
-                          () => _range = QuantRange.values[index],
-                        ),
+                        onChanged: (index) =>
+                            setState(() => _range = QuantRange.values[index]),
                       ),
                       child: MinimalCard(
                         padding: const EdgeInsets.fromLTRB(10, 18, 10, 10),
-                        child: QuantRangePager(
-                          habit: habit,
-                          range: _range,
-                        ),
+                        child: QuantRangePager(habit: habit, range: _range),
                       ),
                     ),
                   ],

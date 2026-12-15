@@ -18,7 +18,9 @@ class TodoCredit {
   static bool links(Habit habit, Todo todo) {
     final links = habit.todoLinks;
     if (links.isEmpty || !linkable(habit)) return false;
-    return links.any((link) => todo.project == link || todo.tags.contains(link));
+    return links.any(
+      (link) => todo.project == link || todo.tags.contains(link),
+    );
   }
 
   static DateTime dayOf(Todo todo) {

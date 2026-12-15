@@ -264,9 +264,9 @@ class _FlowSpinState extends State<_FlowSpin>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _turn,
-        builder: (context, _) => widget.builder(_turn.value),
-      );
+    animation: _turn,
+    builder: (context, _) => widget.builder(_turn.value),
+  );
 }
 
 class _DialPainter extends CustomPainter {
@@ -350,7 +350,8 @@ class _DialPainter extends CustomPainter {
             endAngle: tail,
           ).createShader(rect),
       );
-      final head = center +
+      final head =
+          center +
           Offset(math.cos(start + tail), math.sin(start + tail)) * radius;
       canvas.drawCircle(
         head,
@@ -434,16 +435,16 @@ class FocusModeSwitch extends StatelessWidget {
 
     const icons = [LucideIcons.timer, LucideIcons.repeat, LucideIcons.infinity];
     final scheme = context.colors;
-    final textStyle = DefaultTextStyle.of(context).style.merge(
-      sheetActionStyle(context, size: 13.5),
-    );
+    final textStyle = DefaultTextStyle.of(
+      context,
+    ).style.merge(sheetActionStyle(context, size: 13.5));
     final scale = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: focusPanel(context).copyWith(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: focusPanel(
+        context,
+      ).copyWith(borderRadius: BorderRadius.circular(16)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final segment = constraints.maxWidth / labels.length - 12;

@@ -45,12 +45,14 @@ class WidgetActionService {
           final changed = _applyTodo(todos, uri);
           ticked.addAll(changed);
           if (changed.isNotEmpty) {
-            touched.addAll(TodoCredit.apply(
-              habits,
-              todos,
-              before: changed.length > 1 ? null : before,
-              after: changed.last,
-            ));
+            touched.addAll(
+              TodoCredit.apply(
+                habits,
+                todos,
+                before: changed.length > 1 ? null : before,
+                after: changed.last,
+              ),
+            );
           }
           continue;
         }
@@ -129,7 +131,9 @@ class WidgetActionService {
   static Future<void> _clear(int applied) async {
     try {
       final current = await _read();
-      final rest = current.length > applied ? current.sublist(applied) : const <String>[];
+      final rest = current.length > applied
+          ? current.sublist(applied)
+          : const <String>[];
       await HomeWidget.saveWidgetData<String>(
         _queueKey,
         rest.isEmpty ? '' : json.encode(rest),
@@ -171,31 +175,36 @@ class WidgetActionService {
 
     final target = _dayOf(uri);
     if (target == null) return null;
-    final delta = double.tryParse(uri.queryParameters['delta'] ?? '') ??
+    final delta =
+        double.tryParse(uri.queryParameters['delta'] ?? '') ??
         habit.incrementAmount;
 
     final action = uri.queryParameters['action'] ?? 'toggle';
     if (action == 'toggle' && habit.needsFocusSession) return null;
 
     final completions = switch (action) {
-      'relapse' => habit.completions.containsKey(target.dayKey)
-          ? CompletionOps.clearRelapse(habit, target)
-          : CompletionOps.logRelapse(habit, target),
+      'relapse' =>
+        habit.completions.containsKey(target.dayKey)
+            ? CompletionOps.clearRelapse(habit, target)
+            : CompletionOps.logRelapse(habit, target),
       'progress' when habit.isScale => CompletionOps.addProgress(
-          habit,
-          target,
-          _nextLevel(habit, target),
-        ),
+        habit,
+        target,
+        _nextLevel(habit, target),
+      ),
       'progress' => CompletionOps.addProgress(habit, target, delta),
       'scale' => CompletionOps.addProgress(
-          habit,
-          target,
-          (int.tryParse(uri.queryParameters['level'] ?? '') ?? 0)
-                  .clamp(0, 5) -
-              (habit.completions[target.dayKey]?.count ?? 0),
-        ),
+        habit,
+        target,
+        (int.tryParse(uri.queryParameters['level'] ?? '') ?? 0).clamp(0, 5) -
+            (habit.completions[target.dayKey]?.count ?? 0),
+      ),
       'step' => CompletionOps.setStep(
-          habit, target, uri.queryParameters['step'] ?? '', true),
+        habit,
+        target,
+        uri.queryParameters['step'] ?? '',
+        true,
+      ),
       _ => CompletionOps.toggle(habit, target),
     };
 

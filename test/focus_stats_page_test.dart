@@ -14,20 +14,16 @@ FocusSession _session({
   required String habitId,
   required DateTime startedAt,
   required int minutes,
-}) =>
-    FocusSession(
-      id: id,
-      habitId: habitId,
-      targetMinutes: minutes,
-      seconds: minutes * 60,
-      completed: true,
-      startedAt: startedAt,
-    );
+}) => FocusSession(
+  id: id,
+  habitId: habitId,
+  targetMinutes: minutes,
+  seconds: minutes * 60,
+  completed: true,
+  startedAt: startedAt,
+);
 
-Future<void> _seedSessions(
-  WidgetTester tester,
-  List<FocusSession> sessions,
-) =>
+Future<void> _seedSessions(WidgetTester tester, List<FocusSession> sessions) =>
     tester.runAsync(() async {
       for (final session in sessions) {
         await LocalStore.writeFocusSession(session);
@@ -54,8 +50,9 @@ void main() {
     expect(find.byType(ValueBars), findsNothing);
   });
 
-  testWidgets('it totals today, the week, the month and everything',
-      (tester) async {
+  testWidgets('it totals today, the week, the month and everything', (
+    tester,
+  ) async {
     final today = AppClock.now();
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read'),
@@ -88,12 +85,7 @@ void main() {
 
   testWidgets('the range switch redraws the chart', (tester) async {
     await _seedSessions(tester, [
-      _session(
-        id: '1',
-        habitId: '',
-        startedAt: AppClock.now(),
-        minutes: 30,
-      ),
+      _session(id: '1', habitId: '', startedAt: AppClock.now(), minutes: 30),
     ]);
 
     await pumpScreen(tester, const FocusStatsPage());

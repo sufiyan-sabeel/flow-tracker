@@ -14,8 +14,7 @@ Widget minimalBody({required String title, required Widget child}) => Column(
   ],
 );
 
-Color minimalSurface(BuildContext context) =>
-    context.colors.surfaceContainer;
+Color minimalSurface(BuildContext context) => context.colors.surfaceContainer;
 
 Color minimalRaised(BuildContext context) =>
     context.colors.surfaceContainerHighest;
@@ -126,11 +125,7 @@ class MinimalCard extends StatelessWidget {
       child: child,
     );
     if (onTap == null && onLongPress == null) return body;
-    return MinimalPress(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: body,
-    );
+    return MinimalPress(onTap: onTap, onLongPress: onLongPress, child: body);
   }
 }
 
@@ -289,10 +284,7 @@ class MinimalTile extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    label,
-                    style: MinimalType.label(color: muted),
-                  ),
+                  child: Text(label, style: MinimalType.label(color: muted)),
                 ),
               ),
             ],
@@ -584,11 +576,8 @@ class MinimalSegmented extends StatelessWidget {
           ),
           child: expand
               ? LayoutBuilder(
-                  builder: (context, box) => _track(
-                    context,
-                    scheme,
-                    box.maxWidth / options.length,
-                  ),
+                  builder: (context, box) =>
+                      _track(context, scheme, box.maxWidth / options.length),
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -632,13 +621,13 @@ class MinimalSegmented extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 200),
                         style: DefaultTextStyle.of(context).style.merge(
-                              MinimalType.label(
-                                size: 13,
-                                color: i == index
-                                    ? scheme.surface
-                                    : context.tokens.muted,
-                              ),
-                            ),
+                          MinimalType.label(
+                            size: 13,
+                            color: i == index
+                                ? scheme.surface
+                                : context.tokens.muted,
+                          ),
+                        ),
                         child: Text(
                           options[i],
                           maxLines: 1,

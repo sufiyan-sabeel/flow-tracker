@@ -174,10 +174,7 @@ class IslandCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (actions.isNotEmpty) ...[
-              const SizedBox(width: 10),
-              ...actions,
-            ],
+            if (actions.isNotEmpty) ...[const SizedBox(width: 10), ...actions],
           ],
         ),
       ),
