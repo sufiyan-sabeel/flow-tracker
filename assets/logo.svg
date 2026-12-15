@@ -1,0 +1,8 @@
+<svg width="1024" height="1024" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Flow-tracker mark: a progress ring closing into a check.
+       Same geometry as the Android notification glyph (ic_stat_notify.xml). -->
+  <circle cx="12" cy="12" r="8.05" stroke="#7C3AED" stroke-width="2.4" />
+  <path d="M8.15 12.2 L10.95 15.0 L16.05 9.7"
+        stroke="#A78BFA" stroke-width="1.9"
+        stroke-linecap="round" stroke-linejoin="round" />
+</svg>

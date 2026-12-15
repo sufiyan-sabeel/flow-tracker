@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Flow-tracker" width="720">
+<img src="assets/logo.png" alt="Flow-tracker" width="128">
 
 **Habit tracking that stays on your phone.**
 
@@ -22,11 +22,6 @@ Flow-tracker is a habit tracker for Android built around one idea: the app shoul
 be fast, calm, and completely local. Log a habit in one tap, watch the streak
 grow, and see the year fill in. There is no account, no server, no sync and no
 analytics — nothing leaves the device, because there is nowhere for it to go.
-
-It is a rebranded, independently released continuation of
-[Streak](https://github.com/InlitX/streak) by InlitX. The interface, navigation
-and feature set are deliberately kept close to that original, so it feels like
-the same app rather than a stranger wearing its clothes.
 
 ## Features
 
